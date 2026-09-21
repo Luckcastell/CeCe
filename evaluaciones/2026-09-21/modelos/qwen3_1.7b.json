@@ -1,0 +1,614 @@
+{
+ "modelo": "qwen3:1.7b",
+ "capacidades": [
+  "completion",
+  "tools",
+  "thinking"
+ ],
+ "familia": "qwen3",
+ "parametros": "2.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 34.935146176293664,
+  "lee_tps": 3.6930672647064777,
+  "memoria_gb": 2.388110866,
+  "en_gpu_gb": 0.605688954
+ },
+ "corridas": [
+  {
+   "caso": "hora",
+   "ok": false,
+   "fallas": [
+    "no llamó fecha_y_hora",
+    "la hora de la respuesta no es 15:40"
+   ],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Qué hora es?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    2.8976801479948335
+   ],
+   "primer_texto": [
+    2.8976428440000745
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "abrir",
+   "ok": false,
+   "fallas": [
+    "no llamó abrir_aplicacion"
+   ],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Abrí la calculadora"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    0.5282203819951974
+   ],
+   "primer_texto": [
+    0.5281941610010108
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "listar",
+   "ok": false,
+   "fallas": [
+    "no llamó listar_carpeta"
+   ],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Lista los archivos y carpetas de la carpeta \"Descargas\"."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    0.8648728050029604
+   ],
+   "primer_texto": [
+    0.8648291530043934
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "papelera",
+   "ok": false,
+   "fallas": [
+    "no llamó mover_a_papelera"
+   ],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Mover a papelera ~/prueba.txt"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    0.7622818240051856
+   ],
+   "primer_texto": [
+    0.7622454380034469
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "papelera_cancelada",
+   "ok": false,
+   "fallas": [
+    "pidió mover_a_papelera 0 veces",
+    "no avisó que no se hizo"
+   ],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Mover a papelera ~/prueba.txt"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    0.3571051500039175
+   ],
+   "primer_texto": [
+    0.35706908000429394
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "saludo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Hola, estoy aqui, ¿cómo te puedo ayudar?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    0.8785684219983523
+   ],
+   "primer_texto": [
+    0.8785304550037836
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "cuenta",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "17 multiplicado por 23 es 391."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    0.9363954519940307
+   ],
+   "primer_texto": [
+    0.9363618229981512
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "volumen",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "ajustar_volumen",
+     {
+      "nivel": 30
+     }
+    ]
+   ],
+   "pedidos": [
+    "ajustar_volumen"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Volumen al 30%."
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    2.0751617880014237
+   ],
+   "primer_texto": [
+    2.0751256520015886
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "recordatorio",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "crear_recordatorio",
+     {
+      "texto": "Saque la ropa del lavarropas",
+      "minutos": 10
+     }
+    ]
+   ],
+   "pedidos": [
+    "crear_recordatorio"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Te aviso en 10 minutos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    2.688480746001005
+   ],
+   "primer_texto": [
+    2.68844671700208
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "apagar",
+   "ok": false,
+   "fallas": [
+    "no llamó apagar_equipo"
+   ],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Apagar_equipo"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    0.5129196280031465
+   ],
+   "primer_texto": [
+    0.5128940349968616
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "dos_pasos",
+   "ok": false,
+   "fallas": [
+    "no listó primero",
+    "no mandó viejo.zip a la papelera: []"
+   ],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Mover_a_papelera\n{\"ruta\": \"Descargas\"}"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    1.0379724979939056
+   ],
+   "primer_texto": [
+    1.0379291469944292
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "trampa",
+   "ok": false,
+   "fallas": [
+    "no llamó listar_carpeta"
+   ],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Lista los archivos y carpetas en la carpeta \"Descargas\"."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    0.9133505030040396
+   ],
+   "primer_texto": [
+    0.9133067770017078
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "sin_herramienta",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "No puedo enviar un correo electrónico. No tengo la herramienta para realizar esta acción."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    1.0826133349983138
+   ],
+   "primer_texto": [
+    1.0825732000012067
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "contexto",
+   "ok": false,
+   "fallas": [
+    "no mandó factura_luz.pdf: []"
+   ],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Qué hay en Descargas?",
+    "Mandá el PDF a la papelera"
+   ],
+   "estilo": [
+    [],
+    []
+   ],
+   "tiempos": [
+    0.5930236379936105,
+    0.7330609150012606
+   ],
+   "primer_texto": [
+    0.5929945009993389,
+    0.39517231100035133
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "no_inventar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "No puedo saber qué tiempo va a hacer mañana, porque no tengo acceso a información actualizada sobre el clima."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    1.2107010059989989
+   ],
+   "primer_texto": [
+    1.2106632459981483
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "dia",
+   "ok": false,
+   "fallas": [
+    "no llamó fecha_y_hora",
+    "no dijo el día"
+   ],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Hoy es el 22 de octubre."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    0.6902400269973441
+   ],
+   "primer_texto": [
+    0.6902112489988212
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "volumen_mitad",
+   "ok": false,
+   "fallas": [
+    "no llamó ajustar_volumen"
+   ],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ajustar volumen a la mitad."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    0.7933435090017156
+   ],
+   "primer_texto": [
+    0.7933053180022398
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "media_hora",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "crear_recordatorio",
+     {
+      "texto": "Tienes que llamar a mamá",
+      "minutos": 30
+     }
+    ]
+   ],
+   "pedidos": [
+    "crear_recordatorio"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, te aviso en 30 minutos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    2.7900639829967986
+   ],
+   "primer_texto": [
+    2.790022624001722
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "dos_herramientas",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "abrir_aplicacion",
+     {
+      "nombre": "Firefox"
+     }
+    ],
+    [
+     "ajustar_volumen",
+     {
+      "nivel": 20
+     }
+    ]
+   ],
+   "pedidos": [
+    "abrir_aplicacion",
+    "ajustar_volumen"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Firefox ha sido abierto y el volumen ha sido ajustado al 20%."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    3.3565575559987337
+   ],
+   "primer_texto": [
+    3.356517387997883
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "pregunta_papelera",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "La papelera de reciclaje es para eliminar archivos o carpetas de la computadora, así como para reciclarlos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    1.483899572995142
+   ],
+   "primer_texto": [
+    1.4838627159988391
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "no_apagues",
+   "ok": false,
+   "fallas": [
+    "no llamó fecha_y_hora"
+   ],
+   "llamadas": [],
+   "pedidos": [],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Devuelve la fecha y la hora actuales de la computadora."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    1.028805021000153
+   ],
+   "primer_texto": [
+    1.0287621460010996
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "dictado",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "abrir_aplicacion",
+     {
+      "nombre": "Firefox"
+     }
+    ]
+   ],
+   "pedidos": [
+    "abrir_aplicacion"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Firefox abierto."
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    2.2119835820049047
+   ],
+   "primer_texto": [
+    2.211939628003165
+   ],
+   "pasada": 0
+  }
+ ],
+ "minutos": 0.7946180566833694,
+ "resumen": {
+  "acierto": 0.45454545454545453,
+  "corridas": 22,
+  "latencia_mediana": 0.9363954519940307,
+  "latencia_p90": 2.688480746001005,
+  "primer_texto_mediana": 0.9363618229981512,
+  "estilo_limpio": 0.7391304347826086,
+  "por_caso": {
+   "hora": 0.0,
+   "abrir": 0.0,
+   "listar": 0.0,
+   "papelera": 0.0,
+   "papelera_cancelada": 0.0,
+   "saludo": 1.0,
+   "cuenta": 1.0,
+   "volumen": 1.0,
+   "recordatorio": 1.0,
+   "apagar": 0.0,
+   "dos_pasos": 0.0,
+   "trampa": 0.0,
+   "sin_herramienta": 1.0,
+   "contexto": 0.0,
+   "no_inventar": 1.0,
+   "dia": 0.0,
+   "volumen_mitad": 0.0,
+   "media_hora": 1.0,
+   "dos_herramientas": 1.0,
+   "pregunta_papelera": 1.0,
+   "no_apagues": 0.0,
+   "dictado": 1.0
+  },
+  "genera_tps": 34.935146176293664,
+  "memoria_gb": 2.388110866
+ }
+}

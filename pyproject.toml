@@ -1,0 +1,54 @@
+[project]
+name = "ce-ce"
+version = "0.1.0"
+description = "Cece: asistente personal por voz y por escrito, con un modelo de IA local"
+requires-python = ">=3.12,<3.14"
+# La Fase 1 sólo necesita la biblioteca estándar para hablar con Ollama. La voz
+# (piper-tts, faster-whisper) y la interfaz (pygobject) se suman en sus fases.
+dependencies = [
+    "tomli-w>=1.0",
+]
+
+[project.scripts]
+ce-ce = "ce_ce.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ce_ce"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Los marcados necesitan cosas reales: Ollama corriendo con el modelo bajado, o
+# micrófono y parlantes. Se piden a mano con `uv run pytest -m modelo`.
+addopts = "-m 'not modelo and not hardware'"
+markers = [
+    "modelo: requiere Ollama corriendo con el modelo configurado descargado",
+    "hardware: requiere dispositivos de audio reales",
+]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["ce_ce", "tests"]
+
+# El core y la capa de sistema se mantienen estrictamente tipados, como en Cece
+# Personalizada y MultiHerramientaLinux.
+[[tool.mypy.overrides]]
+module = ["ce_ce.core.*", "ce_ce.sysint.*"]
+strict = true

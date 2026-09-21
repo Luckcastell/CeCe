@@ -1,0 +1,363 @@
+# Ce.Ce — Plan de trabajo
+
+Documento de contexto para Claude Code. Leer antes de escribir código.
+
+---
+
+## 1. Qué es
+
+Un asistente personal al estilo «JARVIS» para Ubuntu/GNOME, que se llama
+**Cece**. Se le habla o se le escribe, entiende con un modelo de lenguaje **local**
+y actúa sobre la computadora con herramientas.
+
+Lo que se pidió, y que ordena todo lo demás:
+
+1. **Modelo local, privado y gratuito.** Nada de la charla sale de la máquina.
+2. **Toda acción destructiva se confirma por escrito, con contraseña numérica.**
+   La contraseña acordada es la de fábrica; se cambia con `ce-ce --cambiar-pin`.
+3. **Micrófono y salida de audio configurables, cada uno por su lado.** Cece puede
+   hablar por unos auriculares Bluetooth mientras el resto de la computadora usa
+   los parlantes, y escuchar por un micrófono distinto del predeterminado.
+4. **Interfaz escrita**: se le puede pedir y hablar por escrito, y la ventana
+   muestra la transcripción completa, tanto lo que se le dijo (escrito o dictado)
+   como lo que contestó.
+5. El asistente se llama **Cece**, y la carpeta y la aplicación, **Ce.Ce**.
+
+---
+
+## 2. Entorno objetivo
+
+- Ubuntu con GNOME sobre **Wayland**, audio por **PipeWire**.
+- Esta máquina: Intel Tiger Lake de 8 hilos, **30 GB de RAM**, Iris Xe y una
+  NVIDIA Quadro T500 de **2 GB**. La GPU no alcanza para cargar un modelo de 4B
+  entero: el modelo corre en CPU, o repartido entre CPU y GPU. Eso es lo que
+  decide el tamaño del modelo de §3.
+- Python 3.13 gestionado por uv.
+
+---
+
+## 3. Stack
+
+| Capa | Elección | Por qué |
+|---|---|---|
+| Lenguaje | Python 3.13 (uv) | igual que Cece Personalizada |
+| Cerebro | **Ollama** en `127.0.0.1:11434` | local, gratis, llamado a herramientas nativo, un comando para cambiar de modelo |
+| Modelo | **`qwen3:4b-instruct`** (configurable) | ganó la comparación de 28 variantes: 100 % de acierto, 5,9 s por turno, 3,8 GB (REGISTRO.md, 21/09/2026) |
+| Interfaz | GTK4 + libadwaita (PyGObject) | la de Cece Personalizada; se reutiliza el tema |
+| Oído | `faster-whisper` + VAD Silero | copiado de Cece Personalizada |
+| Boca | Piper, voz `es_AR-daniela-high` | copiado de Cece Personalizada |
+| Audio | GStreamer sobre PipeWire | `pipewiresrc`/`pipewiresink` con `target-object` eligen el dispositivo |
+| Persistencia | TOML (config), SQLite (historial) | |
+| Empaquetado | Flatpak | |
+
+Medido el 21/09/2026 con `scripts/evaluar_modelos.py` (22 casos × 3 pasadas,
+agente real, herramientas simuladas). Los que quedan como alternativa:
+
+| Modelo | Acierto | Mediana por turno | Cuándo usarlo |
+|---|---|---|---|
+| **`qwen3:4b-instruct`** | 100 % | 5,9 s | el predeterminado |
+| `granite4:7b-a1b-h` | 95 % | 6,0 s | reemplazo; escribe markdown y, sin herramienta, hace otra cosa |
+| `qwen2.5:3b` | 86 % | 3,6 s | si hace falta más velocidad; falla en los pedidos de dos pasos |
+| `qwen3:14b` | 100 % | 17,9 s | acierta todo, pero es lento para hablar |
+
+**No usar `qwen3:4b` a secas**: en Ollama es la variante que razona siempre
+(79 %, 91 s por turno). Ver CLAUDE.md, «Trampas encontradas».
+
+Cambiar de modelo es `ollama pull <modelo>` y editar `cerebro.modelo` en la
+configuración: el código no depende de cuál sea.
+
+---
+
+## 4. Relación con Cece Personalizada y MultiHerramientaLinux
+
+Mismo criterio que usó Cece Personalizada con MHL: el core de voz se **copia y
+adapta**, no se comparte como librería. Los módulos copiados **conservan nombre
+de archivo y API**, para que extraer una librería común el día de mañana sea un
+`git mv`, no un rediseño.
+
+Lo que se copia, y cuándo:
+
+| De Cece Personalizada | Fase | Divergencia esperada |
+|---|---|---|
+| `core/paths.py`, `logging_setup.py` | 1 (hecho) | ninguna |
+| `core/config.py` (el patrón) | 1 (hecho) | secciones propias |
+| `core/audio/` | 3 | `devices.py` tiene que listar **salidas**, no sólo fuentes |
+| `core/speech/`, `lectura/frases.py`, `lectura/lector.py` | 3 | el lector recibe fragmentos del modelo, no de la pantalla |
+| `core/dictation/`, `core/transcribe/` | 4 | el dictado va al chat, no a un pty |
+| `ui/tema.py` | 2 | |
+
+**Aviso de nombres**: «Cece» es también el apodo de Claude Code en Cece
+Personalizada. Las dos aplicaciones usan carpetas distintas (`ce-ce` contra
+`cece`). Cece Personalizada queda como la terminal de todos los días, con
+mejoras; su dictado se va a usar poco, así que la activación por nombre no
+choca en la práctica (decidido el 21/09/2026).
+
+---
+
+## 5. Arquitectura
+
+Regla central, la misma de siempre: **el core no importa GTK**. Lo verifica
+`tests/test_core_sin_gtk.py`.
+
+```
+ce_ce/
+├── __main__.py       # comando `ce-ce`: consola (Fase 1) y --cambiar-pin
+├── core/
+│   ├── config.py     # TOML; nunca impide arrancar (salvo las reglas de §6 y §11)
+│   ├── paths.py      # XDG; nunca rutas absolutas a mano
+│   ├── conversacion.py  # la transcripción que se muestra: quién, qué, por dónde
+│   ├── cerebro/      # motor (interfaz), ollama.py, factory.py, agente.py (el bucle)
+│   ├── herramientas/ # base.py (qué es una), registro.py, sistema.py (las de fábrica)
+│   ├── seguridad/    # pin.py (hash), guardian.py (confirmación escrita)
+│   ├── audio/        # Fase 3: dispositivos, reproductor, captura
+│   ├── boca/         # Fase 3: Piper por frases, interrumpible
+│   ├── oido/         # Fase 4: VAD + Whisper
+│   └── memoria/      # Fase 6
+├── sysint/           # escritorio.py: gtk-launch, gio trash; después portales
+└── ui/               # Fase 2: ventana de chat
+```
+
+El bucle del agente, que es el corazón (`core/cerebro/agente.py`):
+
+```
+mensaje (escrito o dictado)
+      │
+      ▼
+┌─► modelo ── ¿pidió herramientas? ── no ──► respuesta (se muestra y se habla)
+│                   │ sí
+│                   ▼
+│   ¿existe? ¿argumentos válidos? ¿la autoriza el guardián?
+│                   │
+└──── resultado ◄───┘            (tope: 8 vueltas)
+```
+
+Todo el sistema, visto desde afuera, es una máquina de estados:
+
+```
+DORMIDO ──«Cece…» / botón──► ESCUCHANDO ──fin de frase──► PENSANDO ──► HABLANDO ──► DORMIDO
+                                 ▲                                         │
+                                 └──────── te escuchó hablar (Fase 5) ─────┘
+```
+
+Invariantes:
+
+- **El modelo nunca ejecuta nada**: pide, y deciden el registro y el guardián.
+- Los motores se eligen por `cerebro.motor`, validado contra `MOTORES_VALIDOS`
+  de `core/config.py`, que es la única fuente de verdad. Nada fuera de
+  `factory.py` importa `MotorOllama`.
+- El core informa por **callbacks planos** (`Oyente`); la UI los lleva a su hilo
+  con `GLib.idle_add`. El agente bloquea: se lo llama desde un hilo de trabajo.
+- Las herramientas que salen a internet **no existen** hasta que se decida lo
+  contrario (§12).
+
+---
+
+## 6. Seguridad: confirmación escrita con contraseña
+
+Pedido explícito: **toda acción destructiva exige confirmación ESCRITA con la
+contraseña numérica**. Implementado en `core/seguridad/`.
+
+Cómo se garantiza, regla por regla:
+
+| Regla | Dónde |
+|---|---|
+| Qué es destructivo lo dice el código, no el modelo. Una herramienta nueva **es destructiva por defecto**: olvidarse de declararlo pide contraseña de más, nunca de menos. | `Herramienta.destructiva = True` |
+| La frase de la confirmación la arma la herramienta con los argumentos reales («Mover a la papelera el archivo /home/…/x.pdf»). El modelo no la redacta: podría describir una cosa y pedir otra. | `Herramienta.describir` |
+| La contraseña se pide en un **campo de texto** que se escribe a mano (en consola, `getpass`; en la ventana, un `Gtk.PasswordEntry`). | `Confirmador` |
+| **La voz no puede confirmar nada.** Lo dictado entra al chat como un mensaje, y los mensajes nunca llegan al guardián. Decir la contraseña en voz alta no sirve, y ni siquiera se debería. | `guardian.py` |
+| La contraseña **nunca entra al historial** que ve el modelo: no la puede repetir, ni leer en voz alta, ni filtrar. Lo prueba `test_la_contrasena_nunca_llega_al_modelo`. | `agente.py` |
+| Se guarda como hash scrypt, nunca en claro. | `pin.py` |
+| 3 intentos (configurable de 1 a 5); después, la acción se rechaza. Dejarlo vacío cancela. | `seguridad.intentos` |
+| Ante cualquier duda, **no**: una excepción, un diálogo cerrado o un hash roto rechazan la acción. Un hash roto en la configuración **no** vuelve al de fábrica, sino que bloquea todo lo destructivo. | `guardian.py`, `config.py` |
+
+Honestidad sobre el alcance: cuatro dígitos se prueban todos en segundos, así
+que el hash evita que la contraseña quede a la vista, no que alguien con acceso
+al archivo la adivine. Lo que protege de verdad es que haga falta **teclearla en
+la interfaz**: ni el modelo ni una voz ajena pueden hacerlo.
+
+Qué cuenta como destructivo (la regla para las herramientas futuras): borrar,
+mover o sobrescribir archivos; ejecutar comandos de shell; cerrar o matar
+procesos; apagar, reiniciar o suspender; instalar o desinstalar; cambiar la
+configuración del sistema; mandar mensajes o correos en nombre del usuario.
+Abrir una aplicación, leer una carpeta o decir la hora, no.
+
+---
+
+## 7. Audio: dispositivos elegibles
+
+Pedido explícito: elegir **por qué micrófono escucha Cece** y **por qué salida
+habla**, sin tocar lo que usa el resto de la computadora.
+
+```toml
+[audio]
+microfono = "bluez_input.XX_XX_XX_XX_XX_XX.0"   # el de los auriculares: se puede hablar lejos
+salida = "bluez_output.XX_XX_XX_XX_XX_XX.1"     # los auriculares Bluetooth
+si_falta_la_salida = "callar"                   # o "predeterminada"
+```
+
+- Se guarda el **`node.name`** de PipeWire, que es estable; el serial cambia en
+  cada sesión (lección de `devices.py` en Cece Personalizada). Vacío es «el
+  predeterminado del sistema».
+- La salida se fija con `pipewiresink target-object=<node.name>`, y el micrófono
+  con `pipewiresrc target-object=<node.name>`. Es por stream: el predeterminado
+  del sistema **no se toca**.
+- Si los auriculares están apagados, por defecto Cece **se calla** y sigue sólo
+  por escrito, con un aviso en la ventana. No sale a los parlantes sin que se lo
+  pida `si_falta_la_salida = "predeterminada"`.
+- **Todo se cambia desde la configuración, sin tocar código**: el micrófono, la
+  salida y qué hacer si falta. Para casos puntuales —usar el micrófono de la
+  notebook un rato— alcanza con editar `microfono` o elegirlo en preferencias.
+- Al volver a conectarse, se retoma la salida elegida sin reiniciar: se escuchan
+  los cambios con el `DeviceMonitor` de GStreamer.
+- La elección se hace desde la ventana de preferencias, con dos desplegables que
+  muestran el nombre legible («Auriculares WH-1000XM4») y guardan el `node.name`.
+
+---
+
+## 8. Diseño de la ventana (Fase 2)
+
+```
+┌──────────────────────── Ce.Ce ─────────────────────── ─ □ ✕┐
+│  ● Dormida                          🔊 Auriculares   ⚙     │ ← estado, salida activa
+├────────────────────────────────────────────────────────────┤
+│                                                            │
+│                         ⌨ Vos · 14:02                      │
+│                 ┌──────────────────────────────┐           │
+│                 │ ¿Qué hay en Descargas?       │           │
+│                 └──────────────────────────────┘           │
+│  Cece · 14:02                                              │
+│  ┌──────────────────────────────────────┐                  │
+│  │ Hay tres archivos: dos PDF y un zip. │                  │
+│  └──────────────────────────────────────┘                  │
+│    · Listó /home/…/Descargas                               │ ← acciones, discretas
+│                         🎤 Vos · 14:03                     │ ← dicho, tal como se entendió
+│                 ┌──────────────────────────────┐           │
+│                 │ Borrá el zip                 │           │
+│                 └──────────────────────────────┘           │
+│  ┌─ ⚠ Cece quiere hacer algo que no se puede deshacer ───┐ │
+│  │ Mover a la papelera el archivo                        │ │
+│  │ /home/…/Descargas/viejo.zip                           │ │ ← la arma el código
+│  │ Contraseña: [••••        ]  [Cancelar] [Autorizar]    │ │ ← Gtk.PasswordEntry
+│  └───────────────────────────────────────────────────────┘ │
+├────────────────────────────────────────────────────────────┤
+│ [ Escribile a Cece…                          ] 🎤  ➤       │ ← Enter envía,
+└────────────────────────────────────────────────────────────┘   Shift+Enter salta línea
+```
+
+- Cada mensaje del usuario lleva su **origen**: ⌨ escrito o 🎤 dictado. Lo
+  dictado se muestra tal como lo entendió Whisper, antes de que Cece lo procese.
+- La respuesta de Cece aparece **mientras se escribe** (streaming) y es la
+  misma que se lee en voz alta.
+- Las acciones (y las canceladas, tachadas) quedan en la transcripción.
+- Mientras hay una confirmación abierta, el resto del chat espera: no se
+  procesan otros mensajes hasta resolverla.
+- La transcripción se guarda en SQLite (`historial.sqlite3`, en `XDG_DATA_HOME`).
+
+---
+
+## 9. Fases
+
+Cada fase termina con algo que se puede usar y un commit propio.
+
+**Fase 1 — Cerebro por escrito, en consola. HECHA** (falta el commit). Ollama + bucle de agente + cuatro herramientas (fecha y hora, listar
+carpeta, abrir aplicación, mover a la papelera) + guardián con contraseña.
+`ce-ce` abre una consola de charla. Criterio de aceptación, con el modelo de
+verdad:
+- «¿Qué hora es?» usa `fecha_y_hora` y contesta bien.
+- «Abrí la calculadora» la abre sin pedir nada.
+- «Mandá a la papelera ~/prueba.txt» pide contraseña; con una equivocada tres
+  veces no hace nada; con la correcta, la manda.
+- Medido: 28 variantes con `scripts/evaluar_modelos.py`; ganó
+  `qwen3:4b-instruct` (REGISTRO.md, 21/09/2026). Los tres criterios de arriba,
+  comprobados con él en la consola real.
+
+**Fase 2 — La ventana.** Chat GTK4/libadwaita como el de §8: transcripción con
+origen, streaming, tarjeta de confirmación con `Gtk.PasswordEntry`, indicador de
+estado, historial en SQLite. La consola queda detrás de `ce-ce --consola`.
+
+**Fase 3 — La boca.** Piper leyendo la respuesta **por frases, mientras se
+genera** (`frases.py` de Cece Personalizada). Salida de audio elegible (§7) con
+su página de preferencias. Botón y atajo para callar. El prompt ya le pide al
+modelo que escriba «para ser leído».
+
+**Fase 4 — El oído, apretando para hablar.** Micrófono elegible (§7), VAD +
+Whisper, lo transcrito entra al chat como mensaje 🎤. Se activa con el botón
+del micrófono o con un atajo global por el portal `GlobalShortcuts` (como MHL).
+Cece no se escucha a sí misma: mientras habla, el micrófono se pausa.
+
+**Fase 5 — «Cece…»: escucha continua.** Activación por nombre y
+**interrupción** (si le hablás mientras habla, se calla y escucha). Pide
+cancelación de eco (módulo `echo-cancel` de PipeWire) si la salida no son
+auriculares. Ver §10 y §12.
+
+**Fase 6 — Memoria y avisos.** Datos que Cece recuerda entre charlas (SQLite +
+notas que se inyectan en el prompt) y disparadores que la hacen hablar sin que
+le hables: una hora, la batería baja, un proceso que terminó.
+
+**Fase 7 — Empaquetado.** Flatpak, con las lecciones de MHL y Cece
+Personalizada. Ollama queda **afuera**, como servicio del sistema: el paquete
+sólo necesita llegar a `127.0.0.1:11434`.
+
+---
+
+## 10. Riesgos conocidos, antes de tropezar
+
+- **Un modelo de 4B se equivoca.** Elige la herramienta que no es, inventa
+  argumentos o anuncia que hizo algo que no hizo. Mitigaciones ya puestas:
+  validación estricta de argumentos con el error devuelto al modelo, tope de 8
+  vueltas, prompt que prohíbe inventar resultados, y la acción real que se
+  muestra en la transcripción (lo que dice Cece y lo que hizo se pueden
+  comparar). Lo que no se puede mitigar se mide en la Fase 1.
+- **La latencia en CPU.** Entre Whisper, el modelo y Piper, un turno puede
+  pasar de tres segundos. La respuesta es hacer streaming en cada etapa (el
+  modelo emite fragmentos, se corta por frases y Piper arranca con la primera),
+  no un modelo más chico por reflejo.
+- **El micrófono de unos auriculares Bluetooth baja la calidad del audio.**
+  Es el uso elegido (permite hablar lejos de la pantalla), pero abrirlo cambia
+  el perfil de A2DP a HFP: mientras esté abierto, todo lo que suena en los
+  auriculares pasa a mono y con calidad de teléfono. Consecuencias a manejar:
+  en la Fase 5, con escucha continua, el micrófono queda abierto siempre, y la
+  música en los auriculares se va a oír mal. Medirlo, y si molesta, evaluar
+  abrir el micrófono sólo al detectar la activación o usar un auricular con
+  códec que soporte micrófono y buena calidad a la vez (LE Audio, mSBC).
+- **Whisper no conoce la palabra «Cece».** Puede transcribir «Sese», «CC», «Ce
+  Ce» o «Cecé». La activación por nombre necesita comparar con tolerancia, o un
+  modelo de palabra de activación entrenado para «Cece» (openWakeWord; hay
+  experiencia de entrenamiento en `CecePersonalizada/entrenamiento/`).
+- **Ollama escucha en todas las interfaces si alguien exporta
+  `OLLAMA_HOST=0.0.0.0`.** Eso expondría el modelo a la red local. Hay que
+  dejarlo en `127.0.0.1`, que es su valor por defecto.
+- Las trampas de GStreamer, Piper y Whisper documentadas en los CLAUDE.md de MHL
+  y de Cece Personalizada **siguen valiendo** cuando se copien esos módulos.
+
+---
+
+## 11. Decisiones cerradas (no reabrir sin que se pida)
+
+- **Modelo local con Ollama.** Nada de APIs en la nube, ni siquiera como
+  respaldo. `config.py` **descarta** cualquier `cerebro.direccion` que no sea de
+  esta máquina: la charla no puede salir por un error de tipeo.
+- **Confirmación escrita con contraseña numérica** para toda acción destructiva,
+  con las reglas de §6. La voz nunca confirma.
+- Micrófono y salida **elegibles por separado**, guardados por `node.name` y
+  cambiables desde la configuración sin tocar código. El uso habitual es
+  micrófono y salida de los auriculares Bluetooth.
+- Si falta la salida elegida, Cece **se calla** (`audio.si_falta_la_salida`).
+- **Interfaz escrita con transcripción completa**, con el origen de cada mensaje.
+- El asistente se llama **Cece**, también como palabra de activación: el dictado
+  de Cece Personalizada se usa poco y no hace falta evitar el choque. Aplicación «Ce.Ce», comando `ce-ce`, paquete
+  `ce_ce`, app-id `io.github.Luckcastell.CeCe`, carpetas XDG `ce-ce`.
+- GTK4 + libadwaita, como Cece Personalizada.
+- El core de voz se copia de Cece Personalizada, no se comparte como librería.
+- Código y comentarios en español.
+
+---
+
+## 12. Decisiones pendientes
+
+- **Fase 5**: palabra de activación con Whisper y comparación tolerante (sin
+  entrenar nada, pero gasta CPU todo el tiempo) o un modelo openWakeWord
+  entrenado (liviano, pero hay que entrenarlo).
+- **Más adelante**: si se suman herramientas que salen a internet (el clima,
+  buscar en la web). Rompen la regla de que nada sale de la máquina, así que
+  cada una se decide a mano, y quedarían marcadas en la interfaz.

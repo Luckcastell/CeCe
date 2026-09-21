@@ -1,0 +1,156 @@
+"""Punto de entrada del comando `ce-ce`.
+
+Hasta la Fase 2 la única interfaz es esta consola: sirve para probar el cerebro,
+las herramientas y la confirmación sin que la ventana ni el audio distraigan.
+Cuando llegue la ventana, la consola queda detrás de `--consola`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+from dataclasses import replace
+
+from ce_ce import APP_TITULO, NOMBRE_ASISTENTE, VERSION
+from ce_ce.core import config as configuracion
+from ce_ce.core import paths
+from ce_ce.core.cerebro.agente import Agente
+from ce_ce.core.cerebro.factory import crear_motor
+from ce_ce.core.cerebro.motor import MotorNoDisponible
+from ce_ce.core.herramientas.sistema import registro_de_fabrica
+from ce_ce.core.logging_setup import setup_logging
+from ce_ce.core.seguridad import pin
+from ce_ce.core.seguridad.guardian import Autorizacion, Guardian, PedidoConfirmacion
+from ce_ce.sysint.secreto import leer_secreto
+
+_SALIR = {"salir", "chau", "/salir", "/q"}
+
+
+_AVISO_BLOQ_NUM = (
+    "    (Llegaron teclas que no son números. Si usás el teclado numérico, "
+    "fijate que Bloq Num esté prendido.)"
+)
+
+
+def pedir_secreto(indicacion: str) -> str | None:
+    """Lee dígitos mostrando «•». None si se canceló o se dejó vacío."""
+    lectura = leer_secreto(indicacion)
+    if lectura.hubo_otras_teclas:
+        print(_AVISO_BLOQ_NUM)
+    if lectura.cancelada or not lectura.digitos:
+        return None
+    return lectura.digitos
+
+
+class ConfirmadorDeConsola:
+    """Pide la contraseña tecleada; se ve un «•» por dígito, nunca el número."""
+
+    def pedir_pin(self, pedido: PedidoConfirmacion) -> str | None:
+        if pedido.hubo_error:
+            print("  ✗ Contraseña incorrecta.")
+        print(f"\n  ⚠ {NOMBRE_ASISTENTE} quiere: {pedido.accion}")
+        print(f"    Escribí la contraseña para autorizarlo ({pedido.intentos_restantes} intentos),")
+        print("    o dejalo vacío para cancelar.")
+        return pedir_secreto("    Contraseña: ")
+
+
+class OyenteDeConsola:
+    def __init__(self) -> None:
+        self._escribiendo = False
+
+    def al_escribir(self, fragmento: str) -> None:
+        if not self._escribiendo:
+            print(f"{NOMBRE_ASISTENTE}: ", end="")
+            self._escribiendo = True
+        print(fragmento, end="", flush=True)
+
+    def al_usar_herramienta(
+        self, nombre: str, accion: str, autorizacion: Autorizacion, resultado: str
+    ) -> None:
+        self.cortar()
+        marca = "·" if autorizacion.permite else "✗"
+        print(f"  {marca} {accion} [{autorizacion.value}]")
+
+    def cortar(self) -> None:
+        if self._escribiendo:
+            print()
+            self._escribiendo = False
+
+
+def consola(cfg: configuracion.Config) -> int:
+    guardian = Guardian(
+        ConfirmadorDeConsola(),
+        verificar=lambda escrito: pin.verificar(escrito, cfg.seguridad.pin_hash),
+        intentos=cfg.seguridad.intentos,
+    )
+    agente = Agente(crear_motor(cfg.cerebro), registro_de_fabrica(), guardian)
+    print(f"{APP_TITULO} {VERSION} — modelo {cfg.cerebro.modelo}. «salir» para terminar.\n")
+
+    while True:
+        try:
+            texto = input("Vos: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+        if not texto:
+            continue
+        if texto.casefold() in _SALIR:
+            return 0
+
+        oyente = OyenteDeConsola()
+        try:
+            agente.enviar(texto, oyente)
+        except MotorNoDisponible as error:
+            oyente.cortar()
+            print(f"\n{error}\n", file=sys.stderr)
+            continue
+        except KeyboardInterrupt:
+            oyente.cortar()
+            print("(cortado)")
+            continue
+        oyente.cortar()
+        print()
+
+
+def cambiar_pin(cfg: configuracion.Config) -> int:
+    if pin.es_hash_valido(cfg.seguridad.pin_hash):
+        actual = pedir_secreto("Contraseña actual: ")
+        if actual is None or not pin.verificar(actual, cfg.seguridad.pin_hash):
+            print("Contraseña incorrecta.", file=sys.stderr)
+            return 1
+    nueva = pedir_secreto(f"Contraseña nueva ({pin.LARGO_MINIMO} a {pin.LARGO_MAXIMO} dígitos): ")
+    if nueva is None or not pin.es_pin_valido(nueva):
+        print("Tiene que ser numérica, de 4 a 12 dígitos.", file=sys.stderr)
+        return 1
+    if pedir_secreto("Repetila: ") != nueva:
+        print("No coinciden.", file=sys.stderr)
+        return 1
+    nueva_cfg = replace(cfg, seguridad=replace(cfg.seguridad, pin_hash=pin.hashear(nueva)))
+    configuracion.guardar(nueva_cfg)
+    print(f"Listo. Guardada en {paths.config_file()}.")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    analizador = argparse.ArgumentParser(prog="ce-ce", description=APP_TITULO)
+    analizador.add_argument("--cambiar-pin", action="store_true", help="cambiar la contraseña")
+    analizador.add_argument("--depurar", action="store_true", help="registro detallado")
+    argumentos = analizador.parse_args(argv)
+
+    paths.ensure_dirs()
+    setup_logging("DEBUG" if argumentos.depurar else "WARNING")
+    try:
+        cfg = configuracion.cargar()
+    except configuracion.ConfigError as error:
+        print(error, file=sys.stderr)
+        return 2
+
+    if argumentos.cambiar_pin:
+        return cambiar_pin(cfg)
+    logging.getLogger(__name__).info("Configuración: %s", paths.config_file())
+    return consola(cfg)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

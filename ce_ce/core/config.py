@@ -1,0 +1,217 @@
+"""La configuración, en un TOML que se puede editar a mano.
+
+Regla heredada de MultiHerramientaLinux y Cece Personalizada: **la
+configuración nunca puede impedir que la aplicación arranque**. Una clave que
+falta cae al valor por defecto, una que sobra se ignora con un aviso, y un valor
+inválido se reemplaza avisando. Sólo un archivo que ni siquiera es TOML detiene
+el arranque, y con un mensaje que dice qué mirar.
+
+Hay dos excepciones deliberadas a «reemplazar avisando», las dos por seguridad:
+
+- Una dirección de motor que no sea de esta máquina se descarta: la charla no
+  puede salir de la computadora por un error de tipeo (PLAN.md §11).
+- Un hash de contraseña roto **no** vuelve al de fábrica, que sería bajar la
+  guardia: queda como está, y las acciones destructivas quedan bloqueadas
+  hasta corregirlo.
+"""
+
+from __future__ import annotations
+
+import logging
+import tomllib
+from dataclasses import asdict, dataclass, fields, replace
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlsplit
+
+import tomli_w
+
+from ce_ce.core import paths
+from ce_ce.core.seguridad import pin
+
+log = logging.getLogger(__name__)
+
+
+class ConfigError(Exception):
+    """El archivo de configuración no se puede leer. Lleva un mensaje accionable."""
+
+
+# Única fuente de verdad de los motores disponibles: la factoría la importa.
+MOTORES_VALIDOS = frozenset({"ollama"})
+_HOSTS_LOCALES = frozenset({"127.0.0.1", "localhost", "::1"})
+
+
+@dataclass(frozen=True)
+class ConfigCerebro:
+    motor: str = "ollama"
+    modelo: str = "qwen3:4b-instruct"
+    direccion: str = "http://127.0.0.1:11434"
+    temperatura: float = 0.3
+    # Tokens de contexto. Se fija a mano porque el valor de Ollama cambia entre
+    # versiones, y si queda corto recorta el principio de la charla —el prompt de
+    # sistema incluido— sin avisar. El prompt con las herramientas ocupa ~700.
+    contexto: int = 8192
+    # Dejar que el modelo razone antes de contestar. Más lento; algunos modelos
+    # sólo usan bien las herramientas así (ver evaluaciones/).
+    razonar: bool = False
+
+
+@dataclass(frozen=True)
+class ConfigAudio:
+    # Nombre de nodo de PipeWire (`node.name`), que es estable entre sesiones; el
+    # serial cambia cada vez. Vacío es «el predeterminado del sistema».
+    microfono: str = ""
+    salida: str = ""
+    # Qué hacer si la salida elegida no está (los auriculares apagados): «callar»
+    # sigue sólo por escrito; «predeterminada» habla por los parlantes.
+    si_falta_la_salida: str = "callar"
+
+
+@dataclass(frozen=True)
+class ConfigSeguridad:
+    pin_hash: str = pin.HASH_DE_FABRICA
+    intentos: int = 3
+
+
+@dataclass(frozen=True)
+class Config:
+    cerebro: ConfigCerebro = ConfigCerebro()
+    audio: ConfigAudio = ConfigAudio()
+    seguridad: ConfigSeguridad = ConfigSeguridad()
+
+
+RESPALDOS_DE_SALIDA = frozenset({"callar", "predeterminada"})
+
+
+def cargar(ruta: Path | None = None) -> Config:
+    """Lee la configuración. Devuelve la de fábrica si el archivo no existe."""
+    archivo = ruta or paths.config_file()
+    if not archivo.exists():
+        return Config()
+
+    try:
+        with archivo.open("rb") as abierto:
+            crudo = tomllib.load(abierto)
+    except tomllib.TOMLDecodeError as error:
+        raise ConfigError(
+            f"El archivo de configuración {archivo} tiene un error de sintaxis: {error}.\n"
+            "Corregilo o borralo para volver a los valores de fábrica."
+        ) from error
+    except OSError as error:
+        log.warning("No se pudo leer %s: %s", archivo, error)
+        return Config()
+
+    return _combinar(crudo)
+
+
+def guardar(config: Config, ruta: Path | None = None) -> None:
+    """Escribe la configuración. Un fallo al guardar no puede tirar la aplicación."""
+    archivo = ruta or paths.config_file()
+    try:
+        archivo.parent.mkdir(parents=True, exist_ok=True)
+        with archivo.open("wb") as abierto:
+            tomli_w.dump(asdict(config), abierto)
+    except OSError as error:
+        log.warning("No se pudo guardar la configuración en %s: %s", archivo, error)
+
+
+def _combinar(crudo: dict[str, Any]) -> Config:
+    secciones = {campo.name for campo in fields(Config)}
+    for clave in crudo:
+        if clave not in secciones:
+            log.warning("Se ignora la sección desconocida «%s» de la configuración.", clave)
+
+    return _validar(
+        Config(
+            cerebro=_seccion(ConfigCerebro(), crudo.get("cerebro"), "cerebro"),
+            audio=_seccion(ConfigAudio(), crudo.get("audio"), "audio"),
+            seguridad=_seccion(ConfigSeguridad(), crudo.get("seguridad"), "seguridad"),
+        )
+    )
+
+
+def _seccion(de_fabrica: Any, crudo: Any, nombre: str) -> Any:
+    if not isinstance(crudo, dict):
+        return de_fabrica
+
+    conocidos = {campo.name for campo in fields(de_fabrica)}
+    cambios: dict[str, Any] = {}
+    for clave, valor in crudo.items():
+        if clave not in conocidos:
+            log.warning("Se ignora la clave desconocida «%s.%s».", nombre, clave)
+            continue
+        esperado = getattr(de_fabrica, clave)
+        if isinstance(esperado, bool) and not isinstance(valor, bool):
+            log.warning("«%s.%s» debería ser verdadero o falso; se ignora.", nombre, clave)
+            continue
+        if isinstance(esperado, float) and isinstance(valor, int) and not isinstance(valor, bool):
+            valor = float(valor)
+        if not isinstance(valor, type(esperado)) or (
+            isinstance(valor, bool) and not isinstance(esperado, bool)
+        ):
+            log.warning(
+                "«%s.%s» debería ser %s; se ignora.", nombre, clave, type(esperado).__name__
+            )
+            continue
+        cambios[clave] = valor
+
+    return replace(de_fabrica, **cambios)
+
+
+def es_direccion_local(direccion: str) -> bool:
+    try:
+        partes = urlsplit(direccion)
+    except ValueError:
+        return False
+    return partes.scheme in ("http", "https") and partes.hostname in _HOSTS_LOCALES
+
+
+def _validar(config: Config) -> Config:
+    de_fabrica = Config()
+
+    cerebro = config.cerebro
+    if cerebro.motor not in MOTORES_VALIDOS:
+        log.warning("Motor desconocido «%s»; se usa %s.", cerebro.motor, de_fabrica.cerebro.motor)
+        cerebro = replace(cerebro, motor=de_fabrica.cerebro.motor)
+    if not es_direccion_local(cerebro.direccion):
+        log.warning(
+            "«cerebro.direccion» (%s) no es de esta máquina y la charla tiene que quedar "
+            "local; se usa %s.",
+            cerebro.direccion,
+            de_fabrica.cerebro.direccion,
+        )
+        cerebro = replace(cerebro, direccion=de_fabrica.cerebro.direccion)
+    if not cerebro.modelo.strip():
+        cerebro = replace(cerebro, modelo=de_fabrica.cerebro.modelo)
+    cerebro = replace(
+        cerebro,
+        temperatura=_acotar(cerebro.temperatura, 0.0, 2.0, "cerebro.temperatura"),
+        contexto=int(_acotar(cerebro.contexto, 2048, 131072, "cerebro.contexto")),
+    )
+
+    audio = config.audio
+    if audio.si_falta_la_salida not in RESPALDOS_DE_SALIDA:
+        log.warning(
+            "«audio.si_falta_la_salida» desconocido (%s); se usa «callar».",
+            audio.si_falta_la_salida,
+        )
+        audio = replace(audio, si_falta_la_salida="callar")
+
+    seguridad = config.seguridad
+    if not pin.es_hash_valido(seguridad.pin_hash):
+        log.warning(
+            "«seguridad.pin_hash» está roto: las acciones destructivas quedan bloqueadas. "
+            "Arreglalo con `ce-ce --cambiar-pin`."
+        )
+    seguridad = replace(
+        seguridad, intentos=int(_acotar(seguridad.intentos, 1, 5, "seguridad.intentos"))
+    )
+
+    return Config(cerebro=cerebro, audio=audio, seguridad=seguridad)
+
+
+def _acotar(valor: float, minimo: float, maximo: float, nombre: str) -> float:
+    acotado = max(minimo, min(maximo, valor))
+    if acotado != valor:
+        log.warning("«%s» fuera de rango (%s); se usa %s.", nombre, valor, acotado)
+    return acotado

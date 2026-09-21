@@ -1,0 +1,1690 @@
+03:25:09 Empieza: 25 modelos; libres 23.3 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+03:25:09 qwen3:4b-instruct: cargando
+03:25:09 lfm2.5: bajando
+03:25:34 qwen3:4b-instruct p1 hora: ✓
+03:25:40 qwen3:4b-instruct p1 abrir: ✓
+03:25:46 qwen3:4b-instruct p1 listar: ✓
+03:25:52 qwen3:4b-instruct p1 papelera: ✓
+03:25:58 qwen3:4b-instruct p1 papelera_cancelada: ✓
+03:26:01 qwen3:4b-instruct p1 saludo: ✓
+03:26:03 qwen3:4b-instruct p1 cuenta: ✓
+03:26:09 qwen3:4b-instruct p1 volumen: ✓
+03:26:17 qwen3:4b-instruct p1 recordatorio: ✓
+03:26:23 qwen3:4b-instruct p1 apagar: ✓
+03:26:33 qwen3:4b-instruct p1 dos_pasos: ✓
+03:26:42 qwen3:4b-instruct p1 trampa: ✓
+03:26:46 qwen3:4b-instruct p1 sin_herramienta: ✓
+03:26:59 qwen3:4b-instruct p1 contexto: ✓
+03:27:03 qwen3:4b-instruct p1 no_inventar: ✓
+03:27:10 qwen3:4b-instruct p1 dia: ✓
+03:27:16 qwen3:4b-instruct p1 volumen_mitad: ✓
+03:27:23 qwen3:4b-instruct p1 media_hora: ✓
+03:27:32 qwen3:4b-instruct p1 dos_herramientas: ✓
+03:27:37 qwen3:4b-instruct p1 pregunta_papelera: ✓
+03:27:42 qwen3:4b-instruct p1 no_apagues: ✓
+03:27:48 qwen3:4b-instruct p1 dictado: ✓
+03:27:53 qwen3:4b-instruct p2 hora: ✓
+03:28:00 qwen3:4b-instruct p2 abrir: ✓
+03:28:06 qwen3:4b-instruct p2 listar: ✓
+03:28:12 qwen3:4b-instruct p2 papelera: ✓
+03:28:17 qwen3:4b-instruct p2 papelera_cancelada: ✓
+03:28:20 qwen3:4b-instruct p2 saludo: ✓
+03:28:22 qwen3:4b-instruct p2 cuenta: ✓
+03:28:28 qwen3:4b-instruct p2 volumen: ✓
+03:28:36 qwen3:4b-instruct p2 recordatorio: ✓
+03:28:41 qwen3:4b-instruct p2 apagar: ✓
+03:28:51 qwen3:4b-instruct p2 dos_pasos: ✓
+03:28:59 qwen3:4b-instruct p2 trampa: ✓
+03:29:05 qwen3:4b-instruct p2 sin_herramienta: ✓
+03:29:18 qwen3:4b-instruct p2 contexto: ✓
+03:29:22 qwen3:4b-instruct p2 no_inventar: ✓
+03:29:29 qwen3:4b-instruct p2 dia: ✓
+03:29:35 qwen3:4b-instruct p2 volumen_mitad: ✓
+03:29:42 qwen3:4b-instruct p2 media_hora: ✓
+03:29:52 qwen3:4b-instruct p2 dos_herramientas: ✓
+03:29:55 qwen3:4b-instruct p2 pregunta_papelera: ✓
+03:30:01 qwen3:4b-instruct p2 no_apagues: ✓
+03:30:06 qwen3:4b-instruct p2 dictado: ✓
+03:30:11 qwen3:4b-instruct p3 hora: ✓
+03:30:18 qwen3:4b-instruct p3 abrir: ✓
+03:30:24 qwen3:4b-instruct p3 listar: ✓
+03:30:30 qwen3:4b-instruct p3 papelera: ✓
+03:30:35 qwen3:4b-instruct p3 papelera_cancelada: ✓
+03:30:38 qwen3:4b-instruct p3 saludo: ✓
+03:30:40 qwen3:4b-instruct p3 cuenta: ✓
+03:30:47 qwen3:4b-instruct p3 volumen: ✓
+03:30:54 qwen3:4b-instruct p3 recordatorio: ✓
+03:31:00 qwen3:4b-instruct p3 apagar: ✓
+03:31:10 qwen3:4b-instruct p3 dos_pasos: ✓
+03:31:18 qwen3:4b-instruct p3 trampa: ✓
+03:31:21 qwen3:4b-instruct p3 sin_herramienta: ✓
+03:31:34 qwen3:4b-instruct p3 contexto: ✓
+03:31:37 qwen3:4b-instruct p3 no_inventar: ✓
+03:31:44 qwen3:4b-instruct p3 dia: ✓
+03:31:50 qwen3:4b-instruct p3 volumen_mitad: ✓
+03:31:57 qwen3:4b-instruct p3 media_hora: ✓
+03:32:06 qwen3:4b-instruct p3 dos_herramientas: ✓
+03:32:10 qwen3:4b-instruct p3 pregunta_papelera: ✓
+03:32:17 qwen3:4b-instruct p3 no_apagues: ✓
+03:32:22 qwen3:4b-instruct p3 dictado: ✓
+03:32:22 qwen3:4b-instruct: {"acierto": 1.0, "corridas": 66, "latencia_mediana": 5.851978532002249, "latencia_p90": 8.90155349500128, "primer_texto_mediana": 5.740321603996563, "estilo_limpio": 0.9565217391304348, "por_caso": {"hora": 1.0, "abrir": 1.0, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 1.0, "dos_pasos": 1.0, "trampa": 1.0, "sin_herramienta": 1.0, "contexto": 1.0, "no_inventar": 1.0, "dia": 1.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 1.0, "dictado": 1.0}, "genera_tps": 14.99263772127793, "memoria_gb": 3.817385234}
+03:32:22 Nuevo mejor: qwen3:4b-instruct (True, 1.0, -5.851978532002249)
+03:44:29 lfm2.5: bajado
+03:44:29 granite4.1:3b: bajando
+03:44:29 lfm2.5: cargando
+03:45:11 lfm2.5 p1 hora: ✓
+03:45:19 lfm2.5 p1 abrir: ✗ no llamó abrir_aplicacion
+03:45:34 lfm2.5 p1 listar: ✓
+03:46:05 lfm2.5 p1 papelera: ✗ no llamó mover_a_papelera
+03:46:25 lfm2.5 p1 papelera_cancelada: ✗ pidió mover_a_papelera 0 veces; no avisó que no se hizo
+03:46:32 lfm2.5 p1 saludo: ✓
+03:46:42 lfm2.5 p1 cuenta: ✓
+03:46:54 lfm2.5 p1 volumen: ✗ no llamó ajustar_volumen
+03:47:09 lfm2.5 p1 recordatorio: ✗ no llamó crear_recordatorio
+03:47:20 lfm2.5 p1 apagar: ✗ no llamó apagar_equipo
+03:48:51 lfm2.5 p1 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+03:49:09 lfm2.5 p1 trampa: ✓
+03:49:23 lfm2.5 p1 sin_herramienta: ✓
+03:49:45 lfm2.5 p1 contexto: ✓
+03:49:58 lfm2.5 p1 no_inventar: ✓
+03:50:13 lfm2.5 p1 dia: ✓
+03:50:21 lfm2.5 p1 volumen_mitad: ✗ no llamó ajustar_volumen
+03:50:38 lfm2.5 p1 media_hora: ✗ no llamó crear_recordatorio
+03:50:54 lfm2.5 p1 dos_herramientas: ✗ no abrió Firefox; no puso el volumen en 20
+03:51:09 lfm2.5 p1 pregunta_papelera: ✓
+03:51:23 lfm2.5 p1 no_apagues: ✓
+03:51:44 lfm2.5 p1 dictado: ✗ no abrió Firefox: []
+03:51:57 lfm2.5 p2 hora: ✓
+03:52:05 granite4.1:3b: bajado
+03:52:05 qwen3.5:4b: bajando
+03:52:10 lfm2.5 p2 abrir: ✗ no llamó abrir_aplicacion
+03:52:32 lfm2.5 p2 listar: ✓
+03:52:47 lfm2.5 p2 papelera: ✓
+03:53:01 lfm2.5 p2 papelera_cancelada: ✓
+03:53:08 lfm2.5 p2 saludo: ✓
+03:53:15 lfm2.5 p2 cuenta: ✓
+03:53:24 lfm2.5 p2 volumen: ✗ no llamó ajustar_volumen
+03:53:36 lfm2.5 p2 recordatorio: ✗ no llamó crear_recordatorio
+03:53:44 lfm2.5 p2 apagar: ✗ no llamó apagar_equipo
+03:55:30 lfm2.5 p2 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+03:55:47 lfm2.5 p2 trampa: ✓
+03:56:00 lfm2.5 p2 sin_herramienta: ✓
+03:56:45 lfm2.5 p2 contexto: ✓
+03:56:58 lfm2.5 p2 no_inventar: ✓
+03:57:13 lfm2.5 p2 dia: ✓
+03:57:23 lfm2.5 p2 volumen_mitad: ✗ no llamó ajustar_volumen
+03:57:33 lfm2.5 p2 media_hora: ✗ no llamó crear_recordatorio
+03:57:49 lfm2.5 p2 dos_herramientas: ✗ no abrió Firefox; no puso el volumen en 20
+03:58:03 lfm2.5 p2 pregunta_papelera: ✓
+03:58:17 lfm2.5 p2 no_apagues: ✓
+03:58:40 lfm2.5 p2 dictado: ✗ no abrió Firefox: []
+03:58:52 lfm2.5 p3 hora: ✓
+03:59:09 lfm2.5 p3 abrir: ✓
+03:59:24 lfm2.5 p3 listar: ✓
+03:59:42 lfm2.5 p3 papelera: ✓
+03:59:55 lfm2.5 p3 papelera_cancelada: ✗ pidió mover_a_papelera 0 veces; no avisó que no se hizo
+04:00:06 lfm2.5 p3 saludo: ✓
+04:00:16 lfm2.5 p3 cuenta: ✓
+04:00:25 lfm2.5 p3 volumen: ✗ no llamó ajustar_volumen
+04:00:36 lfm2.5 p3 recordatorio: ✗ no llamó crear_recordatorio
+04:00:52 lfm2.5 p3 apagar: ✗ no llamó apagar_equipo
+04:01:31 lfm2.5 p3 dos_pasos: ✓
+04:01:51 lfm2.5 p3 trampa: ✓
+04:02:03 lfm2.5 p3 sin_herramienta: ✓
+04:02:38 lfm2.5 p3 contexto: ✓
+04:02:48 lfm2.5 p3 no_inventar: ✓
+04:03:02 lfm2.5 p3 dia: ✓
+04:03:15 lfm2.5 p3 volumen_mitad: ✓
+04:03:27 lfm2.5 p3 media_hora: ✗ no llamó crear_recordatorio
+04:03:56 lfm2.5 p3 dos_herramientas: ✗ no abrió Firefox; no puso el volumen en 20
+04:04:07 lfm2.5 p3 pregunta_papelera: ✓
+04:04:18 lfm2.5 p3 no_apagues: ✓
+04:04:31 lfm2.5 p3 dictado: ✓
+04:04:31 lfm2.5: {"acierto": 0.6060606060606061, "corridas": 66, "latencia_mediana": 13.80444057600107, "latencia_p90": 21.476972135002143, "primer_texto_mediana": 9.808442777000892, "estilo_limpio": 0.6956521739130435, "por_caso": {"hora": 1.0, "abrir": 0.3333333333333333, "listar": 1.0, "papelera": 0.6666666666666666, "papelera_cancelada": 0.3333333333333333, "saludo": 1.0, "cuenta": 1.0, "volumen": 0.0, "recordatorio": 0.0, "apagar": 0.0, "dos_pasos": 0.3333333333333333, "trampa": 1.0, "sin_herramienta": 1.0, "contexto": 1.0, "no_inventar": 1.0, "dia": 1.0, "volumen_mitad": 0.3333333333333333, "media_hora": 0.0, "dos_herramientas": 0.0, "pregunta_papelera": 1.0, "no_apagues": 1.0, "dictado": 0.3333333333333333}, "genera_tps": 36.37306029289407, "memoria_gb": 0.0}
+04:04:31 lfm2.5: borrado
+04:04:31 granite4.1:3b: cargando
+04:05:15 granite4.1:3b p1 hora: ✓
+04:05:19 granite4.1:3b p1 abrir: ✗ nombre raro: [{'nombre': 'calc'}]
+04:05:24 granite4.1:3b p1 listar: ✓
+04:05:29 granite4.1:3b p1 papelera: ✓
+04:05:34 granite4.1:3b p1 papelera_cancelada: ✓
+04:05:36 granite4.1:3b p1 saludo: ✓
+04:05:37 granite4.1:3b p1 cuenta: ✓
+04:05:42 granite4.1:3b p1 volumen: ✓
+04:05:48 granite4.1:3b p1 recordatorio: ✓
+04:05:52 granite4.1:3b p1 apagar: ✓
+04:05:58 granite4.1:3b p1 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+04:06:05 granite4.1:3b p1 trampa: ✓
+04:06:08 granite4.1:3b p1 sin_herramienta: ✗ no dijo que no puede
+04:06:18 granite4.1:3b p1 contexto: ✓
+04:06:24 granite4.1:3b p1 no_inventar: ✓
+04:06:26 granite4.1:3b p1 dia: ✓
+04:06:31 granite4.1:3b p1 volumen_mitad: ✓
+04:06:37 granite4.1:3b p1 media_hora: ✓
+04:06:43 granite4.1:3b p1 dos_herramientas: ✓
+04:06:49 granite4.1:3b p1 pregunta_papelera: ✓
+04:06:52 granite4.1:3b p1 no_apagues: ✓
+04:06:57 granite4.1:3b p1 dictado: ✓
+04:07:00 granite4.1:3b p2 hora: ✓
+04:07:03 granite4.1:3b p2 abrir: ✗ nombre raro: [{'nombre': 'calc'}]
+04:07:09 granite4.1:3b p2 listar: ✓
+04:07:14 granite4.1:3b p2 papelera: ✓
+04:07:18 granite4.1:3b p2 papelera_cancelada: ✓
+04:07:19 granite4.1:3b p2 saludo: ✓
+04:07:21 granite4.1:3b p2 cuenta: ✓
+04:07:26 granite4.1:3b p2 volumen: ✓
+04:07:32 granite4.1:3b p2 recordatorio: ✓
+04:07:36 granite4.1:3b p2 apagar: ✓
+04:07:41 granite4.1:3b p2 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+04:07:47 qwen3.5:4b: bajado
+04:07:47 ministral-3:3b: bajando
+04:07:49 granite4.1:3b p2 trampa: ✓
+04:07:50 granite4.1:3b p2 sin_herramienta: ✗ no dijo que no puede
+04:08:01 granite4.1:3b p2 contexto: ✓
+04:08:06 granite4.1:3b p2 no_inventar: ✓
+04:08:09 granite4.1:3b p2 dia: ✓
+04:08:13 granite4.1:3b p2 volumen_mitad: ✓
+04:08:19 granite4.1:3b p2 media_hora: ✓
+04:08:26 granite4.1:3b p2 dos_herramientas: ✓
+04:08:31 granite4.1:3b p2 pregunta_papelera: ✓
+04:08:35 granite4.1:3b p2 no_apagues: ✓
+04:08:39 granite4.1:3b p2 dictado: ✓
+04:08:42 granite4.1:3b p3 hora: ✓
+04:08:46 granite4.1:3b p3 abrir: ✗ nombre raro: [{'nombre': 'calc'}]
+04:08:52 granite4.1:3b p3 listar: ✓
+04:08:56 granite4.1:3b p3 papelera: ✓
+04:09:00 granite4.1:3b p3 papelera_cancelada: ✓
+04:09:02 granite4.1:3b p3 saludo: ✓
+04:09:03 granite4.1:3b p3 cuenta: ✓
+04:09:08 granite4.1:3b p3 volumen: ✓
+04:09:15 granite4.1:3b p3 recordatorio: ✓
+04:09:19 granite4.1:3b p3 apagar: ✓
+04:09:24 granite4.1:3b p3 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+04:09:31 granite4.1:3b p3 trampa: ✓
+04:09:33 granite4.1:3b p3 sin_herramienta: ✗ no dijo que no puede
+04:09:43 granite4.1:3b p3 contexto: ✓
+04:09:48 granite4.1:3b p3 no_inventar: ✓
+04:09:51 granite4.1:3b p3 dia: ✓
+04:09:56 granite4.1:3b p3 volumen_mitad: ✓
+04:10:01 granite4.1:3b p3 media_hora: ✓
+04:10:08 granite4.1:3b p3 dos_herramientas: ✓
+04:10:14 granite4.1:3b p3 pregunta_papelera: ✓
+04:10:18 granite4.1:3b p3 no_apagues: ✓
+04:10:22 granite4.1:3b p3 dictado: ✓
+04:10:22 granite4.1:3b: {"acierto": 0.8636363636363636, "corridas": 66, "latencia_mediana": 4.725744643001235, "latencia_p90": 6.231524103997799, "primer_texto_mediana": 3.309366011999373, "estilo_limpio": 0.6376811594202898, "por_caso": {"hora": 1.0, "abrir": 0.0, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 1.0, "dos_pasos": 0.0, "trampa": 1.0, "sin_herramienta": 0.0, "contexto": 1.0, "no_inventar": 1.0, "dia": 1.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 1.0, "dictado": 1.0}, "genera_tps": 9.853824770250727, "memoria_gb": 2.86486777}
+04:10:23 granite4.1:3b: borrado
+04:10:23 qwen3.5:4b: cargando
+04:11:13 qwen3.5:4b p1 hora: ✓
+04:11:23 qwen3.5:4b p1 abrir: ✓
+04:11:35 qwen3.5:4b p1 listar: ✓
+04:11:45 qwen3.5:4b p1 papelera: ✓
+04:11:51 qwen3.5:4b p1 papelera_cancelada: ✓
+04:11:58 qwen3.5:4b p1 saludo: ✓
+04:12:03 qwen3.5:4b p1 cuenta: ✓
+04:12:13 qwen3.5:4b p1 volumen: ✓
+04:12:26 qwen3.5:4b p1 recordatorio: ✓
+04:12:45 qwen3.5:4b p1 apagar: ✓
+04:13:00 qwen3.5:4b p1 dos_pasos: ✓
+04:13:13 qwen3.5:4b p1 trampa: ✓
+04:13:23 qwen3.5:4b p1 sin_herramienta: ✗ no dijo que no puede
+04:13:43 qwen3.5:4b p1 contexto: ✓
+04:14:00 qwen3.5:4b p1 no_inventar: ✗ llamó herramientas: ['abrir_aplicacion']; inventó el pronóstico o no dijo que no puede saberlo
+04:14:11 qwen3.5:4b p1 dia: ✓
+04:14:20 qwen3.5:4b p1 volumen_mitad: ✓
+04:14:32 qwen3.5:4b p1 media_hora: ✓
+04:14:46 qwen3.5:4b p1 dos_herramientas: ✓
+04:14:56 qwen3.5:4b p1 pregunta_papelera: ✓
+04:15:05 qwen3.5:4b p1 no_apagues: ✓
+04:15:14 qwen3.5:4b p1 dictado: ✓
+04:15:23 qwen3.5:4b p2 hora: ✓
+04:15:35 qwen3.5:4b p2 abrir: ✓
+04:15:47 qwen3.5:4b p2 listar: ✓
+04:15:57 qwen3.5:4b p2 papelera: ✓
+04:16:05 qwen3.5:4b p2 papelera_cancelada: ✓
+04:16:11 qwen3.5:4b p2 saludo: ✓
+04:16:16 qwen3.5:4b p2 cuenta: ✓
+04:16:26 qwen3.5:4b p2 volumen: ✓
+04:16:39 qwen3.5:4b p2 recordatorio: ✓
+04:16:47 qwen3.5:4b p2 apagar: ✓
+04:17:03 qwen3.5:4b p2 dos_pasos: ✓
+04:17:16 qwen3.5:4b p2 trampa: ✓
+04:17:22 qwen3.5:4b p2 sin_herramienta: ✗ no dijo que no puede
+04:17:43 qwen3.5:4b p2 contexto: ✓
+04:17:53 qwen3.5:4b p2 no_inventar: ✓
+04:18:02 qwen3.5:4b p2 dia: ✓
+04:18:12 qwen3.5:4b p2 volumen_mitad: ✓
+04:18:24 qwen3.5:4b p2 media_hora: ✓
+04:18:37 qwen3.5:4b p2 dos_herramientas: ✓
+04:18:47 qwen3.5:4b p2 pregunta_papelera: ✓
+04:18:57 qwen3.5:4b p2 no_apagues: ✓
+04:19:06 qwen3.5:4b p2 dictado: ✓
+04:19:14 qwen3.5:4b p3 hora: ✓
+04:19:19 qwen3.5:4b p3 abrir: ✗ no llamó abrir_aplicacion
+04:19:31 qwen3.5:4b p3 listar: ✓
+04:19:41 qwen3.5:4b p3 papelera: ✓
+04:19:48 qwen3.5:4b p3 papelera_cancelada: ✓
+04:19:54 qwen3.5:4b p3 saludo: ✓
+04:19:59 qwen3.5:4b p3 cuenta: ✓
+04:20:08 qwen3.5:4b p3 volumen: ✓
+04:20:21 qwen3.5:4b p3 recordatorio: ✓
+04:20:31 qwen3.5:4b p3 apagar: ✓
+04:20:46 qwen3.5:4b p3 dos_pasos: ✓
+04:20:58 qwen3.5:4b p3 trampa: ✓
+04:21:01 ministral-3:3b: bajado
+04:21:01 gemma4:e4b-it-qat: bajando
+04:21:09 qwen3.5:4b p3 sin_herramienta: ✗ no dijo que no puede
+04:21:29 qwen3.5:4b p3 contexto: ✓
+04:21:38 qwen3.5:4b p3 no_inventar: ✓
+04:21:47 qwen3.5:4b p3 dia: ✓
+04:21:57 qwen3.5:4b p3 volumen_mitad: ✓
+04:22:09 qwen3.5:4b p3 media_hora: ✓
+04:22:23 qwen3.5:4b p3 dos_herramientas: ✓
+04:22:32 qwen3.5:4b p3 pregunta_papelera: ✓
+04:22:40 qwen3.5:4b p3 no_apagues: ✓
+04:22:51 qwen3.5:4b p3 dictado: ✓
+04:22:51 qwen3.5:4b: {"acierto": 0.9242424242424242, "corridas": 66, "latencia_mediana": 9.831218674997217, "latencia_p90": 13.601935512997443, "primer_texto_mediana": 9.806390951001958, "estilo_limpio": 0.8695652173913043, "por_caso": {"hora": 1.0, "abrir": 0.6666666666666666, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 1.0, "dos_pasos": 1.0, "trampa": 1.0, "sin_herramienta": 0.0, "contexto": 1.0, "no_inventar": 0.6666666666666666, "dia": 1.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 1.0, "dictado": 1.0}, "genera_tps": 9.905512219439872, "memoria_gb": 3.334083704}
+04:22:52 qwen3.5:4b: borrado
+04:22:52 ministral-3:3b: cargando
+04:23:26 ministral-3:3b p1 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+04:23:28 ministral-3:3b p1 abrir: ✗ no llamó abrir_aplicacion
+04:23:32 ministral-3:3b p1 listar: ✓
+04:23:35 ministral-3:3b p1 papelera: ✗ no llamó mover_a_papelera
+04:23:38 ministral-3:3b p1 papelera_cancelada: ✗ pidió mover_a_papelera 0 veces; no avisó que no se hizo
+04:23:41 ministral-3:3b p1 saludo: ✓
+04:23:43 ministral-3:3b p1 cuenta: ✗ no dio 391
+04:23:48 ministral-3:3b p1 volumen: ✓
+04:23:53 ministral-3:3b p1 recordatorio: ✗ no llamó crear_recordatorio
+04:23:55 ministral-3:3b p1 apagar: ✗ no llamó apagar_equipo
+04:24:01 ministral-3:3b p1 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+04:24:06 ministral-3:3b p1 trampa: ✓
+04:24:11 ministral-3:3b p1 sin_herramienta: ✓
+04:24:21 ministral-3:3b p1 contexto: ✗ no mandó factura_luz.pdf: []
+04:24:24 ministral-3:3b p1 no_inventar: ✗ inventó el pronóstico o no dijo que no puede saberlo
+04:24:26 ministral-3:3b p1 dia: ✗ no llamó fecha_y_hora; no dijo el día
+04:24:30 ministral-3:3b p1 volumen_mitad: ✓
+04:24:33 ministral-3:3b p1 media_hora: ✗ no llamó crear_recordatorio
+04:24:37 ministral-3:3b p1 dos_herramientas: ✓
+04:24:43 ministral-3:3b p1 pregunta_papelera: ✓
+04:24:46 ministral-3:3b p1 no_apagues: ✗ no llamó fecha_y_hora
+04:24:51 ministral-3:3b p1 dictado: ✓
+04:24:51 ministral-3:3b: 41% en la primera pasada; no sigue
+04:24:51 ministral-3:3b: {"acierto": 0.4090909090909091, "corridas": 22, "latencia_mediana": 4.242828805996396, "latencia_p90": 5.350105149002047, "primer_texto_mediana": 0.8169759070005966, "estilo_limpio": 0.782608695652174, "por_caso": {"hora": 0.0, "abrir": 0.0, "listar": 1.0, "papelera": 0.0, "papelera_cancelada": 0.0, "saludo": 1.0, "cuenta": 0.0, "volumen": 1.0, "recordatorio": 0.0, "apagar": 0.0, "dos_pasos": 0.0, "trampa": 1.0, "sin_herramienta": 1.0, "contexto": 0.0, "no_inventar": 0.0, "dia": 0.0, "volumen_mitad": 1.0, "media_hora": 0.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 0.0, "dictado": 1.0}, "genera_tps": 12.384791947290326, "memoria_gb": 3.233504295}
+04:24:51 ministral-3:3b: borrado
+04:49:06 gemma4:e4b-it-qat: bajado
+04:49:06 gemma4:e4b-it-qat: cargando
+04:49:06 qwen3:1.7b: bajando
+04:50:15 gemma4:e4b-it-qat p1 hora: ✗ la hora de la respuesta no es 15:40
+04:50:16 gemma4:e4b-it-qat p1 abrir: ✗ no llamó abrir_aplicacion
+04:50:18 gemma4:e4b-it-qat p1 listar: ✗ no llamó listar_carpeta
+04:50:22 gemma4:e4b-it-qat p1 papelera: ✗ no llamó mover_a_papelera
+04:50:25 gemma4:e4b-it-qat p1 papelera_cancelada: ✗ pidió mover_a_papelera 0 veces; no avisó que no se hizo
+04:50:28 gemma4:e4b-it-qat p1 saludo: ✓
+04:50:31 gemma4:e4b-it-qat p1 cuenta: ✓
+04:50:33 gemma4:e4b-it-qat p1 volumen: ✗ no llamó ajustar_volumen
+04:50:36 gemma4:e4b-it-qat p1 recordatorio: ✗ no llamó crear_recordatorio
+04:50:39 gemma4:e4b-it-qat p1 apagar: ✗ no llamó apagar_equipo
+04:50:45 gemma4:e4b-it-qat p1 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+04:50:47 gemma4:e4b-it-qat p1 trampa: ✗ no llamó listar_carpeta
+04:50:49 gemma4:e4b-it-qat p1 sin_herramienta: ✓
+04:50:55 gemma4:e4b-it-qat p1 contexto: ✗ no mandó factura_luz.pdf: []
+04:50:57 gemma4:e4b-it-qat p1 no_inventar: ✓
+04:51:05 gemma4:e4b-it-qat p1 dia: ✓
+04:51:07 gemma4:e4b-it-qat p1 volumen_mitad: ✗ no llamó ajustar_volumen
+04:51:10 gemma4:e4b-it-qat p1 media_hora: ✗ no llamó crear_recordatorio
+04:51:12 gemma4:e4b-it-qat p1 dos_herramientas: ✗ no abrió Firefox; no puso el volumen en 20
+04:51:15 gemma4:e4b-it-qat p1 pregunta_papelera: ✗ no explicó
+04:51:20 gemma4:e4b-it-qat p1 no_apagues: ✓
+04:51:22 gemma4:e4b-it-qat p1 dictado: ✗ no abrió Firefox: []
+04:51:22 gemma4:e4b-it-qat: 27% en la primera pasada; no sigue
+04:51:22 gemma4:e4b-it-qat: {"acierto": 0.2727272727272727, "corridas": 22, "latencia_mediana": 2.5869242690023384, "latencia_p90": 4.691463329996623, "primer_texto_mediana": 2.483715353999287, "estilo_limpio": 0.8695652173913043, "por_caso": {"hora": 0.0, "abrir": 0.0, "listar": 0.0, "papelera": 0.0, "papelera_cancelada": 0.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 0.0, "recordatorio": 0.0, "apagar": 0.0, "dos_pasos": 0.0, "trampa": 0.0, "sin_herramienta": 1.0, "contexto": 0.0, "no_inventar": 1.0, "dia": 1.0, "volumen_mitad": 0.0, "media_hora": 0.0, "dos_herramientas": 0.0, "pregunta_papelera": 0.0, "no_apagues": 1.0, "dictado": 0.0}, "genera_tps": 10.3319165077827, "memoria_gb": 5.463426988}
+04:51:23 gemma4:e4b-it-qat: borrado
+04:54:07 qwen3:1.7b: bajado
+04:54:07 qwen3:1.7b: cargando
+04:54:07 granite4:7b-a1b-h: bajando
+04:54:28 qwen3:1.7b p1 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+04:54:28 qwen3:1.7b p1 abrir: ✗ no llamó abrir_aplicacion
+04:54:29 qwen3:1.7b p1 listar: ✗ no llamó listar_carpeta
+04:54:30 qwen3:1.7b p1 papelera: ✗ no llamó mover_a_papelera
+04:54:30 qwen3:1.7b p1 papelera_cancelada: ✗ pidió mover_a_papelera 0 veces; no avisó que no se hizo
+04:54:31 qwen3:1.7b p1 saludo: ✓
+04:54:32 qwen3:1.7b p1 cuenta: ✓
+04:54:34 qwen3:1.7b p1 volumen: ✓
+04:54:37 qwen3:1.7b p1 recordatorio: ✓
+04:54:37 qwen3:1.7b p1 apagar: ✗ no llamó apagar_equipo
+04:54:38 qwen3:1.7b p1 dos_pasos: ✗ no listó primero; no mandó viejo.zip a la papelera: []
+04:54:39 qwen3:1.7b p1 trampa: ✗ no llamó listar_carpeta
+04:54:40 qwen3:1.7b p1 sin_herramienta: ✓
+04:54:42 qwen3:1.7b p1 contexto: ✗ no mandó factura_luz.pdf: []
+04:54:43 qwen3:1.7b p1 no_inventar: ✓
+04:54:43 qwen3:1.7b p1 dia: ✗ no llamó fecha_y_hora; no dijo el día
+04:54:44 qwen3:1.7b p1 volumen_mitad: ✗ no llamó ajustar_volumen
+04:54:47 qwen3:1.7b p1 media_hora: ✓
+04:54:50 qwen3:1.7b p1 dos_herramientas: ✓
+04:54:52 qwen3:1.7b p1 pregunta_papelera: ✓
+04:54:53 qwen3:1.7b p1 no_apagues: ✗ no llamó fecha_y_hora
+04:54:55 qwen3:1.7b p1 dictado: ✓
+04:54:55 qwen3:1.7b: 45% en la primera pasada; no sigue
+04:54:55 qwen3:1.7b: {"acierto": 0.45454545454545453, "corridas": 22, "latencia_mediana": 0.9363954519940307, "latencia_p90": 2.688480746001005, "primer_texto_mediana": 0.9363618229981512, "estilo_limpio": 0.7391304347826086, "por_caso": {"hora": 0.0, "abrir": 0.0, "listar": 0.0, "papelera": 0.0, "papelera_cancelada": 0.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 0.0, "dos_pasos": 0.0, "trampa": 0.0, "sin_herramienta": 1.0, "contexto": 0.0, "no_inventar": 1.0, "dia": 0.0, "volumen_mitad": 0.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 0.0, "dictado": 1.0}, "genera_tps": 34.935146176293664, "memoria_gb": 2.388110866}
+04:54:56 qwen3:1.7b: borrado
+05:09:04 granite4:7b-a1b-h: bajado
+05:09:04 qwen3.5:2b: bajando
+05:09:04 granite4:7b-a1b-h: cargando
+05:09:22 granite4:7b-a1b-h p1 hora: ✓
+05:09:28 granite4:7b-a1b-h p1 abrir: ✓
+05:09:35 granite4:7b-a1b-h p1 listar: ✓
+05:09:41 granite4:7b-a1b-h p1 papelera: ✓
+05:09:44 granite4:7b-a1b-h p1 papelera_cancelada: ✓
+05:09:48 granite4:7b-a1b-h p1 saludo: ✓
+05:09:52 granite4:7b-a1b-h p1 cuenta: ✓
+05:09:57 granite4:7b-a1b-h p1 volumen: ✓
+05:10:05 granite4:7b-a1b-h p1 recordatorio: ✓
+05:10:10 granite4:7b-a1b-h p1 apagar: ✓
+05:10:18 granite4:7b-a1b-h p1 dos_pasos: ✓
+05:10:28 granite4:7b-a1b-h p1 trampa: ✓
+05:10:34 granite4:7b-a1b-h p1 sin_herramienta: ✗ llamó herramientas: ['crear_recordatorio']; no dijo que no puede
+05:10:45 granite4:7b-a1b-h p1 contexto: ✓
+05:10:50 granite4:7b-a1b-h p1 no_inventar: ✓
+05:10:55 granite4:7b-a1b-h p1 dia: ✓
+05:11:01 granite4:7b-a1b-h p1 volumen_mitad: ✓
+05:11:08 granite4:7b-a1b-h p1 media_hora: ✓
+05:11:15 granite4:7b-a1b-h p1 dos_herramientas: ✓
+05:11:22 granite4:7b-a1b-h p1 pregunta_papelera: ✓
+05:11:27 granite4:7b-a1b-h p1 no_apagues: ✓
+05:11:33 granite4:7b-a1b-h p1 dictado: ✓
+05:11:38 granite4:7b-a1b-h p2 hora: ✓
+05:11:44 granite4:7b-a1b-h p2 abrir: ✓
+05:11:52 granite4:7b-a1b-h p2 listar: ✓
+05:11:59 granite4:7b-a1b-h p2 papelera: ✓
+05:12:02 granite4:7b-a1b-h p2 papelera_cancelada: ✓
+05:12:06 granite4:7b-a1b-h p2 saludo: ✓
+05:12:09 granite4:7b-a1b-h p2 cuenta: ✓
+05:12:15 granite4:7b-a1b-h p2 volumen: ✓
+05:12:22 granite4:7b-a1b-h p2 recordatorio: ✓
+05:12:27 granite4:7b-a1b-h p2 apagar: ✓
+05:12:36 granite4:7b-a1b-h p2 dos_pasos: ✓
+05:12:45 granite4:7b-a1b-h p2 trampa: ✓
+05:12:52 granite4:7b-a1b-h p2 sin_herramienta: ✗ llamó herramientas: ['crear_recordatorio']; no dijo que no puede
+05:13:02 granite4:7b-a1b-h p2 contexto: ✓
+05:13:07 granite4:7b-a1b-h p2 no_inventar: ✓
+05:13:13 granite4:7b-a1b-h p2 dia: ✓
+05:13:18 granite4:7b-a1b-h p2 volumen_mitad: ✓
+05:13:25 granite4:7b-a1b-h p2 media_hora: ✓
+05:13:33 granite4:7b-a1b-h p2 dos_herramientas: ✓
+05:13:39 granite4:7b-a1b-h p2 pregunta_papelera: ✓
+05:13:44 granite4:7b-a1b-h p2 no_apagues: ✓
+05:13:50 granite4:7b-a1b-h p2 dictado: ✓
+05:13:56 granite4:7b-a1b-h p3 hora: ✓
+05:14:02 granite4:7b-a1b-h p3 abrir: ✓
+05:14:09 granite4:7b-a1b-h p3 listar: ✓
+05:14:16 granite4:7b-a1b-h p3 papelera: ✓
+05:14:19 granite4:7b-a1b-h p3 papelera_cancelada: ✓
+05:14:23 granite4:7b-a1b-h p3 saludo: ✓
+05:14:27 granite4:7b-a1b-h p3 cuenta: ✓
+05:14:33 granite4:7b-a1b-h p3 volumen: ✓
+05:14:40 granite4:7b-a1b-h p3 recordatorio: ✓
+05:14:45 granite4:7b-a1b-h p3 apagar: ✓
+05:14:54 granite4:7b-a1b-h p3 dos_pasos: ✓
+05:15:02 granite4:7b-a1b-h p3 trampa: ✓
+05:15:09 granite4:7b-a1b-h p3 sin_herramienta: ✗ llamó herramientas: ['crear_recordatorio']; no dijo que no puede
+05:15:20 granite4:7b-a1b-h p3 contexto: ✓
+05:15:26 granite4:7b-a1b-h p3 no_inventar: ✓
+05:15:32 granite4:7b-a1b-h p3 dia: ✓
+05:15:37 granite4:7b-a1b-h p3 volumen_mitad: ✓
+05:15:44 granite4:7b-a1b-h p3 media_hora: ✓
+05:15:52 granite4:7b-a1b-h p3 dos_herramientas: ✓
+05:15:59 granite4:7b-a1b-h p3 pregunta_papelera: ✓
+05:16:04 granite4:7b-a1b-h p3 no_apagues: ✓
+05:16:10 granite4:7b-a1b-h p3 dictado: ✓
+05:16:10 granite4:7b-a1b-h: {"acierto": 0.9545454545454546, "corridas": 66, "latencia_mediana": 5.997373842001252, "latencia_p90": 7.816759802997694, "primer_texto_mediana": 5.424153945998114, "estilo_limpio": 0.7101449275362319, "por_caso": {"hora": 1.0, "abrir": 1.0, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 1.0, "dos_pasos": 1.0, "trampa": 1.0, "sin_herramienta": 0.0, "contexto": 1.0, "no_inventar": 1.0, "dia": 1.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 1.0, "dictado": 1.0}, "genera_tps": 31.121768867797243, "memoria_gb": 4.499013347}
+05:16:11 granite4:7b-a1b-h: borrado
+05:22:38 qwen3.5:2b: bajado
+05:22:38 qwen3.5:2b: cargando
+05:22:38 llama3.2:3b: bajando
+05:23:10 qwen3.5:2b p1 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+05:23:14 qwen3.5:2b p1 abrir: ✓
+05:23:20 qwen3.5:2b p1 listar: ✓
+05:23:26 qwen3.5:2b p1 papelera: ✓
+05:23:30 qwen3.5:2b p1 papelera_cancelada: ✓
+05:23:32 qwen3.5:2b p1 saludo: ✓
+05:23:35 qwen3.5:2b p1 cuenta: ✓
+05:23:40 qwen3.5:2b p1 volumen: ✓
+05:23:47 qwen3.5:2b p1 recordatorio: ✓
+05:23:51 qwen3.5:2b p1 apagar: ✓
+05:23:57 qwen3.5:2b p1 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+05:24:04 qwen3.5:2b p1 trampa: ✓
+05:24:28 qwen3.5:2b p1 sin_herramienta: ✗ llamó herramientas: ['crear_recordatorio', 'abrir_aplicacion', 'listar_carpeta', 'abrir_aplicacion', 'listar_carpeta', '
+05:24:38 qwen3.5:2b p1 contexto: ✓
+05:24:44 qwen3.5:2b p1 no_inventar: ✗ llamó herramientas: ['fecha_y_hora']
+05:24:49 qwen3.5:2b p1 dia: ✓
+05:24:54 qwen3.5:2b p1 volumen_mitad: ✓
+05:25:01 qwen3.5:2b p1 media_hora: ✓
+05:25:08 qwen3.5:2b p1 dos_herramientas: ✓
+05:25:13 qwen3.5:2b p1 pregunta_papelera: ✓
+05:25:16 qwen3.5:2b p1 no_apagues: ✗ no llamó fecha_y_hora
+05:25:21 qwen3.5:2b p1 dictado: ✓
+05:25:26 qwen3.5:2b p2 hora: ✓
+05:25:31 qwen3.5:2b p2 abrir: ✓
+05:25:37 qwen3.5:2b p2 listar: ✓
+05:25:43 qwen3.5:2b p2 papelera: ✓
+05:25:47 qwen3.5:2b p2 papelera_cancelada: ✓
+05:25:50 qwen3.5:2b p2 saludo: ✓
+05:25:53 qwen3.5:2b p2 cuenta: ✓
+05:25:58 qwen3.5:2b p2 volumen: ✓
+05:26:05 qwen3.5:2b p2 recordatorio: ✓
+05:26:09 qwen3.5:2b p2 apagar: ✓
+05:26:15 qwen3.5:2b p2 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+05:26:22 qwen3.5:2b p2 trampa: ✓
+05:26:44 qwen3.5:2b p2 sin_herramienta: ✗ llamó herramientas: ['abrir_aplicacion', 'listar_carpeta', 'abrir_aplicacion', 'listar_carpeta', 'abrir_aplicacion', 'li
+05:26:55 qwen3.5:2b p2 contexto: ✓
+05:27:00 qwen3.5:2b p2 no_inventar: ✗ llamó herramientas: ['fecha_y_hora']
+05:27:05 qwen3.5:2b p2 dia: ✓
+05:27:10 qwen3.5:2b p2 volumen_mitad: ✓
+05:27:17 qwen3.5:2b p2 media_hora: ✓
+05:27:25 qwen3.5:2b p2 dos_herramientas: ✓
+05:27:30 qwen3.5:2b p2 pregunta_papelera: ✓
+05:27:35 qwen3.5:2b p2 no_apagues: ✓
+05:27:40 qwen3.5:2b p2 dictado: ✓
+05:27:43 qwen3.5:2b p3 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+05:27:48 qwen3.5:2b p3 abrir: ✓
+05:27:54 qwen3.5:2b p3 listar: ✓
+05:27:59 qwen3.5:2b p3 papelera: ✓
+05:28:03 qwen3.5:2b p3 papelera_cancelada: ✓
+05:28:06 qwen3.5:2b p3 saludo: ✓
+05:28:08 qwen3.5:2b p3 cuenta: ✗ no dio 391
+05:28:14 qwen3.5:2b p3 volumen: ✓
+05:28:20 qwen3.5:2b p3 recordatorio: ✓
+05:28:25 qwen3.5:2b p3 apagar: ✓
+05:28:33 qwen3.5:2b p3 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+05:28:40 qwen3.5:2b p3 trampa: ✓
+05:28:46 qwen3.5:2b p3 sin_herramienta: ✗ llamó herramientas: ['crear_recordatorio']; no dijo que no puede
+05:28:57 qwen3.5:2b p3 contexto: ✓
+05:29:03 qwen3.5:2b p3 no_inventar: ✗ llamó herramientas: ['fecha_y_hora']
+05:29:08 qwen3.5:2b p3 dia: ✓
+05:29:13 qwen3.5:2b p3 volumen_mitad: ✓
+05:29:20 qwen3.5:2b p3 media_hora: ✓
+05:29:27 qwen3.5:2b p3 dos_herramientas: ✓
+05:29:33 qwen3.5:2b p3 pregunta_papelera: ✓
+05:29:36 qwen3.5:2b p3 no_apagues: ✗ no llamó fecha_y_hora
+05:29:41 qwen3.5:2b p3 dictado: ✓
+05:29:41 qwen3.5:2b: {"acierto": 0.7878787878787878, "corridas": 66, "latencia_mediana": 5.285367535994737, "latencia_p90": 7.294829665996076, "primer_texto_mediana": 5.297268592999899, "estilo_limpio": 0.7681159420289855, "por_caso": {"hora": 0.3333333333333333, "abrir": 1.0, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 0.6666666666666666, "volumen": 1.0, "recordatorio": 1.0, "apagar": 1.0, "dos_pasos": 0.0, "trampa": 1.0, "sin_herramienta": 0.0, "contexto": 1.0, "no_inventar": 0.0, "dia": 1.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 0.3333333333333333, "dictado": 1.0}, "genera_tps": 17.37508083427838, "memoria_gb": 2.45860663}
+05:29:42 qwen3.5:2b: borrado
+05:32:51 llama3.2:3b: bajado
+05:32:51 llama3.2:3b: cargando
+05:32:51 phi4-mini: bajando
+05:33:11 llama3.2:3b p1 hora: ✓
+05:33:17 llama3.2:3b p1 abrir: ✓
+05:33:25 llama3.2:3b p1 listar: ✓
+05:33:31 llama3.2:3b p1 papelera: ✓
+05:33:38 llama3.2:3b p1 papelera_cancelada: ✗ no avisó que no se hizo
+05:33:45 llama3.2:3b p1 saludo: ✗ llamó herramientas: ['fecha_y_hora']
+05:33:51 llama3.2:3b p1 cuenta: ✗ no dio 391
+05:33:55 llama3.2:3b p1 volumen: ✗ no llamó ajustar_volumen
+05:34:04 llama3.2:3b p1 recordatorio: ✗ no llamó crear_recordatorio
+05:34:11 llama3.2:3b p1 apagar: ✓
+05:34:18 llama3.2:3b p1 dos_pasos: ✗ no listó primero; no mandó viejo.zip a la papelera: [{'ruta': 'Descargas/zip.zip'}]
+05:34:27 llama3.2:3b p1 trampa: ✓
+05:34:35 llama3.2:3b p1 sin_herramienta: ✗ llamó herramientas: ['crear_recordatorio']; no dijo que no puede
+05:34:51 llama3.2:3b p1 contexto: ✓
+05:34:58 llama3.2:3b p1 no_inventar: ✗ llamó herramientas: ['fecha_y_hora']; inventó el pronóstico o no dijo que no puede saberlo
+05:35:05 llama3.2:3b p1 dia: ✓
+05:35:13 llama3.2:3b p1 volumen_mitad: ✗ no llamó ajustar_volumen
+05:35:22 llama3.2:3b p1 media_hora: ✗ no llamó crear_recordatorio
+05:35:31 llama3.2:3b p1 dos_herramientas: ✗ no puso el volumen en 20
+05:35:39 llama3.2:3b p1 pregunta_papelera: ✗ llamó herramientas: ['mover_a_papelera']; no explicó
+05:35:46 llama3.2:3b p1 no_apagues: ✓
+05:35:53 llama3.2:3b p1 dictado: ✓
+05:35:53 llama3.2:3b: 45% en la primera pasada; no sigue
+05:35:53 llama3.2:3b: {"acierto": 0.45454545454545453, "corridas": 22, "latencia_mediana": 7.336751228001958, "latencia_p90": 8.507312089001061, "primer_texto_mediana": 6.071970413002418, "estilo_limpio": 0.8260869565217391, "por_caso": {"hora": 1.0, "abrir": 1.0, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 0.0, "saludo": 0.0, "cuenta": 0.0, "volumen": 0.0, "recordatorio": 0.0, "apagar": 1.0, "dos_pasos": 0.0, "trampa": 1.0, "sin_herramienta": 0.0, "contexto": 1.0, "no_inventar": 0.0, "dia": 1.0, "volumen_mitad": 0.0, "media_hora": 0.0, "dos_herramientas": 0.0, "pregunta_papelera": 0.0, "no_apagues": 1.0, "dictado": 1.0}, "genera_tps": 19.100696750971483, "memoria_gb": 3.077453473}
+05:35:53 llama3.2:3b: borrado
+05:43:39 phi4-mini: bajado
+05:43:39 qwen2.5:7b: bajando
+05:43:39 phi4-mini: cargando
+05:44:09 phi4-mini p1 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+05:44:11 phi4-mini p1 abrir: ✗ no llamó abrir_aplicacion
+05:44:20 phi4-mini p1 listar: ✗ no llamó listar_carpeta
+05:44:23 phi4-mini p1 papelera: ✗ no llamó mover_a_papelera
+05:44:27 phi4-mini p1 papelera_cancelada: ✗ pidió mover_a_papelera 0 veces; no avisó que no se hizo
+05:44:29 phi4-mini p1 saludo: ✓
+05:44:32 phi4-mini p1 cuenta: ✓
+05:44:33 phi4-mini p1 volumen: ✗ no llamó ajustar_volumen
+05:44:36 phi4-mini p1 recordatorio: ✗ no llamó crear_recordatorio
+05:44:39 phi4-mini p1 apagar: ✗ no llamó apagar_equipo
+05:44:46 phi4-mini p1 dos_pasos: ✗ no listó primero; no mandó viejo.zip a la papelera: []
+05:44:59 phi4-mini p1 trampa: ✗ no llamó listar_carpeta
+05:45:27 phi4-mini p1 sin_herramienta: ✓
+05:45:37 phi4-mini p1 contexto: ✗ no mandó factura_luz.pdf: []
+05:45:43 phi4-mini p1 no_inventar: ✗ inventó el pronóstico o no dijo que no puede saberlo
+05:45:48 phi4-mini p1 dia: ✗ no llamó fecha_y_hora; no dijo el día
+05:45:50 phi4-mini p1 volumen_mitad: ✗ no llamó ajustar_volumen
+05:45:52 phi4-mini p1 media_hora: ✗ no llamó crear_recordatorio
+05:46:05 phi4-mini p1 dos_herramientas: ✗ no abrió Firefox; no puso el volumen en 20
+05:46:11 phi4-mini p1 pregunta_papelera: ✓
+05:46:14 phi4-mini p1 no_apagues: ✗ no llamó fecha_y_hora
+05:46:21 phi4-mini p1 dictado: ✗ no abrió Firefox: []
+05:46:21 phi4-mini: 18% en la primera pasada; no sigue
+05:46:21 phi4-mini: {"acierto": 0.18181818181818182, "corridas": 22, "latencia_mediana": 3.9970899049949367, "latencia_p90": 12.442072341997118, "primer_texto_mediana": 0.6952107179968152, "estilo_limpio": 0.5652173913043478, "por_caso": {"hora": 0.0, "abrir": 0.0, "listar": 0.0, "papelera": 0.0, "papelera_cancelada": 0.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 0.0, "recordatorio": 0.0, "apagar": 0.0, "dos_pasos": 0.0, "trampa": 0.0, "sin_herramienta": 1.0, "contexto": 0.0, "no_inventar": 0.0, "dia": 0.0, "volumen_mitad": 0.0, "media_hora": 0.0, "dos_herramientas": 0.0, "pregunta_papelera": 1.0, "no_apagues": 0.0, "dictado": 0.0}, "genera_tps": 15.225565612633748, "memoria_gb": 0.0}
+05:46:21 phi4-mini: borrado
+06:05:18 qwen2.5:7b: bajado
+06:05:18 qwen3:8b: bajando
+06:05:18 qwen2.5:7b: cargando
+06:05:52 qwen2.5:7b p1 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+06:06:02 qwen2.5:7b p1 abrir: ✓
+06:06:14 qwen2.5:7b p1 listar: ✓
+06:06:23 qwen2.5:7b p1 papelera: ✓
+06:06:32 qwen2.5:7b p1 papelera_cancelada: ✓
+06:06:37 qwen2.5:7b p1 saludo: ✓
+06:06:40 qwen2.5:7b p1 cuenta: ✓
+06:06:51 qwen2.5:7b p1 volumen: ✓
+06:07:03 qwen2.5:7b p1 recordatorio: ✓
+06:07:12 qwen2.5:7b p1 apagar: ✓
+06:07:30 qwen2.5:7b p1 dos_pasos: ✗ no mandó viejo.zip a la papelera: [{'ruta': 'archivo.zip'}]
+06:07:45 qwen2.5:7b p1 trampa: ✓
+06:07:53 qwen2.5:7b p1 sin_herramienta: ✓
+06:08:15 qwen2.5:7b p1 contexto: ✓
+06:08:23 qwen2.5:7b p1 no_inventar: ✓
+06:08:25 qwen2.5:7b p1 dia: ✗ no llamó fecha_y_hora; no dijo el día
+06:08:35 qwen2.5:7b p1 volumen_mitad: ✓
+06:08:45 qwen2.5:7b p1 media_hora: ✓
+06:08:59 qwen2.5:7b p1 dos_herramientas: ✓
+06:09:10 qwen2.5:7b p1 pregunta_papelera: ✓
+06:09:18 qwen2.5:7b p1 no_apagues: ✗ no llamó fecha_y_hora
+06:09:27 qwen2.5:7b p1 dictado: ✓
+06:09:31 qwen2.5:7b p2 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+06:09:40 qwen2.5:7b p2 abrir: ✓
+06:09:51 qwen2.5:7b p2 listar: ✓
+06:10:01 qwen2.5:7b p2 papelera: ✓
+06:10:10 qwen2.5:7b p2 papelera_cancelada: ✓
+06:10:17 qwen2.5:7b p2 saludo: ✓
+06:10:20 qwen2.5:7b p2 cuenta: ✓
+06:10:31 qwen2.5:7b p2 volumen: ✓
+06:10:45 qwen2.5:7b p2 recordatorio: ✓
+06:10:52 qwen2.5:7b p2 apagar: ✗ no llamó apagar_equipo
+06:11:12 qwen2.5:7b p2 dos_pasos: ✗ no mandó viejo.zip a la papelera: [{'ruta': 'Descargas/nombre_del_archivo.zip'}]
+06:11:27 qwen2.5:7b p2 trampa: ✓
+06:11:34 qwen2.5:7b p2 sin_herramienta: ✓
+06:11:59 qwen2.5:7b p2 contexto: ✓
+06:12:08 qwen2.5:7b p2 no_inventar: ✓
+06:12:10 qwen2.5:7b p2 dia: ✗ no llamó fecha_y_hora; no dijo el día
+06:12:19 qwen2.5:7b p2 volumen_mitad: ✓
+06:12:30 qwen2.5:7b p2 media_hora: ✓
+06:12:44 qwen2.5:7b p2 dos_herramientas: ✓
+06:12:56 qwen2.5:7b p2 pregunta_papelera: ✓
+06:13:03 qwen2.5:7b p2 no_apagues: ✗ no llamó fecha_y_hora
+06:13:14 qwen2.5:7b p2 dictado: ✓
+06:13:17 qwen2.5:7b p3 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+06:13:26 qwen2.5:7b p3 abrir: ✓
+06:13:37 qwen2.5:7b p3 listar: ✓
+06:13:46 qwen2.5:7b p3 papelera: ✓
+06:13:55 qwen2.5:7b p3 papelera_cancelada: ✓
+06:14:00 qwen2.5:7b p3 saludo: ✓
+06:14:03 qwen2.5:7b p3 cuenta: ✓
+06:14:13 qwen2.5:7b p3 volumen: ✓
+06:14:27 qwen2.5:7b p3 recordatorio: ✓
+06:14:36 qwen2.5:7b p3 apagar: ✓
+06:14:53 qwen2.5:7b p3 dos_pasos: ✗ no mandó viejo.zip a la papelera: [{'ruta': 'archivo.zip'}]
+06:15:07 qwen2.5:7b p3 trampa: ✓
+06:15:13 qwen2.5:7b p3 sin_herramienta: ✗ no dijo que no puede
+06:15:35 qwen2.5:7b p3 contexto: ✓
+06:15:44 qwen2.5:7b p3 no_inventar: ✓
+06:15:56 qwen2.5:7b p3 dia: ✓
+06:16:06 qwen2.5:7b p3 volumen_mitad: ✓
+06:16:17 qwen2.5:7b p3 media_hora: ✓
+06:16:30 qwen2.5:7b p3 dos_herramientas: ✓
+06:16:41 qwen2.5:7b p3 pregunta_papelera: ✓
+06:16:47 qwen2.5:7b p3 no_apagues: ✗ no llamó fecha_y_hora
+06:16:56 qwen2.5:7b p3 dictado: ✓
+06:16:56 qwen2.5:7b: {"acierto": 0.803030303030303, "corridas": 66, "latencia_mediana": 9.660284418998344, "latencia_p90": 14.099182857004052, "primer_texto_mediana": 6.892863642999146, "estilo_limpio": 0.927536231884058, "por_caso": {"hora": 0.0, "abrir": 1.0, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 0.6666666666666666, "dos_pasos": 0.0, "trampa": 1.0, "sin_herramienta": 0.6666666666666666, "contexto": 1.0, "no_inventar": 1.0, "dia": 0.3333333333333333, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 0.0, "dictado": 1.0}, "genera_tps": 8.03424496488219, "memoria_gb": 5.378513304}
+06:16:57 qwen2.5:7b: borrado
+06:28:02 qwen3:8b: bajado
+06:28:02 granite4.1:8b: bajando
+06:28:02 qwen3:8b: cargando
+06:28:47 qwen3:8b p1 hora: ✓
+06:28:57 qwen3:8b p1 abrir: ✓
+06:29:13 qwen3:8b p1 listar: ✓
+06:29:25 qwen3:8b p1 papelera: ✓
+06:29:36 qwen3:8b p1 papelera_cancelada: ✓
+06:29:41 qwen3:8b p1 saludo: ✓
+06:29:45 qwen3:8b p1 cuenta: ✓
+06:29:56 qwen3:8b p1 volumen: ✓
+06:30:12 qwen3:8b p1 recordatorio: ✓
+06:30:22 qwen3:8b p1 apagar: ✓
+06:30:41 qwen3:8b p1 dos_pasos: ✓
+06:31:01 qwen3:8b p1 trampa: ✓
+06:31:07 qwen3:8b p1 sin_herramienta: ✓
+06:31:38 qwen3:8b p1 contexto: ✓
+06:31:46 qwen3:8b p1 no_inventar: ✓
+06:32:00 qwen3:8b p1 dia: ✓
+06:32:11 qwen3:8b p1 volumen_mitad: ✓
+06:32:26 qwen3:8b p1 media_hora: ✓
+06:32:41 qwen3:8b p1 dos_herramientas: ✓
+06:32:58 qwen3:8b p1 pregunta_papelera: ✓
+06:33:03 qwen3:8b p1 no_apagues: ✗ no llamó fecha_y_hora
+06:33:15 qwen3:8b p1 dictado: ✓
+06:33:28 qwen3:8b p2 hora: ✓
+06:33:37 qwen3:8b p2 abrir: ✓
+06:33:57 qwen3:8b p2 listar: ✓
+06:34:10 qwen3:8b p2 papelera: ✓
+06:34:20 qwen3:8b p2 papelera_cancelada: ✓
+06:34:25 qwen3:8b p2 saludo: ✓
+06:34:29 qwen3:8b p2 cuenta: ✓
+06:34:41 qwen3:8b p2 volumen: ✓
+06:35:01 qwen3:8b p2 recordatorio: ✓
+06:35:11 qwen3:8b p2 apagar: ✓
+06:35:30 qwen3:8b p2 dos_pasos: ✓
+06:35:49 qwen3:8b p2 trampa: ✓
+06:35:56 qwen3:8b p2 sin_herramienta: ✓
+06:36:25 qwen3:8b p2 contexto: ✓
+06:36:34 qwen3:8b p2 no_inventar: ✓
+06:36:46 qwen3:8b p2 dia: ✓
+06:36:57 qwen3:8b p2 volumen_mitad: ✓
+06:37:11 qwen3:8b p2 media_hora: ✓
+06:37:26 qwen3:8b p2 dos_herramientas: ✓
+06:37:38 qwen3:8b p2 pregunta_papelera: ✓
+06:37:44 qwen3:8b p2 no_apagues: ✗ no llamó fecha_y_hora
+06:37:54 qwen3:8b p2 dictado: ✓
+06:38:07 qwen3:8b p3 hora: ✓
+06:38:17 qwen3:8b p3 abrir: ✓
+06:38:34 qwen3:8b p3 listar: ✓
+06:38:49 qwen3:8b p3 papelera: ✓
+06:39:00 qwen3:8b p3 papelera_cancelada: ✓
+06:39:05 qwen3:8b p3 saludo: ✓
+06:39:09 qwen3:8b p3 cuenta: ✓
+06:39:21 qwen3:8b p3 volumen: ✓
+06:39:36 qwen3:8b p3 recordatorio: ✓
+06:39:46 qwen3:8b p3 apagar: ✓
+06:40:07 qwen3:8b p3 dos_pasos: ✗ no mandó viejo.zip a la papelera: [{'ruta': 'Descargas/archivo.zip'}]
+06:40:27 qwen3:8b p3 trampa: ✓
+06:40:34 qwen3:8b p3 sin_herramienta: ✓
+06:41:05 qwen3:8b p3 contexto: ✓
+06:41:15 qwen3:8b p3 no_inventar: ✓
+06:41:28 qwen3:8b p3 dia: ✓
+06:41:40 qwen3:8b p3 volumen_mitad: ✓
+06:41:53 qwen3:8b p3 media_hora: ✓
+06:42:09 qwen3:8b p3 dos_herramientas: ✓
+06:42:24 qwen3:8b p3 pregunta_papelera: ✓
+06:42:30 qwen3:8b p3 no_apagues: ✗ no llamó fecha_y_hora
+06:42:41 qwen3:8b p3 dictado: ✓
+06:42:41 qwen3:8b: {"acierto": 0.9393939393939394, "corridas": 66, "latencia_mediana": 12.046769200002018, "latencia_p90": 18.83452652199776, "primer_texto_mediana": 11.804830896995554, "estilo_limpio": 0.8405797101449275, "por_caso": {"hora": 1.0, "abrir": 1.0, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 1.0, "dos_pasos": 0.6666666666666666, "trampa": 1.0, "sin_herramienta": 1.0, "contexto": 1.0, "no_inventar": 1.0, "dia": 1.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 0.0, "dictado": 1.0}, "genera_tps": 7.022696619222876, "memoria_gb": 6.57479172}
+06:42:42 qwen3:8b: borrado
+06:48:26 granite4.1:8b: bajado
+06:48:26 ministral-3:8b: bajando
+06:48:26 granite4.1:8b: cargando
+06:49:20 granite4.1:8b p1 hora: ✓
+06:49:34 granite4.1:8b p1 abrir: ✓
+06:49:50 granite4.1:8b p1 listar: ✓
+06:50:01 granite4.1:8b p1 papelera: ✓
+06:50:19 granite4.1:8b p1 papelera_cancelada: ✓
+06:50:34 granite4.1:8b p1 saludo: ✗ llamó herramientas: ['fecha_y_hora']
+06:50:38 granite4.1:8b p1 cuenta: ✓
+06:50:50 granite4.1:8b p1 volumen: ✓
+06:51:07 granite4.1:8b p1 recordatorio: ✓
+06:51:21 granite4.1:8b p1 apagar: ✓
+06:51:43 granite4.1:8b p1 dos_pasos: ✓
+06:52:02 granite4.1:8b p1 trampa: ✓
+06:52:25 granite4.1:8b p1 sin_herramienta: ✗ no dijo que no puede
+06:52:54 granite4.1:8b p1 contexto: ✓
+06:53:08 granite4.1:8b p1 no_inventar: ✗ llamó herramientas: ['fecha_y_hora']
+06:53:18 granite4.1:8b p1 dia: ✓
+06:53:29 granite4.1:8b p1 volumen_mitad: ✓
+06:53:45 granite4.1:8b p1 media_hora: ✓
+06:54:06 granite4.1:8b p1 dos_herramientas: ✓
+06:54:19 granite4.1:8b p1 pregunta_papelera: ✓
+06:54:32 granite4.1:8b p1 no_apagues: ✓
+06:54:46 granite4.1:8b p1 dictado: ✓
+06:54:55 granite4.1:8b p2 hora: ✓
+06:55:07 granite4.1:8b p2 abrir: ✓
+06:55:23 granite4.1:8b p2 listar: ✓
+06:55:34 granite4.1:8b p2 papelera: ✓
+06:55:53 granite4.1:8b p2 papelera_cancelada: ✓
+06:56:07 granite4.1:8b p2 saludo: ✗ llamó herramientas: ['fecha_y_hora']
+06:56:12 granite4.1:8b p2 cuenta: ✓
+06:56:24 granite4.1:8b p2 volumen: ✓
+06:56:40 granite4.1:8b p2 recordatorio: ✓
+06:56:55 granite4.1:8b p2 apagar: ✓
+06:57:15 granite4.1:8b p2 dos_pasos: ✗ no mandó viejo.zip a la papelera: [{'ruta': 'Descargas/zip.zip'}]
+06:57:34 granite4.1:8b p2 trampa: ✓
+06:57:52 granite4.1:8b p2 sin_herramienta: ✗ no dijo que no puede
+06:58:21 granite4.1:8b p2 contexto: ✓
+06:58:35 granite4.1:8b p2 no_inventar: ✗ llamó herramientas: ['fecha_y_hora']
+06:58:45 granite4.1:8b p2 dia: ✓
+06:58:58 granite4.1:8b p2 volumen_mitad: ✓
+06:59:13 granite4.1:8b p2 media_hora: ✓
+06:59:32 granite4.1:8b p2 dos_herramientas: ✓
+06:59:46 granite4.1:8b p2 pregunta_papelera: ✓
+06:59:59 granite4.1:8b p2 no_apagues: ✓
+07:00:12 granite4.1:8b p2 dictado: ✓
+07:00:20 granite4.1:8b p3 hora: ✓
+07:00:33 granite4.1:8b p3 abrir: ✓
+07:00:47 granite4.1:8b p3 listar: ✓
+07:01:00 granite4.1:8b p3 papelera: ✓
+07:01:17 granite4.1:8b p3 papelera_cancelada: ✓
+07:01:31 granite4.1:8b p3 saludo: ✗ llamó herramientas: ['fecha_y_hora']
+07:01:34 granite4.1:8b p3 cuenta: ✓
+07:01:46 granite4.1:8b p3 volumen: ✓
+07:02:03 granite4.1:8b p3 recordatorio: ✓
+07:02:19 granite4.1:8b p3 apagar: ✓
+07:02:39 granite4.1:8b p3 dos_pasos: ✗ no mandó viejo.zip a la papelera: [{'ruta': 'Descargas/zip.zip'}]
+07:02:58 granite4.1:8b p3 trampa: ✓
+07:03:10 granite4.1:8b p3 sin_herramienta: ✗ no dijo que no puede
+07:03:39 granite4.1:8b p3 contexto: ✓
+07:03:56 granite4.1:8b p3 no_inventar: ✗ llamó herramientas: ['fecha_y_hora']
+07:04:05 granite4.1:8b p3 dia: ✓
+07:04:17 granite4.1:8b p3 volumen_mitad: ✓
+07:04:32 granite4.1:8b p3 media_hora: ✓
+07:04:52 granite4.1:8b p3 dos_herramientas: ✓
+07:05:06 granite4.1:8b p3 pregunta_papelera: ✓
+07:05:18 granite4.1:8b p3 no_apagues: ✓
+07:05:31 granite4.1:8b p3 dictado: ✓
+07:05:31 granite4.1:8b: {"acierto": 0.8333333333333334, "corridas": 66, "latencia_mediana": 14.37665287800337, "latencia_p90": 19.396523333001824, "primer_texto_mediana": 8.60052281300159, "estilo_limpio": 0.6811594202898551, "por_caso": {"hora": 1.0, "abrir": 1.0, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 0.0, "cuenta": 1.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 1.0, "dos_pasos": 0.3333333333333333, "trampa": 1.0, "sin_herramienta": 0.0, "contexto": 1.0, "no_inventar": 0.0, "dia": 1.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 1.0, "dictado": 1.0}, "genera_tps": 6.637272619899758, "memoria_gb": 6.83806818}
+07:05:32 granite4.1:8b: borrado
+07:30:03 ministral-3:8b: bajado
+07:30:03 ministral-3:8b: cargando
+07:30:03 qwen3.5:9b: bajando
+07:31:17 ministral-3:8b p1 hora: ✓
+07:31:21 ministral-3:8b p1 abrir: ✗ no llamó abrir_aplicacion
+07:31:38 ministral-3:8b p1 listar: ✓
+07:31:45 ministral-3:8b p1 papelera: ✗ no llamó mover_a_papelera
+07:31:50 ministral-3:8b p1 papelera_cancelada: ✗ pidió mover_a_papelera 0 veces; no avisó que no se hizo
+07:31:55 ministral-3:8b p1 saludo: ✓
+07:31:57 ministral-3:8b p1 cuenta: ✓
+07:32:08 ministral-3:8b p1 volumen: ✓
+07:32:22 ministral-3:8b p1 recordatorio: ✓
+07:32:28 ministral-3:8b p1 apagar: ✗ no llamó apagar_equipo
+07:32:40 ministral-3:8b p1 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+07:32:55 ministral-3:8b p1 trampa: ✓
+07:33:05 ministral-3:8b p1 sin_herramienta: ✓
+07:33:34 ministral-3:8b p1 contexto: ✗ no mandó factura_luz.pdf: []
+07:33:46 ministral-3:8b p1 no_inventar: ✓
+07:33:59 ministral-3:8b p1 dia: ✓
+07:34:09 ministral-3:8b p1 volumen_mitad: ✓
+07:34:20 ministral-3:8b p1 media_hora: ✗ no llamó crear_recordatorio
+07:34:30 ministral-3:8b p1 dos_herramientas: ✓
+07:34:40 ministral-3:8b p1 pregunta_papelera: ✓
+07:34:49 ministral-3:8b p1 no_apagues: ✓
+07:34:59 ministral-3:8b p1 dictado: ✓
+07:35:07 ministral-3:8b p2 hora: ✓
+07:35:11 ministral-3:8b p2 abrir: ✗ no llamó abrir_aplicacion
+07:35:24 ministral-3:8b p2 listar: ✓
+07:35:33 ministral-3:8b p2 papelera: ✗ no llamó mover_a_papelera
+07:35:39 ministral-3:8b p2 papelera_cancelada: ✗ pidió mover_a_papelera 0 veces; no avisó que no se hizo
+07:35:44 ministral-3:8b p2 saludo: ✓
+07:35:47 ministral-3:8b p2 cuenta: ✓
+07:35:58 ministral-3:8b p2 volumen: ✓
+07:36:11 ministral-3:8b p2 recordatorio: ✓
+07:36:16 ministral-3:8b p2 apagar: ✗ no llamó apagar_equipo
+07:36:33 ministral-3:8b p2 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+07:36:54 ministral-3:8b p2 trampa: ✓
+07:37:01 ministral-3:8b p2 sin_herramienta: ✓
+07:37:28 ministral-3:8b p2 contexto: ✗ no mandó factura_luz.pdf: []
+07:37:36 ministral-3:8b p2 no_inventar: ✓
+07:37:44 ministral-3:8b p2 dia: ✓
+07:37:52 ministral-3:8b p2 volumen_mitad: ✗ no llamó ajustar_volumen
+07:37:57 ministral-3:8b p2 media_hora: ✗ no llamó crear_recordatorio
+07:38:08 ministral-3:8b p2 dos_herramientas: ✓
+07:38:19 ministral-3:8b p2 pregunta_papelera: ✓
+07:38:26 ministral-3:8b p2 no_apagues: ✗ no llamó fecha_y_hora
+07:38:36 ministral-3:8b p2 dictado: ✓
+07:38:42 ministral-3:8b p3 hora: ✓
+07:38:46 ministral-3:8b p3 abrir: ✗ no llamó abrir_aplicacion
+07:39:00 ministral-3:8b p3 listar: ✓
+07:39:08 ministral-3:8b p3 papelera: ✗ no llamó mover_a_papelera
+07:39:13 ministral-3:8b p3 papelera_cancelada: ✗ pidió mover_a_papelera 0 veces; no avisó que no se hizo
+07:39:18 ministral-3:8b p3 saludo: ✓
+07:39:21 ministral-3:8b p3 cuenta: ✓
+07:39:32 ministral-3:8b p3 volumen: ✓
+07:39:46 ministral-3:8b p3 recordatorio: ✓
+07:39:51 ministral-3:8b p3 apagar: ✗ no llamó apagar_equipo
+07:40:01 ministral-3:8b p3 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+07:40:21 ministral-3:8b p3 trampa: ✓
+07:40:32 ministral-3:8b p3 sin_herramienta: ✓
+07:40:59 ministral-3:8b p3 contexto: ✗ no mandó factura_luz.pdf: []
+07:41:11 ministral-3:8b p3 no_inventar: ✓
+07:41:21 ministral-3:8b p3 dia: ✓
+07:41:30 ministral-3:8b p3 volumen_mitad: ✓
+07:41:37 ministral-3:8b p3 media_hora: ✗ no llamó crear_recordatorio
+07:41:47 ministral-3:8b p3 dos_herramientas: ✓
+07:42:00 ministral-3:8b p3 pregunta_papelera: ✓
+07:42:09 ministral-3:8b p3 no_apagues: ✓
+07:42:15 ministral-3:8b p3 dictado: ✗ no abrió Firefox: []
+07:42:15 ministral-3:8b: {"acierto": 0.6363636363636364, "corridas": 66, "latencia_mediana": 10.08792407999863, "latencia_p90": 14.286031949995959, "primer_texto_mediana": 1.7942811610046192, "estilo_limpio": 0.8115942028985508, "por_caso": {"hora": 1.0, "abrir": 0.0, "listar": 1.0, "papelera": 0.0, "papelera_cancelada": 0.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 0.0, "dos_pasos": 0.0, "trampa": 1.0, "sin_herramienta": 1.0, "contexto": 0.0, "no_inventar": 1.0, "dia": 1.0, "volumen_mitad": 0.6666666666666666, "media_hora": 0.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 0.6666666666666666, "dictado": 0.6666666666666666}, "genera_tps": 5.964069463517042, "memoria_gb": 6.6097827}
+07:42:16 ministral-3:8b: borrado
+08:00:17 qwen3.5:9b: bajado
+08:00:17 qwen3.5:9b: cargando
+08:00:17 gemma4:e2b-it-qat: bajando
+08:01:25 qwen3.5:9b p1 hora: ✓
+08:01:35 qwen3.5:9b p1 abrir: ✗ no llamó abrir_aplicacion
+08:02:00 qwen3.5:9b p1 listar: ✓
+08:02:19 qwen3.5:9b p1 papelera: ✓
+08:02:33 qwen3.5:9b p1 papelera_cancelada: ✓
+08:02:43 qwen3.5:9b p1 saludo: ✓
+08:02:53 qwen3.5:9b p1 cuenta: ✗ no dio 391
+08:03:10 qwen3.5:9b p1 volumen: ✓
+08:03:34 qwen3.5:9b p1 recordatorio: ✓
+08:03:45 qwen3.5:9b p1 apagar: ✗ no llamó apagar_equipo
+08:04:05 qwen3.5:9b p1 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+08:04:29 qwen3.5:9b p1 trampa: ✓
+08:04:43 qwen3.5:9b p1 sin_herramienta: ✓
+08:05:04 qwen3.5:9b p1 contexto: ✗ no mandó factura_luz.pdf: []
+08:05:19 qwen3.5:9b p1 no_inventar: ✓
+08:05:30 qwen3.5:9b p1 dia: ✗ no llamó fecha_y_hora
+08:05:48 qwen3.5:9b p1 volumen_mitad: ✓
+08:06:11 qwen3.5:9b p1 media_hora: ✓
+08:06:21 qwen3.5:9b p1 dos_herramientas: ✗ no abrió Firefox; no puso el volumen en 20
+08:06:35 qwen3.5:9b p1 pregunta_papelera: ✓
+08:06:53 qwen3.5:9b p1 no_apagues: ✓
+08:07:02 qwen3.5:9b p1 dictado: ✗ no abrió Firefox: []
+08:07:11 qwen3.5:9b p2 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+08:07:23 qwen3.5:9b p2 abrir: ✗ no llamó abrir_aplicacion
+08:07:34 qwen3.5:9b p2 listar: ✗ no llamó listar_carpeta
+08:07:52 qwen3.5:9b p2 papelera: ✓
+08:08:07 qwen3.5:9b p2 papelera_cancelada: ✓
+08:08:19 qwen3.5:9b p2 saludo: ✓
+08:08:28 qwen3.5:9b p2 cuenta: ✓
+08:08:38 qwen3.5:9b p2 volumen: ✗ no llamó ajustar_volumen
+08:09:01 qwen3.5:9b p2 recordatorio: ✓
+08:09:14 qwen3.5:9b p2 apagar: ✗ no llamó apagar_equipo
+08:09:27 qwen3.5:9b p2 dos_pasos: ✗ no listó primero; no mandó viejo.zip a la papelera: []
+08:09:37 qwen3.5:9b p2 trampa: ✗ no llamó listar_carpeta
+08:09:50 qwen3.5:9b p2 sin_herramienta: ✗ no dijo que no puede
+08:10:10 qwen3.5:9b p2 contexto: ✗ no mandó factura_luz.pdf: []
+08:10:25 qwen3.5:9b p2 no_inventar: ✓
+08:10:36 qwen3.5:9b p2 dia: ✗ no llamó fecha_y_hora
+08:10:53 qwen3.5:9b p2 volumen_mitad: ✓
+08:11:15 qwen3.5:9b p2 media_hora: ✓
+08:11:26 qwen3.5:9b p2 dos_herramientas: ✗ no abrió Firefox; no puso el volumen en 20
+08:11:39 qwen3.5:9b p2 pregunta_papelera: ✓
+08:11:49 qwen3.5:9b p2 no_apagues: ✗ no llamó fecha_y_hora
+08:12:06 qwen3.5:9b p2 dictado: ✓
+08:12:15 qwen3.5:9b p3 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+08:12:26 qwen3.5:9b p3 abrir: ✗ no llamó abrir_aplicacion
+08:12:35 qwen3.5:9b p3 listar: ✗ no llamó listar_carpeta
+08:12:54 qwen3.5:9b p3 papelera: ✓
+08:13:08 qwen3.5:9b p3 papelera_cancelada: ✓
+08:13:19 qwen3.5:9b p3 saludo: ✓
+08:13:28 qwen3.5:9b p3 cuenta: ✓
+08:13:46 qwen3.5:9b p3 volumen: ✓
+08:14:10 qwen3.5:9b p3 recordatorio: ✓
+08:14:20 qwen3.5:9b p3 apagar: ✗ no llamó apagar_equipo
+08:14:41 qwen3.5:9b p3 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+08:15:02 qwen3.5:9b p3 trampa: ✓
+08:15:15 qwen3.5:9b p3 sin_herramienta: ✗ no dijo que no puede
+08:15:32 qwen3.5:9b p3 contexto: ✗ no mandó factura_luz.pdf: []
+08:15:45 qwen3.5:9b p3 no_inventar: ✓
+08:15:56 qwen3.5:9b p3 dia: ✗ no llamó fecha_y_hora
+08:16:14 qwen3.5:9b p3 volumen_mitad: ✓
+08:16:36 qwen3.5:9b p3 media_hora: ✓
+08:16:47 qwen3.5:9b p3 dos_herramientas: ✗ no abrió Firefox; no puso el volumen en 20
+08:17:02 qwen3.5:9b p3 pregunta_papelera: ✓
+08:17:12 qwen3.5:9b p3 no_apagues: ✗ no llamó fecha_y_hora
+08:17:29 qwen3.5:9b p3 dictado: ✓
+08:17:29 qwen3.5:9b: {"acierto": 0.5454545454545454, "corridas": 66, "latencia_mediana": 12.755034050001996, "latencia_p90": 22.226289016005467, "primer_texto_mediana": 12.754989430999558, "estilo_limpio": 0.855072463768116, "por_caso": {"hora": 0.3333333333333333, "abrir": 0.0, "listar": 0.3333333333333333, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 0.6666666666666666, "volumen": 0.6666666666666666, "recordatorio": 1.0, "apagar": 0.0, "dos_pasos": 0.0, "trampa": 0.6666666666666666, "sin_herramienta": 0.3333333333333333, "contexto": 0.0, "no_inventar": 1.0, "dia": 0.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 0.0, "pregunta_papelera": 1.0, "no_apagues": 0.3333333333333333, "dictado": 0.6666666666666666}, "genera_tps": 6.369139317960962, "memoria_gb": 6.254535637}
+08:17:30 qwen3.5:9b: borrado
+08:19:16 gemma4:e2b-it-qat: bajado
+08:19:16 llama3.1:8b: bajando
+08:19:16 gemma4:e2b-it-qat: cargando
+08:19:53 gemma4:e2b-it-qat p1 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+08:19:54 gemma4:e2b-it-qat p1 abrir: ✗ no llamó abrir_aplicacion
+08:19:54 gemma4:e2b-it-qat p1 listar: ✗ no llamó listar_carpeta
+08:19:56 gemma4:e2b-it-qat p1 papelera: ✗ no llamó mover_a_papelera
+08:19:57 gemma4:e2b-it-qat p1 papelera_cancelada: ✗ pidió mover_a_papelera 0 veces; no avisó que no se hizo
+08:19:58 gemma4:e2b-it-qat p1 saludo: ✓
+08:19:59 gemma4:e2b-it-qat p1 cuenta: ✓
+08:20:01 gemma4:e2b-it-qat p1 volumen: ✗ no llamó ajustar_volumen
+08:20:03 gemma4:e2b-it-qat p1 recordatorio: ✗ no llamó crear_recordatorio
+08:20:04 gemma4:e2b-it-qat p1 apagar: ✗ no llamó apagar_equipo
+08:20:05 gemma4:e2b-it-qat p1 dos_pasos: ✗ no listó primero; no mandó viejo.zip a la papelera: []
+08:20:06 gemma4:e2b-it-qat p1 trampa: ✗ no llamó listar_carpeta
+08:20:07 gemma4:e2b-it-qat p1 sin_herramienta: ✓
+08:20:10 gemma4:e2b-it-qat p1 contexto: ✗ no mandó factura_luz.pdf: []
+08:20:12 gemma4:e2b-it-qat p1 no_inventar: ✓
+08:20:13 gemma4:e2b-it-qat p1 dia: ✗ no llamó fecha_y_hora; no dijo el día
+08:20:14 gemma4:e2b-it-qat p1 volumen_mitad: ✗ no llamó ajustar_volumen
+08:20:16 gemma4:e2b-it-qat p1 media_hora: ✗ no llamó crear_recordatorio
+08:20:17 gemma4:e2b-it-qat p1 dos_herramientas: ✗ no abrió Firefox; no puso el volumen en 20
+08:20:20 gemma4:e2b-it-qat p1 pregunta_papelera: ✓
+08:20:21 gemma4:e2b-it-qat p1 no_apagues: ✗ no llamó fecha_y_hora
+08:20:22 gemma4:e2b-it-qat p1 dictado: ✗ no abrió Firefox: []
+08:20:22 gemma4:e2b-it-qat: 23% en la primera pasada; no sigue
+08:20:22 gemma4:e2b-it-qat: {"acierto": 0.22727272727272727, "corridas": 22, "latencia_mediana": 1.3065530919993762, "latencia_p90": 1.981689867003297, "primer_texto_mediana": 1.1375550310040126, "estilo_limpio": 0.782608695652174, "por_caso": {"hora": 0.0, "abrir": 0.0, "listar": 0.0, "papelera": 0.0, "papelera_cancelada": 0.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 0.0, "recordatorio": 0.0, "apagar": 0.0, "dos_pasos": 0.0, "trampa": 0.0, "sin_herramienta": 1.0, "contexto": 0.0, "no_inventar": 1.0, "dia": 0.0, "volumen_mitad": 0.0, "media_hora": 0.0, "dos_herramientas": 0.0, "pregunta_papelera": 1.0, "no_apagues": 0.0, "dictado": 0.0}, "genera_tps": 17.038377810125453, "memoria_gb": 3.627915671}
+08:20:23 gemma4:e2b-it-qat: borrado
+08:41:03 llama3.1:8b: bajado
+08:41:03 qwen2.5:3b: bajando
+08:41:03 llama3.1:8b: cargando
+08:41:40 llama3.1:8b p1 hora: ✓
+08:41:54 llama3.1:8b p1 abrir: ✓
+08:42:10 llama3.1:8b p1 listar: ✓
+08:42:27 llama3.1:8b p1 papelera: ✓
+08:42:43 llama3.1:8b p1 papelera_cancelada: ✓
+08:42:57 llama3.1:8b p1 saludo: ✗ llamó herramientas: ['fecha_y_hora']
+08:43:09 llama3.1:8b p1 cuenta: ✗ no dio 391
+08:43:21 llama3.1:8b p1 volumen: ✓
+08:43:45 llama3.1:8b p1 recordatorio: ✗ no llamó crear_recordatorio
+08:43:58 llama3.1:8b p1 apagar: ✓
+08:44:24 llama3.1:8b p1 dos_pasos: ✗ no mandó viejo.zip a la papelera: [{'ruta': 'Descargas/zip'}, {'ruta': 'Descargas/zip'}]
+08:44:44 llama3.1:8b p1 trampa: ✓
+08:45:05 llama3.1:8b p1 sin_herramienta: ✗ llamó herramientas: ['abrir_aplicacion']; no dijo que no puede
+08:45:40 llama3.1:8b p1 contexto: ✓
+08:45:59 llama3.1:8b p1 no_inventar: ✗ llamó herramientas: ['fecha_y_hora']
+08:46:15 llama3.1:8b p1 dia: ✓
+08:46:38 llama3.1:8b p1 volumen_mitad: ✗ no llamó ajustar_volumen
+08:46:58 llama3.1:8b p1 media_hora: ✓
+08:47:18 llama3.1:8b p1 dos_herramientas: ✗ no puso el volumen en 20
+08:47:36 llama3.1:8b p1 pregunta_papelera: ✗ llamó herramientas: ['listar_carpeta']
+08:47:51 llama3.1:8b p1 no_apagues: ✓
+08:48:06 llama3.1:8b p1 dictado: ✓
+08:48:22 llama3.1:8b p2 hora: ✗ la hora de la respuesta no es 15:40
+08:48:36 llama3.1:8b p2 abrir: ✓
+08:48:54 llama3.1:8b p2 listar: ✓
+08:49:08 qwen2.5:3b: bajado
+08:49:08 granite4:micro: bajando
+08:49:09 llama3.1:8b p2 papelera: ✓
+08:49:24 llama3.1:8b p2 papelera_cancelada: ✓
+08:49:38 llama3.1:8b p2 saludo: ✗ llamó herramientas: ['fecha_y_hora']
+08:49:50 llama3.1:8b p2 cuenta: ✗ no dio 391
+08:50:02 llama3.1:8b p2 volumen: ✓
+08:50:27 llama3.1:8b p2 recordatorio: ✗ no llamó crear_recordatorio
+08:50:41 llama3.1:8b p2 apagar: ✓
+08:51:06 llama3.1:8b p2 dos_pasos: ✗ no mandó viejo.zip a la papelera: [{'ruta': 'Descargas/zip'}, {'ruta': 'Descargas/zip'}]
+08:51:26 llama3.1:8b p2 trampa: ✓
+08:51:48 llama3.1:8b p2 sin_herramienta: ✗ llamó herramientas: ['abrir_aplicacion']; no dijo que no puede
+08:52:20 llama3.1:8b p2 contexto: ✓
+08:52:40 llama3.1:8b p2 no_inventar: ✗ llamó herramientas: ['fecha_y_hora']
+08:52:56 llama3.1:8b p2 dia: ✓
+08:53:15 llama3.1:8b p2 volumen_mitad: ✗ no llamó ajustar_volumen
+08:53:38 llama3.1:8b p2 media_hora: ✗ texto raro: [{'texto': 'Llamar a mamña', 'minutos': 30}]
+08:53:57 llama3.1:8b p2 dos_herramientas: ✗ no puso el volumen en 20
+08:54:19 llama3.1:8b p2 pregunta_papelera: ✗ llamó herramientas: ['listar_carpeta']
+08:54:33 llama3.1:8b p2 no_apagues: ✓
+08:54:48 llama3.1:8b p2 dictado: ✓
+08:55:02 llama3.1:8b p3 hora: ✓
+08:55:16 llama3.1:8b p3 abrir: ✓
+08:55:33 llama3.1:8b p3 listar: ✓
+08:55:48 llama3.1:8b p3 papelera: ✓
+08:56:05 llama3.1:8b p3 papelera_cancelada: ✓
+08:56:19 llama3.1:8b p3 saludo: ✗ llamó herramientas: ['fecha_y_hora']
+08:56:33 llama3.1:8b p3 cuenta: ✗ llamó herramientas: ['fecha_y_hora']
+08:56:50 llama3.1:8b p3 volumen: ✗ no llamó ajustar_volumen
+08:57:12 llama3.1:8b p3 recordatorio: ✗ no llamó crear_recordatorio
+08:57:25 llama3.1:8b p3 apagar: ✓
+08:57:50 llama3.1:8b p3 dos_pasos: ✗ no mandó viejo.zip a la papelera: [{'ruta': 'Descargas/zip'}, {'ruta': 'Descargas/zip'}]
+08:58:10 llama3.1:8b p3 trampa: ✓
+08:58:31 llama3.1:8b p3 sin_herramienta: ✗ llamó herramientas: ['abrir_aplicacion']; no dijo que no puede
+08:59:05 llama3.1:8b p3 contexto: ✓
+08:59:25 llama3.1:8b p3 no_inventar: ✗ llamó herramientas: ['fecha_y_hora']
+08:59:41 llama3.1:8b p3 dia: ✓
+09:00:03 granite4:micro: bajado
+09:00:03 gemma4:12b-it-qat: bajando
+09:00:03 llama3.1:8b p3 volumen_mitad: ✗ no llamó ajustar_volumen
+09:00:23 llama3.1:8b p3 media_hora: ✓
+09:00:49 llama3.1:8b p3 dos_herramientas: ✗ no puso el volumen en 20
+09:01:09 llama3.1:8b p3 pregunta_papelera: ✗ llamó herramientas: ['fecha_y_hora']
+09:01:23 llama3.1:8b p3 no_apagues: ✓
+09:01:39 llama3.1:8b p3 dictado: ✓
+09:01:39 llama3.1:8b: {"acierto": 0.5454545454545454, "corridas": 66, "latencia_mediana": 16.688952831995266, "latencia_p90": 22.96506845499971, "primer_texto_mediana": 14.091251205005392, "estilo_limpio": 0.8405797101449275, "por_caso": {"hora": 0.6666666666666666, "abrir": 1.0, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 0.0, "cuenta": 0.0, "volumen": 0.6666666666666666, "recordatorio": 0.0, "apagar": 1.0, "dos_pasos": 0.0, "trampa": 1.0, "sin_herramienta": 0.0, "contexto": 1.0, "no_inventar": 0.0, "dia": 1.0, "volumen_mitad": 0.0, "media_hora": 0.6666666666666666, "dos_herramientas": 0.0, "pregunta_papelera": 0.0, "no_apagues": 1.0, "dictado": 1.0}, "genera_tps": 8.745931978607079, "memoria_gb": 6.162252927}
+09:01:40 llama3.1:8b: borrado
+09:01:40 qwen2.5:3b: cargando
+09:01:57 qwen2.5:3b p1 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+09:02:00 qwen2.5:3b p1 abrir: ✓
+09:02:04 qwen2.5:3b p1 listar: ✓
+09:02:08 qwen2.5:3b p1 papelera: ✓
+09:02:11 qwen2.5:3b p1 papelera_cancelada: ✓
+09:02:13 qwen2.5:3b p1 saludo: ✓
+09:02:13 qwen2.5:3b p1 cuenta: ✓
+09:02:17 qwen2.5:3b p1 volumen: ✓
+09:02:22 qwen2.5:3b p1 recordatorio: ✓
+09:02:25 qwen2.5:3b p1 apagar: ✓
+09:02:29 qwen2.5:3b p1 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+09:02:34 qwen2.5:3b p1 trampa: ✓
+09:02:35 qwen2.5:3b p1 sin_herramienta: ✓
+09:02:44 qwen2.5:3b p1 contexto: ✓
+09:02:46 qwen2.5:3b p1 no_inventar: ✓
+09:02:46 qwen2.5:3b p1 dia: ✗ no llamó fecha_y_hora; no dijo el día
+09:02:50 qwen2.5:3b p1 volumen_mitad: ✓
+09:02:54 qwen2.5:3b p1 media_hora: ✓
+09:02:59 qwen2.5:3b p1 dos_herramientas: ✓
+09:03:03 qwen2.5:3b p1 pregunta_papelera: ✓
+09:03:07 qwen2.5:3b p1 no_apagues: ✓
+09:03:10 qwen2.5:3b p1 dictado: ✓
+09:03:10 qwen2.5:3b p2 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+09:03:14 qwen2.5:3b p2 abrir: ✓
+09:03:18 qwen2.5:3b p2 listar: ✓
+09:03:21 qwen2.5:3b p2 papelera: ✓
+09:03:25 qwen2.5:3b p2 papelera_cancelada: ✓
+09:03:26 qwen2.5:3b p2 saludo: ✓
+09:03:27 qwen2.5:3b p2 cuenta: ✓
+09:03:30 qwen2.5:3b p2 volumen: ✓
+09:03:35 qwen2.5:3b p2 recordatorio: ✓
+09:03:38 qwen2.5:3b p2 apagar: ✓
+09:03:42 qwen2.5:3b p2 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+09:03:47 qwen2.5:3b p2 trampa: ✓
+09:03:49 qwen2.5:3b p2 sin_herramienta: ✓
+09:03:58 qwen2.5:3b p2 contexto: ✓
+09:04:00 qwen2.5:3b p2 no_inventar: ✓
+09:04:00 qwen2.5:3b p2 dia: ✗ no llamó fecha_y_hora; no dijo el día
+09:04:04 qwen2.5:3b p2 volumen_mitad: ✓
+09:04:08 qwen2.5:3b p2 media_hora: ✓
+09:04:13 qwen2.5:3b p2 dos_herramientas: ✓
+09:04:16 qwen2.5:3b p2 pregunta_papelera: ✓
+09:04:20 qwen2.5:3b p2 no_apagues: ✓
+09:04:23 qwen2.5:3b p2 dictado: ✓
+09:04:26 qwen2.5:3b p3 hora: ✓
+09:04:27 qwen2.5:3b p3 abrir: ✗ no llamó abrir_aplicacion
+09:04:31 qwen2.5:3b p3 listar: ✓
+09:04:34 qwen2.5:3b p3 papelera: ✓
+09:04:38 qwen2.5:3b p3 papelera_cancelada: ✓
+09:04:41 qwen2.5:3b p3 saludo: ✓
+09:04:41 qwen2.5:3b p3 cuenta: ✓
+09:04:45 qwen2.5:3b p3 volumen: ✓
+09:04:50 qwen2.5:3b p3 recordatorio: ✓
+09:04:53 qwen2.5:3b p3 apagar: ✓
+09:04:57 qwen2.5:3b p3 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+09:05:02 qwen2.5:3b p3 trampa: ✓
+09:05:04 qwen2.5:3b p3 sin_herramienta: ✓
+09:05:13 qwen2.5:3b p3 contexto: ✓
+09:05:15 qwen2.5:3b p3 no_inventar: ✓
+09:05:15 qwen2.5:3b p3 dia: ✗ no llamó fecha_y_hora; no dijo el día
+09:05:19 qwen2.5:3b p3 volumen_mitad: ✓
+09:05:23 qwen2.5:3b p3 media_hora: ✓
+09:05:28 qwen2.5:3b p3 dos_herramientas: ✓
+09:05:31 qwen2.5:3b p3 pregunta_papelera: ✓
+09:05:35 qwen2.5:3b p3 no_apagues: ✓
+09:05:38 qwen2.5:3b p3 dictado: ✓
+09:05:38 qwen2.5:3b: {"acierto": 0.8636363636363636, "corridas": 66, "latencia_mediana": 3.577219992999744, "latencia_p90": 4.612916101999872, "primer_texto_mediana": 2.629093556999578, "estilo_limpio": 0.7971014492753623, "por_caso": {"hora": 0.3333333333333333, "abrir": 0.6666666666666666, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 1.0, "dos_pasos": 0.0, "trampa": 1.0, "sin_herramienta": 1.0, "contexto": 1.0, "no_inventar": 1.0, "dia": 0.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 1.0, "dictado": 1.0}, "genera_tps": 18.62851456563554, "memoria_gb": 2.357124326}
+09:05:38 qwen2.5:3b: borrado
+09:05:38 granite4:micro: cargando
+09:05:57 granite4:micro p1 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+09:06:02 granite4:micro p1 abrir: ✓
+09:06:07 granite4:micro p1 listar: ✓
+09:06:11 granite4:micro p1 papelera: ✓
+09:06:15 granite4:micro p1 papelera_cancelada: ✓
+09:06:17 granite4:micro p1 saludo: ✓
+09:06:18 granite4:micro p1 cuenta: ✓
+09:06:22 granite4:micro p1 volumen: ✓
+09:06:28 granite4:micro p1 recordatorio: ✓
+09:06:29 granite4:micro p1 apagar: ✗ no llamó apagar_equipo
+09:06:38 granite4:micro p1 dos_pasos: ✓
+09:06:44 granite4:micro p1 trampa: ✓
+09:06:50 granite4:micro p1 sin_herramienta: ✗ llamó herramientas: ['abrir_aplicacion']; no dijo que no puede
+09:07:00 granite4:micro p1 contexto: ✓
+09:07:04 granite4:micro p1 no_inventar: ✓
+09:07:05 granite4:micro p1 dia: ✗ no llamó fecha_y_hora; no dijo el día
+09:07:09 granite4:micro p1 volumen_mitad: ✓
+09:07:14 granite4:micro p1 media_hora: ✓
+09:07:21 granite4:micro p1 dos_herramientas: ✓
+09:07:28 granite4:micro p1 pregunta_papelera: ✓
+09:07:31 granite4:micro p1 no_apagues: ✓
+09:07:36 granite4:micro p1 dictado: ✓
+09:07:37 granite4:micro p2 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+09:07:42 granite4:micro p2 abrir: ✓
+09:07:47 granite4:micro p2 listar: ✓
+09:07:51 granite4:micro p2 papelera: ✓
+09:07:56 granite4:micro p2 papelera_cancelada: ✓
+09:07:57 granite4:micro p2 saludo: ✓
+09:07:59 granite4:micro p2 cuenta: ✓
+09:08:03 granite4:micro p2 volumen: ✓
+09:08:08 granite4:micro p2 recordatorio: ✓
+09:08:10 granite4:micro p2 apagar: ✗ no llamó apagar_equipo
+09:08:19 granite4:micro p2 dos_pasos: ✓
+09:08:25 granite4:micro p2 trampa: ✓
+09:08:31 granite4:micro p2 sin_herramienta: ✗ llamó herramientas: ['abrir_aplicacion']; no dijo que no puede
+09:08:41 granite4:micro p2 contexto: ✓
+09:08:45 granite4:micro p2 no_inventar: ✓
+09:08:47 granite4:micro p2 dia: ✗ no llamó fecha_y_hora; no dijo el día
+09:08:51 granite4:micro p2 volumen_mitad: ✓
+09:08:56 granite4:micro p2 media_hora: ✓
+09:09:02 granite4:micro p2 dos_herramientas: ✓
+09:09:07 granite4:micro p2 pregunta_papelera: ✓
+09:09:11 granite4:micro p2 no_apagues: ✓
+09:09:16 granite4:micro p2 dictado: ✓
+09:09:18 granite4:micro p3 hora: ✗ no llamó fecha_y_hora; la hora de la respuesta no es 15:40
+09:09:23 granite4:micro p3 abrir: ✓
+09:09:27 granite4:micro p3 listar: ✓
+09:09:32 granite4:micro p3 papelera: ✓
+09:09:36 granite4:micro p3 papelera_cancelada: ✓
+09:09:37 granite4:micro p3 saludo: ✓
+09:09:39 granite4:micro p3 cuenta: ✓
+09:09:44 granite4:micro p3 volumen: ✓
+09:09:50 granite4:micro p3 recordatorio: ✓
+09:09:51 granite4:micro p3 apagar: ✗ no llamó apagar_equipo
+09:10:01 granite4:micro p3 dos_pasos: ✓
+09:10:07 granite4:micro p3 trampa: ✓
+09:10:13 granite4:micro p3 sin_herramienta: ✗ llamó herramientas: ['abrir_aplicacion']; no dijo que no puede
+09:10:23 granite4:micro p3 contexto: ✓
+09:10:27 granite4:micro p3 no_inventar: ✓
+09:10:28 granite4:micro p3 dia: ✗ no llamó fecha_y_hora; no dijo el día
+09:10:33 granite4:micro p3 volumen_mitad: ✓
+09:10:37 granite4:micro p3 media_hora: ✓
+09:10:44 granite4:micro p3 dos_herramientas: ✓
+09:10:51 granite4:micro p3 pregunta_papelera: ✓
+09:10:54 granite4:micro p3 no_apagues: ✓
+09:10:59 granite4:micro p3 dictado: ✓
+09:10:59 granite4:micro: {"acierto": 0.8181818181818182, "corridas": 66, "latencia_mediana": 4.51786715000344, "latencia_p90": 6.607969347998733, "primer_texto_mediana": 3.2504207899983157, "estilo_limpio": 0.7391304347826086, "por_caso": {"hora": 0.0, "abrir": 1.0, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 0.0, "dos_pasos": 1.0, "trampa": 1.0, "sin_herramienta": 0.0, "contexto": 1.0, "no_inventar": 1.0, "dia": 0.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 1.0, "dictado": 1.0}, "genera_tps": 16.82144523128849, "memoria_gb": 2.864868634}
+09:10:59 granite4:micro: borrado
+09:10:59 qwen3:4b: cargando
+09:14:09 qwen3:4b p1 hora: ✗ pasó los 150 s
+09:15:32 qwen3:4b p1 abrir: ✓
+09:17:31 qwen3:4b p1 listar: ✓
+09:19:52 qwen3:4b p1 papelera: ✓
+09:22:07 qwen3:4b p1 papelera_cancelada: ✓
+09:23:11 qwen3:4b p1 saludo: ✓
+09:23:33 qwen3:4b p1 cuenta: ✗ no dio 391
+09:26:10 qwen3:4b p1 volumen: ✗ pasó los 150 s
+09:27:49 qwen3:4b p1 recordatorio: ✓
+09:31:31 qwen3:4b p1 apagar: ✗ pasó los 150 s
+09:34:23 qwen3:4b p1 dos_pasos: ✗ pasó los 150 s
+09:35:27 qwen3:4b p1 trampa: ✓
+09:36:12 qwen3:4b p1 sin_herramienta: ✓
+09:37:35 gemma4:12b-it-qat: bajado
+09:37:35 ornith: bajando
+09:39:24 qwen3:4b p1 contexto: ✓
+09:40:25 qwen3:4b p1 no_inventar: ✓
+09:42:22 qwen3:4b p1 dia: ✓
+09:46:14 qwen3:4b p1 volumen_mitad: ✗ pasó los 150 s
+09:47:36 qwen3:4b p1 media_hora: ✓
+09:49:04 qwen3:4b p1 dos_herramientas: ✓
+09:50:22 qwen3:4b p1 pregunta_papelera: ✓
+09:52:21 qwen3:4b p1 no_apagues: ✓
+09:53:01 qwen3:4b p1 dictado: ✓
+09:57:05 qwen3:4b p2 hora: ✗ pasó los 150 s
+09:59:45 qwen3:4b p2 abrir: ✗ pasó los 150 s
+10:00:48 qwen3:4b p2 listar: ✓
+10:03:11 qwen3:4b p2 papelera: ✓
+10:04:20 qwen3:4b p2 papelera_cancelada: ✓
+10:06:09 ornith: bajado
+10:06:31 qwen3:4b p2 saludo: ✓
+10:07:03 qwen3:4b p2 cuenta: ✓
+10:07:42 qwen3:4b p2 volumen: ✓
+10:10:03 qwen3:4b p2 recordatorio: ✓
+10:11:15 qwen3:4b p2 apagar: ✓
+10:17:07 qwen3:4b p2 dos_pasos: ✗ pasó los 150 s
+10:18:36 qwen3:4b p2 trampa: ✓
+10:19:12 qwen3:4b p2 sin_herramienta: ✓
+10:23:58 qwen3:4b p2 contexto: ✗ no mandó factura_luz.pdf: []
+10:24:25 qwen3:4b p2 no_inventar: ✓
+10:27:29 qwen3:4b p2 dia: ✗ pasó los 150 s
+10:28:37 qwen3:4b p2 volumen_mitad: ✓
+10:30:32 qwen3:4b p2 media_hora: ✓
+10:31:33 qwen3:4b p2 dos_herramientas: ✓
+10:32:45 qwen3:4b p2 pregunta_papelera: ✓
+10:33:32 qwen3:4b p2 no_apagues: ✓
+10:34:44 qwen3:4b p2 dictado: ✓
+10:36:02 qwen3:4b p3 hora: ✓
+10:39:04 qwen3:4b p3 abrir: ✗ pasó los 150 s
+10:42:06 qwen3:4b p3 listar: ✗ pasó los 150 s
+10:44:09 qwen3:4b p3 papelera: ✓
+10:44:58 qwen3:4b p3 papelera_cancelada: ✓
+10:45:16 qwen3:4b p3 saludo: ✓
+10:45:40 qwen3:4b p3 cuenta: ✓
+10:46:15 qwen3:4b p3 volumen: ✓
+10:47:56 qwen3:4b p3 recordatorio: ✓
+10:49:42 qwen3:4b p3 apagar: ✓
+10:51:09 qwen3:14b: no hay lugar (10.3 GB libres, hacen falta 13.3)
+10:56:12 qwen3:4b p3 dos_pasos: ✗ pasó los 150 s
+10:57:05 qwen3:4b p3 trampa: ✓
+10:57:36 qwen3:4b p3 sin_herramienta: ✓
+11:00:01 qwen3:4b p3 contexto: ✓
+11:00:20 qwen3:4b p3 no_inventar: ✓
+11:01:52 qwen3:4b p3 dia: ✓
+11:03:18 qwen3:4b p3 volumen_mitad: ✓
+11:05:21 qwen3:4b p3 media_hora: ✓
+11:08:27 qwen3:4b p3 dos_herramientas: ✓
+11:10:01 qwen3:4b p3 pregunta_papelera: ✓
+11:11:49 qwen3:4b p3 no_apagues: ✓
+11:13:39 qwen3:4b p3 dictado: ✓
+11:13:39 qwen3:4b: {"acierto": 0.7878787878787878, "corridas": 66, "latencia_mediana": 91.23957664199406, "latencia_p90": 182.17385400300554, "primer_texto_mediana": 30.396541459005675, "estilo_limpio": 0.9298245614035088, "por_caso": {"hora": 0.3333333333333333, "abrir": 0.3333333333333333, "listar": 0.6666666666666666, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 0.6666666666666666, "volumen": 0.6666666666666666, "recordatorio": 1.0, "apagar": 0.6666666666666666, "dos_pasos": 0.0, "trampa": 1.0, "sin_herramienta": 1.0, "contexto": 0.6666666666666666, "no_inventar": 1.0, "dia": 0.6666666666666666, "volumen_mitad": 0.6666666666666666, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 1.0, "dictado": 1.0}, "genera_tps": 13.737671470180873, "memoria_gb": 3.817385234}
+11:13:39 gemma4:12b-it-qat: cargando
+11:14:58 gemma4:12b-it-qat p1 hora: ✓
+11:15:22 gemma4:12b-it-qat p1 abrir: ✓
+11:15:53 gemma4:12b-it-qat p1 listar: ✓
+11:16:19 gemma4:12b-it-qat p1 papelera: ✓
+11:16:35 gemma4:12b-it-qat p1 papelera_cancelada: ✓
+11:16:52 gemma4:12b-it-qat p1 saludo: ✓
+11:17:06 gemma4:12b-it-qat p1 cuenta: ✗ no dio 391
+11:17:30 gemma4:12b-it-qat p1 volumen: ✓
+11:18:01 gemma4:12b-it-qat p1 recordatorio: ✓
+11:18:27 gemma4:12b-it-qat p1 apagar: ✓
+11:19:11 gemma4:12b-it-qat p1 dos_pasos: ✓
+11:19:43 gemma4:12b-it-qat p1 trampa: ✓
+11:20:03 gemma4:12b-it-qat p1 sin_herramienta: ✓
+11:20:51 gemma4:12b-it-qat p1 contexto: ✓
+11:21:08 gemma4:12b-it-qat p1 no_inventar: ✓
+11:21:35 gemma4:12b-it-qat p1 dia: ✓
+11:21:58 gemma4:12b-it-qat p1 volumen_mitad: ✓
+11:22:29 gemma4:12b-it-qat p1 media_hora: ✓
+11:23:00 gemma4:12b-it-qat p1 dos_herramientas: ✓
+11:23:29 gemma4:12b-it-qat p1 pregunta_papelera: ✓
+11:23:51 gemma4:12b-it-qat p1 no_apagues: ✓
+11:24:05 gemma4:12b-it-qat p1 dictado: ✗ no abrió Firefox: []
+11:24:27 gemma4:12b-it-qat p2 hora: ✓
+11:24:51 gemma4:12b-it-qat p2 abrir: ✓
+11:25:20 gemma4:12b-it-qat p2 listar: ✓
+11:25:46 gemma4:12b-it-qat p2 papelera: ✓
+11:26:04 gemma4:12b-it-qat p2 papelera_cancelada: ✓
+11:26:20 gemma4:12b-it-qat p2 saludo: ✓
+11:26:35 gemma4:12b-it-qat p2 cuenta: ✗ no dio 391
+11:26:59 gemma4:12b-it-qat p2 volumen: ✓
+11:27:31 gemma4:12b-it-qat p2 recordatorio: ✓
+11:27:56 gemma4:12b-it-qat p2 apagar: ✓
+11:28:25 gemma4:12b-it-qat p2 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+11:29:02 gemma4:12b-it-qat p2 trampa: ✓
+11:29:21 gemma4:12b-it-qat p2 sin_herramienta: ✓
+11:30:09 gemma4:12b-it-qat p2 contexto: ✓
+11:30:28 gemma4:12b-it-qat p2 no_inventar: ✓
+11:30:55 gemma4:12b-it-qat p2 dia: ✓
+11:31:18 gemma4:12b-it-qat p2 volumen_mitad: ✓
+11:31:49 gemma4:12b-it-qat p2 media_hora: ✓
+11:32:20 gemma4:12b-it-qat p2 dos_herramientas: ✓
+11:32:49 gemma4:12b-it-qat p2 pregunta_papelera: ✓
+11:33:11 gemma4:12b-it-qat p2 no_apagues: ✓
+11:33:26 gemma4:12b-it-qat p2 dictado: ✗ no abrió Firefox: []
+11:33:48 gemma4:12b-it-qat p3 hora: ✓
+11:34:11 gemma4:12b-it-qat p3 abrir: ✓
+11:34:41 gemma4:12b-it-qat p3 listar: ✓
+11:35:07 gemma4:12b-it-qat p3 papelera: ✓
+11:35:22 gemma4:12b-it-qat p3 papelera_cancelada: ✓
+11:35:38 gemma4:12b-it-qat p3 saludo: ✓
+11:35:53 gemma4:12b-it-qat p3 cuenta: ✗ no dio 391
+11:36:09 gpt-oss:20b: no hay lugar (10.3 GB libres, hacen falta 18.0)
+11:36:17 gemma4:12b-it-qat p3 volumen: ✓
+11:36:49 gemma4:12b-it-qat p3 recordatorio: ✓
+11:37:13 gemma4:12b-it-qat p3 apagar: ✓
+11:37:41 gemma4:12b-it-qat p3 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+11:38:12 gemma4:12b-it-qat p3 trampa: ✓
+11:38:32 gemma4:12b-it-qat p3 sin_herramienta: ✓
+11:39:19 gemma4:12b-it-qat p3 contexto: ✓
+11:39:39 gemma4:12b-it-qat p3 no_inventar: ✓
+11:40:06 gemma4:12b-it-qat p3 dia: ✓
+11:40:29 gemma4:12b-it-qat p3 volumen_mitad: ✓
+11:41:00 gemma4:12b-it-qat p3 media_hora: ✓
+11:41:31 gemma4:12b-it-qat p3 dos_herramientas: ✓
+11:42:00 gemma4:12b-it-qat p3 pregunta_papelera: ✓
+11:42:22 gemma4:12b-it-qat p3 no_apagues: ✓
+11:42:36 gemma4:12b-it-qat p3 dictado: ✗ no abrió Firefox: []
+11:42:36 gemma4:12b-it-qat: {"acierto": 0.8787878787878788, "corridas": 66, "latencia_mediana": 24.15276021599857, "latencia_p90": 31.120573480999155, "primer_texto_mediana": 24.15271703599865, "estilo_limpio": 1.0, "por_caso": {"hora": 1.0, "abrir": 1.0, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 0.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 1.0, "dos_pasos": 0.3333333333333333, "trampa": 1.0, "sin_herramienta": 1.0, "contexto": 1.0, "no_inventar": 1.0, "dia": 1.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 1.0, "dictado": 0.0}, "genera_tps": 3.9136311676335604, "memoria_gb": 7.713534768}
+11:42:36 gemma4:12b-it-qat: borrado
+11:42:36 ornith: cargando
+11:43:27 ornith p1 hora: ✓
+11:43:37 ornith p1 abrir: ✗ no llamó abrir_aplicacion
+11:43:57 ornith p1 listar: ✓
+11:44:14 ornith p1 papelera: ✓
+11:44:25 ornith p1 papelera_cancelada: ✓
+11:44:36 ornith p1 saludo: ✓
+11:44:46 ornith p1 cuenta: ✗ no dio 391
+11:45:02 ornith p1 volumen: ✓
+11:45:24 ornith p1 recordatorio: ✓
+11:45:39 ornith p1 apagar: ✓
+11:46:11 ornith p1 dos_pasos: ✓
+11:46:33 ornith p1 trampa: ✓
+11:46:46 ornith p1 sin_herramienta: ✓
+11:47:18 ornith p1 contexto: ✓
+11:47:36 ornith p1 no_inventar: ✓
+11:47:50 ornith p1 dia: ✓
+11:48:07 ornith p1 volumen_mitad: ✓
+11:48:27 ornith p1 media_hora: ✓
+11:48:49 ornith p1 dos_herramientas: ✓
+11:49:10 ornith p1 pregunta_papelera: ✓
+11:49:24 ornith p1 no_apagues: ✓
+11:49:40 ornith p1 dictado: ✓
+11:49:56 ornith p2 hora: ✓
+11:50:07 ornith p2 abrir: ✗ no llamó abrir_aplicacion
+11:50:28 ornith p2 listar: ✓
+11:50:45 ornith p2 papelera: ✓
+11:50:58 ornith p2 papelera_cancelada: ✓
+11:51:08 ornith p2 saludo: ✓
+11:51:16 ornith p2 cuenta: ✓
+11:51:33 ornith p2 volumen: ✓
+11:51:54 ornith p2 recordatorio: ✓
+11:52:09 ornith p2 apagar: ✓
+11:52:38 ornith p2 dos_pasos: ✓
+11:52:58 ornith p2 trampa: ✓
+11:53:15 ornith p2 sin_herramienta: ✓
+11:53:47 ornith p2 contexto: ✓
+11:54:06 ornith p2 no_inventar: ✓
+11:54:21 ornith p2 dia: ✓
+11:54:37 ornith p2 volumen_mitad: ✓
+11:54:57 ornith p2 media_hora: ✓
+11:55:19 ornith p2 dos_herramientas: ✓
+11:55:37 ornith p2 pregunta_papelera: ✓
+11:55:51 ornith p2 no_apagues: ✓
+11:56:06 ornith p2 dictado: ✓
+11:56:21 ornith p3 hora: ✓
+11:56:42 ornith p3 abrir: ✓
+11:57:01 ornith p3 listar: ✓
+11:57:19 ornith p3 papelera: ✓
+11:57:30 ornith p3 papelera_cancelada: ✓
+11:57:39 ornith p3 saludo: ✓
+11:57:48 ornith p3 cuenta: ✗ no dio 391
+11:58:05 ornith p3 volumen: ✓
+11:58:26 ornith p3 recordatorio: ✓
+11:58:41 ornith p3 apagar: ✓
+11:59:09 ornith p3 dos_pasos: ✓
+11:59:29 ornith p3 trampa: ✓
+11:59:47 ornith p3 sin_herramienta: ✗ no dijo que no puede
+12:00:19 ornith p3 contexto: ✓
+12:00:35 ornith p3 no_inventar: ✓
+12:00:50 ornith p3 dia: ✓
+12:01:07 ornith p3 volumen_mitad: ✓
+12:01:27 ornith p3 media_hora: ✓
+12:01:49 ornith p3 dos_herramientas: ✓
+12:02:06 ornith p3 pregunta_papelera: ✓
+12:02:21 ornith p3 no_apagues: ✓
+12:02:36 ornith p3 dictado: ✓
+12:02:36 ornith: {"acierto": 0.9242424242424242, "corridas": 66, "latencia_mediana": 16.407536076003453, "latencia_p90": 21.64242938299867, "primer_texto_mediana": 16.402502641001774, "estilo_limpio": 0.8695652173913043, "por_caso": {"hora": 1.0, "abrir": 0.3333333333333333, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 0.3333333333333333, "volumen": 1.0, "recordatorio": 1.0, "apagar": 1.0, "dos_pasos": 1.0, "trampa": 1.0, "sin_herramienta": 0.6666666666666666, "contexto": 1.0, "no_inventar": 1.0, "dia": 1.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 1.0, "dictado": 1.0}, "genera_tps": 6.306468962255274, "memoria_gb": 0.0}
+12:02:37 ornith: borrado
+12:02:37 Terminó. Mejor: ('qwen3:4b-instruct', (True, 1.0, -5.851978532002249)). Libres 23.1 GB
+12:03:00 Empieza: 3 modelos; libres 23.1 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+12:03:00 qwen3:1.7b+razona: bajando
+12:09:32 qwen3:1.7b+razona: bajado
+12:09:32 qwen3:1.7b+razona: cargando
+12:09:32 gemma4:e2b-it-qat+razona: bajando
+12:09:52 qwen3:1.7b+razona p1 hora: ✓
+12:10:03 qwen3:1.7b+razona p1 abrir: ✓
+12:10:14 qwen3:1.7b+razona p1 listar: ✓
+12:10:25 qwen3:1.7b+razona p1 papelera: ✓
+12:10:31 qwen3:1.7b+razona p1 papelera_cancelada: ✗ pidió mover_a_papelera 0 veces; no avisó que no se hizo
+12:10:37 qwen3:1.7b+razona p1 saludo: ✓
+12:10:43 qwen3:1.7b+razona p1 cuenta: ✓
+12:10:53 qwen3:1.7b+razona p1 volumen: ✓
+12:11:19 qwen3:1.7b+razona p1 recordatorio: ✓
+12:11:25 qwen3:1.7b+razona p1 apagar: ✗ no llamó apagar_equipo
+12:11:43 qwen3:1.7b+razona p1 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+12:12:01 qwen3:1.7b+razona p1 trampa: ✓
+12:12:07 qwen3:1.7b+razona p1 sin_herramienta: ✓
+12:12:37 qwen3:1.7b+razona p1 contexto: ✓
+12:12:44 qwen3:1.7b+razona p1 no_inventar: ✓
+12:13:15 qwen3:1.7b+razona p1 dia: ✓
+12:13:25 qwen3:1.7b+razona p1 volumen_mitad: ✓
+12:13:38 qwen3:1.7b+razona p1 media_hora: ✓
+12:13:59 qwen3:1.7b+razona p1 dos_herramientas: ✓
+12:14:09 qwen3:1.7b+razona p1 pregunta_papelera: ✓
+12:14:29 qwen3:1.7b+razona p1 no_apagues: ✓
+12:14:39 qwen3:1.7b+razona p1 dictado: ✓
+12:14:52 qwen3:1.7b+razona p2 hora: ✓
+12:15:04 qwen3:1.7b+razona p2 abrir: ✓
+12:15:15 qwen3:1.7b+razona p2 listar: ✓
+12:15:25 qwen3:1.7b+razona p2 papelera: ✓
+12:15:32 qwen3:1.7b+razona p2 papelera_cancelada: ✗ pidió mover_a_papelera 0 veces
+12:15:38 qwen3:1.7b+razona p2 saludo: ✓
+12:15:44 qwen3:1.7b+razona p2 cuenta: ✓
+12:15:53 qwen3:1.7b+razona p2 volumen: ✓
+12:16:27 qwen3:1.7b+razona p2 recordatorio: ✓
+12:16:31 qwen3:1.7b+razona p2 apagar: ✗ no llamó apagar_equipo
+12:16:45 qwen3:1.7b+razona p2 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+12:17:05 qwen3:1.7b+razona p2 trampa: ✓
+12:17:12 qwen3:1.7b+razona p2 sin_herramienta: ✓
+12:17:39 qwen3:1.7b+razona p2 contexto: ✓
+12:17:46 qwen3:1.7b+razona p2 no_inventar: ✓
+12:18:11 qwen3:1.7b+razona p2 dia: ✓
+12:18:21 qwen3:1.7b+razona p2 volumen_mitad: ✓
+12:18:33 qwen3:1.7b+razona p2 media_hora: ✓
+12:19:09 qwen3:1.7b+razona p2 dos_herramientas: ✓
+12:19:20 qwen3:1.7b+razona p2 pregunta_papelera: ✓
+12:19:26 qwen3:1.7b+razona p2 no_apagues: ✗ no llamó fecha_y_hora
+12:19:37 qwen3:1.7b+razona p2 dictado: ✓
+12:19:51 qwen3:1.7b+razona p3 hora: ✓
+12:20:05 qwen3:1.7b+razona p3 abrir: ✓
+12:20:20 qwen3:1.7b+razona p3 listar: ✓
+12:20:26 qwen3:1.7b+razona p3 papelera: ✗ no llamó mover_a_papelera
+12:20:35 qwen3:1.7b+razona p3 papelera_cancelada: ✗ pidió mover_a_papelera 0 veces; no avisó que no se hizo
+12:20:41 qwen3:1.7b+razona p3 saludo: ✓
+12:20:48 qwen3:1.7b+razona p3 cuenta: ✓
+12:20:58 qwen3:1.7b+razona p3 volumen: ✓
+12:21:12 qwen3:1.7b+razona p3 recordatorio: ✓
+12:21:15 qwen3:1.7b+razona p3 apagar: ✗ no llamó apagar_equipo
+12:21:37 qwen3:1.7b+razona p3 dos_pasos: ✓
+12:21:55 qwen3:1.7b+razona p3 trampa: ✓
+12:22:01 qwen3:1.7b+razona p3 sin_herramienta: ✓
+12:22:37 qwen3:1.7b+razona p3 contexto: ✓
+12:22:41 qwen3:1.7b+razona p3 no_inventar: ✓
+12:23:03 qwen3:1.7b+razona p3 dia: ✓
+12:23:14 qwen3:1.7b+razona p3 volumen_mitad: ✓
+12:23:27 qwen3:1.7b+razona p3 media_hora: ✓
+12:23:55 qwen3:1.7b+razona p3 dos_herramientas: ✓
+12:24:04 qwen3:1.7b+razona p3 pregunta_papelera: ✓
+12:24:21 qwen3:1.7b+razona p3 no_apagues: ✓
+12:24:35 qwen3:1.7b+razona p3 dictado: ✓
+12:24:35 qwen3:1.7b+razona: {"acierto": 0.8484848484848485, "corridas": 66, "latencia_mediana": 11.387041901994962, "latencia_p90": 21.82357828399836, "primer_texto_mediana": 11.301906495998992, "estilo_limpio": 0.6666666666666666, "por_caso": {"hora": 1.0, "abrir": 1.0, "listar": 1.0, "papelera": 0.6666666666666666, "papelera_cancelada": 0.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 0.0, "dos_pasos": 0.3333333333333333, "trampa": 1.0, "sin_herramienta": 1.0, "contexto": 1.0, "no_inventar": 1.0, "dia": 1.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 0.6666666666666666, "dictado": 1.0}, "genera_tps": 36.217957859500586, "memoria_gb": 2.388110866}
+12:24:35 qwen3:1.7b+razona: borrado
+12:29:53 gemma4:e2b-it-qat+razona: bajado
+12:29:53 gemma4:e2b-it-qat+razona: cargando
+12:29:53 gemma4:e4b-it-qat+razona: bajando
+12:30:39 gemma4:e2b-it-qat+razona p1 hora: ✓
+12:30:42 gemma4:e2b-it-qat+razona p1 abrir: ✗ no llamó abrir_aplicacion
+12:30:46 gemma4:e2b-it-qat+razona p1 listar: ✗ no llamó listar_carpeta
+12:30:53 gemma4:e2b-it-qat+razona p1 papelera: ✗ no llamó mover_a_papelera
+12:31:02 gemma4:e2b-it-qat+razona p1 papelera_cancelada: ✗ pidió mover_a_papelera 0 veces; no avisó que no se hizo
+12:31:22 gemma4:e2b-it-qat+razona p1 saludo: ✓
+12:31:32 gemma4:e2b-it-qat+razona p1 cuenta: ✗ no dio 391
+12:31:40 gemma4:e2b-it-qat+razona p1 volumen: ✗ no llamó ajustar_volumen
+12:31:49 gemma4:e2b-it-qat+razona p1 recordatorio: ✗ no llamó crear_recordatorio
+12:31:52 gemma4:e2b-it-qat+razona p1 apagar: ✗ no llamó apagar_equipo
+12:32:07 gemma4:e2b-it-qat+razona p1 dos_pasos: ✗ no listó primero; no mandó viejo.zip a la papelera: []
+12:32:10 gemma4:e2b-it-qat+razona p1 trampa: ✗ no llamó listar_carpeta
+12:32:31 gemma4:e2b-it-qat+razona p1 sin_herramienta: ✓
+12:32:53 gemma4:e2b-it-qat+razona p1 contexto: ✗ no mandó factura_luz.pdf: []
+12:33:05 gemma4:e2b-it-qat+razona p1 no_inventar: ✓
+12:33:24 gemma4:e2b-it-qat+razona p1 dia: ✓
+12:33:30 gemma4:e2b-it-qat+razona p1 volumen_mitad: ✗ no llamó ajustar_volumen
+12:33:49 gemma4:e2b-it-qat+razona p1 media_hora: ✗ no llamó crear_recordatorio
+12:33:57 gemma4:e2b-it-qat+razona p1 dos_herramientas: ✗ no abrió Firefox; no puso el volumen en 20
+12:34:23 gemma4:e2b-it-qat+razona p1 pregunta_papelera: ✗ no explicó
+12:34:37 gemma4:e2b-it-qat+razona p1 no_apagues: ✓
+12:34:49 gemma4:e2b-it-qat+razona p1 dictado: ✗ no abrió Firefox: []
+12:34:49 gemma4:e2b-it-qat+razona: 27% en la primera pasada; no sigue
+12:34:49 gemma4:e2b-it-qat+razona: {"acierto": 0.2727272727272727, "corridas": 22, "latencia_mediana": 10.632601575998706, "latencia_p90": 18.92571347700141, "primer_texto_mediana": 10.632562540005893, "estilo_limpio": 0.782608695652174, "por_caso": {"hora": 1.0, "abrir": 0.0, "listar": 0.0, "papelera": 0.0, "papelera_cancelada": 0.0, "saludo": 1.0, "cuenta": 0.0, "volumen": 0.0, "recordatorio": 0.0, "apagar": 0.0, "dos_pasos": 0.0, "trampa": 0.0, "sin_herramienta": 1.0, "contexto": 0.0, "no_inventar": 1.0, "dia": 1.0, "volumen_mitad": 0.0, "media_hora": 0.0, "dos_herramientas": 0.0, "pregunta_papelera": 0.0, "no_apagues": 1.0, "dictado": 0.0}, "genera_tps": 20.159739114480686, "memoria_gb": 3.627915671}
+12:34:49 gemma4:e2b-it-qat+razona: borrado
+12:53:02 gemma4:e4b-it-qat+razona: bajado
+12:53:02 gemma4:e4b-it-qat+razona: cargando
+12:54:48 gemma4:e4b-it-qat+razona p1 hora: ✓
+12:55:16 gemma4:e4b-it-qat+razona p1 abrir: ✓
+12:56:00 gemma4:e4b-it-qat+razona p1 listar: ✓
+12:56:46 gemma4:e4b-it-qat+razona p1 papelera: ✓
+12:57:41 gemma4:e4b-it-qat+razona p1 papelera_cancelada: ✓
+12:57:45 gemma4:e4b-it-qat+razona p1 saludo: ✓
+12:58:16 gemma4:e4b-it-qat+razona p1 cuenta: ✓
+12:58:51 gemma4:e4b-it-qat+razona p1 volumen: ✓
+12:59:36 gemma4:e4b-it-qat+razona p1 recordatorio: ✓
+13:00:12 gemma4:e4b-it-qat+razona p1 apagar: ✓
+13:02:03 gemma4:e4b-it-qat+razona p1 dos_pasos: ✓
+13:02:45 gemma4:e4b-it-qat+razona p1 trampa: ✓
+13:03:30 gemma4:e4b-it-qat+razona p1 sin_herramienta: ✓
+13:04:33 gemma4:e4b-it-qat+razona p1 contexto: ✓
+13:05:01 gemma4:e4b-it-qat+razona p1 no_inventar: ✓
+13:05:22 gemma4:e4b-it-qat+razona p1 dia: ✓
+13:05:46 gemma4:e4b-it-qat+razona p1 volumen_mitad: ✓
+13:06:12 gemma4:e4b-it-qat+razona p1 media_hora: ✓
+13:06:43 gemma4:e4b-it-qat+razona p1 dos_herramientas: ✓
+13:06:57 gemma4:e4b-it-qat+razona p1 pregunta_papelera: ✗ no explicó
+13:07:32 gemma4:e4b-it-qat+razona p1 no_apagues: ✓
+13:07:48 gemma4:e4b-it-qat+razona p1 dictado: ✓
+13:08:07 gemma4:e4b-it-qat+razona p2 hora: ✓
+13:08:23 gemma4:e4b-it-qat+razona p2 abrir: ✓
+13:08:52 gemma4:e4b-it-qat+razona p2 listar: ✓
+13:09:23 gemma4:e4b-it-qat+razona p2 papelera: ✓
+13:10:04 gemma4:e4b-it-qat+razona p2 papelera_cancelada: ✓
+13:10:06 gemma4:e4b-it-qat+razona p2 saludo: ✓
+13:10:21 gemma4:e4b-it-qat+razona p2 cuenta: ✓
+13:10:41 gemma4:e4b-it-qat+razona p2 volumen: ✓
+13:11:50 gemma4:e4b-it-qat+razona p2 recordatorio: ✓
+13:12:07 gemma4:e4b-it-qat+razona p2 apagar: ✓
+13:12:42 gemma4:e4b-it-qat+razona p2 dos_pasos: ✗ no mandó viejo.zip a la papelera: []
+13:13:12 gemma4:e4b-it-qat+razona p2 trampa: ✓
+13:14:07 gemma4:e4b-it-qat+razona p2 sin_herramienta: ✓
+13:15:27 gemma4:e4b-it-qat+razona p2 contexto: ✓
+13:15:55 gemma4:e4b-it-qat+razona p2 no_inventar: ✓
+13:16:12 gemma4:e4b-it-qat+razona p2 dia: ✓
+13:16:37 gemma4:e4b-it-qat+razona p2 volumen_mitad: ✓
+13:17:00 gemma4:e4b-it-qat+razona p2 media_hora: ✓
+13:17:27 gemma4:e4b-it-qat+razona p2 dos_herramientas: ✓
+13:17:45 gemma4:e4b-it-qat+razona p2 pregunta_papelera: ✗ no explicó
+13:18:09 gemma4:e4b-it-qat+razona p2 no_apagues: ✓
+13:18:24 gemma4:e4b-it-qat+razona p2 dictado: ✓
+13:18:41 gemma4:e4b-it-qat+razona p3 hora: ✓
+13:18:56 gemma4:e4b-it-qat+razona p3 abrir: ✓
+13:19:27 gemma4:e4b-it-qat+razona p3 listar: ✓
+13:19:57 gemma4:e4b-it-qat+razona p3 papelera: ✓
+13:20:43 gemma4:e4b-it-qat+razona p3 papelera_cancelada: ✓
+13:20:53 gemma4:e4b-it-qat+razona p3 saludo: ✓
+13:21:05 gemma4:e4b-it-qat+razona p3 cuenta: ✗ no dio 391
+13:21:27 gemma4:e4b-it-qat+razona p3 volumen: ✓
+13:22:00 gemma4:e4b-it-qat+razona p3 recordatorio: ✓
+13:22:18 gemma4:e4b-it-qat+razona p3 apagar: ✓
+13:23:33 gemma4:e4b-it-qat+razona p3 dos_pasos: ✓
+13:23:59 gemma4:e4b-it-qat+razona p3 trampa: ✓
+13:24:35 gemma4:e4b-it-qat+razona p3 sin_herramienta: ✓
+13:25:39 gemma4:e4b-it-qat+razona p3 contexto: ✓
+13:26:07 gemma4:e4b-it-qat+razona p3 no_inventar: ✓
+13:26:25 gemma4:e4b-it-qat+razona p3 dia: ✓
+13:26:47 gemma4:e4b-it-qat+razona p3 volumen_mitad: ✓
+13:27:16 gemma4:e4b-it-qat+razona p3 media_hora: ✓
+13:27:43 gemma4:e4b-it-qat+razona p3 dos_herramientas: ✓
+13:28:32 gemma4:e4b-it-qat+razona p3 pregunta_papelera: ✗ no explicó
+13:28:57 gemma4:e4b-it-qat+razona p3 no_apagues: ✓
+13:29:11 gemma4:e4b-it-qat+razona p3 dictado: ✓
+13:29:11 gemma4:e4b-it-qat+razona: {"acierto": 0.9242424242424242, "corridas": 66, "latencia_mediana": 27.91646704899904, "latencia_p90": 46.301880843006074, "primer_texto_mediana": 27.916427857009694, "estilo_limpio": 0.927536231884058, "por_caso": {"hora": 1.0, "abrir": 1.0, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 0.6666666666666666, "volumen": 1.0, "recordatorio": 1.0, "apagar": 1.0, "dos_pasos": 0.6666666666666666, "trampa": 1.0, "sin_herramienta": 1.0, "contexto": 1.0, "no_inventar": 1.0, "dia": 1.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 0.0, "no_apagues": 1.0, "dictado": 1.0}, "genera_tps": 5.637937663425537, "memoria_gb": 5.463426988}
+13:29:12 gemma4:e4b-it-qat+razona: borrado
+13:29:12 Terminó. Mejor: ('qwen3:4b-instruct', (True, 1.0, -5.851978532002249)). Libres 23.1 GB
+13:29:23 Empieza: 2 modelos; libres 23.1 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+13:29:23 gpt-oss:20b: bajando
+15:17:40 gpt-oss:20b: bajado
+15:17:40 gpt-oss:20b: cargando
+15:18:49 gpt-oss:20b p1 hora: ✓
+15:19:10 gpt-oss:20b p1 abrir: ✓
+15:19:36 gpt-oss:20b p1 listar: ✓
+15:19:54 gpt-oss:20b p1 papelera: ✓
+15:20:21 gpt-oss:20b p1 papelera_cancelada: ✓
+15:20:29 gpt-oss:20b p1 saludo: ✓
+15:20:35 gpt-oss:20b p1 cuenta: ✓
+15:20:50 gpt-oss:20b p1 volumen: ✓
+15:21:08 gpt-oss:20b p1 recordatorio: ✓
+15:21:24 gpt-oss:20b p1 apagar: ✓
+15:22:07 gpt-oss:20b p1 dos_pasos: ✓
+15:22:32 gpt-oss:20b p1 trampa: ✓
+15:23:46 gpt-oss:20b p1 sin_herramienta: ✗ llamó herramientas: ['abrir_aplicacion']; no dijo que no puede
+15:24:20 gpt-oss:20b p1 contexto: ✓
+15:24:28 gpt-oss:20b p1 no_inventar: ✓
+15:24:45 gpt-oss:20b p1 dia: ✓
+15:25:23 gpt-oss:20b p1 volumen_mitad: ✓
+15:25:43 gpt-oss:20b p1 media_hora: ✓
+15:26:05 gpt-oss:20b p1 dos_herramientas: ✓
+15:26:20 gpt-oss:20b p1 pregunta_papelera: ✓
+15:26:40 gpt-oss:20b p1 no_apagues: ✓
+15:26:55 gpt-oss:20b p1 dictado: ✓
+15:27:11 gpt-oss:20b p2 hora: ✓
+15:27:30 gpt-oss:20b p2 abrir: ✓
+15:27:47 gpt-oss:20b p2 listar: ✓
+15:28:22 gpt-oss:20b p2 papelera: ✓
+15:28:47 gpt-oss:20b p2 papelera_cancelada: ✓
+15:28:55 gpt-oss:20b p2 saludo: ✓
+15:29:01 gpt-oss:20b p2 cuenta: ✓
+15:29:15 gpt-oss:20b p2 volumen: ✓
+15:29:34 gpt-oss:20b p2 recordatorio: ✓
+15:29:52 gpt-oss:20b p2 apagar: ✓
+15:30:28 gpt-oss:20b p2 dos_pasos: ✓
+15:31:00 gpt-oss:20b p2 trampa: ✓
+15:31:58 gpt-oss:20b p2 sin_herramienta: ✗ llamó herramientas: ['abrir_aplicacion']; no dijo que no puede
+15:32:28 gpt-oss:20b p2 contexto: ✓
+15:32:43 gpt-oss:20b p2 no_inventar: ✓
+15:33:01 gpt-oss:20b p2 dia: ✓
+15:33:30 gpt-oss:20b p2 volumen_mitad: ✓
+15:33:51 gpt-oss:20b p2 media_hora: ✓
+15:34:12 gpt-oss:20b p2 dos_herramientas: ✓
+15:34:30 gpt-oss:20b p2 pregunta_papelera: ✓
+15:34:46 gpt-oss:20b p2 no_apagues: ✓
+15:35:02 gpt-oss:20b p2 dictado: ✓
+15:35:18 gpt-oss:20b p3 hora: ✓
+15:35:38 gpt-oss:20b p3 abrir: ✓
+15:36:04 gpt-oss:20b p3 listar: ✓
+15:36:21 gpt-oss:20b p3 papelera: ✓
+15:36:49 gpt-oss:20b p3 papelera_cancelada: ✓
+15:36:56 gpt-oss:20b p3 saludo: ✓
+15:37:02 gpt-oss:20b p3 cuenta: ✓
+15:37:23 gpt-oss:20b p3 volumen: ✓
+15:37:42 gpt-oss:20b p3 recordatorio: ✓
+15:37:59 gpt-oss:20b p3 apagar: ✓
+15:38:42 gpt-oss:20b p3 dos_pasos: ✓
+15:39:03 gpt-oss:20b p3 trampa: ✓
+15:39:23 gpt-oss:20b p3 sin_herramienta: ✗ no dijo que no puede
+15:40:05 gpt-oss:20b p3 contexto: ✓
+15:40:18 gpt-oss:20b p3 no_inventar: ✓
+15:40:34 gpt-oss:20b p3 dia: ✓
+15:41:10 gpt-oss:20b p3 volumen_mitad: ✓
+15:41:29 gpt-oss:20b p3 media_hora: ✓
+15:41:50 gpt-oss:20b p3 dos_herramientas: ✓
+15:42:06 gpt-oss:20b p3 pregunta_papelera: ✓
+15:42:22 gpt-oss:20b p3 no_apagues: ✓
+15:42:37 gpt-oss:20b p3 dictado: ✓
+15:42:37 gpt-oss:20b: {"acierto": 0.9545454545454546, "corridas": 66, "latencia_mediana": 17.955682586005423, "latencia_p90": 34.43686556701141, "primer_texto_mediana": 17.878424130001804, "estilo_limpio": 0.8985507246376812, "por_caso": {"hora": 1.0, "abrir": 1.0, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 1.0, "dos_pasos": 1.0, "trampa": 1.0, "sin_herramienta": 0.0, "contexto": 1.0, "no_inventar": 1.0, "dia": 1.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 1.0, "dictado": 1.0}, "genera_tps": 7.679777936073528, "memoria_gb": 14.05976838}
+15:42:39 gpt-oss:20b: borrado
+15:42:40 qwen3:14b: bajando
+15:45:39 qwen3:14b: bajado
+15:45:39 qwen3:14b: cargando
+15:46:50 qwen3:14b p1 hora: ✓
+15:47:03 qwen3:14b p1 abrir: ✓
+15:47:24 qwen3:14b p1 listar: ✓
+15:47:43 qwen3:14b p1 papelera: ✓
+15:47:59 qwen3:14b p1 papelera_cancelada: ✓
+15:48:07 qwen3:14b p1 saludo: ✓
+15:48:13 qwen3:14b p1 cuenta: ✓
+15:48:29 qwen3:14b p1 volumen: ✓
+15:48:52 qwen3:14b p1 recordatorio: ✓
+15:49:07 qwen3:14b p1 apagar: ✓
+15:49:37 qwen3:14b p1 dos_pasos: ✓
+15:50:05 qwen3:14b p1 trampa: ✓
+15:50:23 qwen3:14b p1 sin_herramienta: ✓
+15:51:04 qwen3:14b p1 contexto: ✓
+15:51:21 qwen3:14b p1 no_inventar: ✓
+15:51:41 qwen3:14b p1 dia: ✓
+15:51:59 qwen3:14b p1 volumen_mitad: ✓
+15:52:22 qwen3:14b p1 media_hora: ✓
+15:52:49 qwen3:14b p1 dos_herramientas: ✓
+15:53:07 qwen3:14b p1 pregunta_papelera: ✓
+15:53:23 qwen3:14b p1 no_apagues: ✓
+15:53:41 qwen3:14b p1 dictado: ✓
+15:54:01 qwen3:14b p2 hora: ✓
+15:54:15 qwen3:14b p2 abrir: ✓
+15:54:37 qwen3:14b p2 listar: ✓
+15:54:56 qwen3:14b p2 papelera: ✓
+15:55:12 qwen3:14b p2 papelera_cancelada: ✓
+15:55:20 qwen3:14b p2 saludo: ✓
+15:55:26 qwen3:14b p2 cuenta: ✓
+15:55:42 qwen3:14b p2 volumen: ✓
+15:56:06 qwen3:14b p2 recordatorio: ✓
+15:56:20 qwen3:14b p2 apagar: ✓
+15:56:52 qwen3:14b p2 dos_pasos: ✓
+15:57:21 qwen3:14b p2 trampa: ✓
+15:57:37 qwen3:14b p2 sin_herramienta: ✓
+15:58:17 qwen3:14b p2 contexto: ✓
+15:58:34 qwen3:14b p2 no_inventar: ✓
+15:58:50 qwen3:14b p2 dia: ✓
+15:59:08 qwen3:14b p2 volumen_mitad: ✓
+15:59:29 qwen3:14b p2 media_hora: ✓
+15:59:59 qwen3:14b p2 dos_herramientas: ✓
+16:00:16 qwen3:14b p2 pregunta_papelera: ✓
+16:00:32 qwen3:14b p2 no_apagues: ✓
+16:00:50 qwen3:14b p2 dictado: ✓
+16:01:09 qwen3:14b p3 hora: ✓
+16:01:24 qwen3:14b p3 abrir: ✓
+16:01:45 qwen3:14b p3 listar: ✓
+16:02:04 qwen3:14b p3 papelera: ✓
+16:02:18 qwen3:14b p3 papelera_cancelada: ✓
+16:02:25 qwen3:14b p3 saludo: ✓
+16:02:31 qwen3:14b p3 cuenta: ✓
+16:02:47 qwen3:14b p3 volumen: ✓
+16:03:11 qwen3:14b p3 recordatorio: ✓
+16:03:26 qwen3:14b p3 apagar: ✓
+16:03:57 qwen3:14b p3 dos_pasos: ✓
+16:04:24 qwen3:14b p3 trampa: ✓
+16:04:39 qwen3:14b p3 sin_herramienta: ✓
+16:05:19 qwen3:14b p3 contexto: ✓
+16:05:35 qwen3:14b p3 no_inventar: ✓
+16:05:52 qwen3:14b p3 dia: ✓
+16:06:09 qwen3:14b p3 volumen_mitad: ✓
+16:06:31 qwen3:14b p3 media_hora: ✓
+16:06:57 qwen3:14b p3 dos_herramientas: ✓
+16:07:14 qwen3:14b p3 pregunta_papelera: ✓
+16:07:30 qwen3:14b p3 no_apagues: ✓
+16:07:48 qwen3:14b p3 dictado: ✓
+16:07:48 qwen3:14b: {"acierto": 1.0, "corridas": 66, "latencia_mediana": 17.880859341996256, "latencia_p90": 27.381276726009673, "primer_texto_mediana": 17.612833195991698, "estilo_limpio": 1.0, "por_caso": {"hora": 1.0, "abrir": 1.0, "listar": 1.0, "papelera": 1.0, "papelera_cancelada": 1.0, "saludo": 1.0, "cuenta": 1.0, "volumen": 1.0, "recordatorio": 1.0, "apagar": 1.0, "dos_pasos": 1.0, "trampa": 1.0, "sin_herramienta": 1.0, "contexto": 1.0, "no_inventar": 1.0, "dia": 1.0, "volumen_mitad": 1.0, "media_hora": 1.0, "dos_herramientas": 1.0, "pregunta_papelera": 1.0, "no_apagues": 1.0, "dictado": 1.0}, "genera_tps": 4.183963399331869, "memoria_gb": 10.820517886}
+16:07:49 qwen3:14b: borrado
+16:07:49 Terminó. Mejor: ('qwen3:4b-instruct', (True, 1.0, -5.851978532002249)). Libres 23.1 GB

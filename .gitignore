@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+.flatpak-builder/
+repo/
+build-flatpak/
+Imagen pegada*.png
