@@ -128,4 +128,4 @@ Lo que se aprendió, más allá del ganador:
 
 Pendiente para cerrar la Fase 1:
 
-- [ ] Primer commit.
+- [x] Primer commit (`6c9be02`).

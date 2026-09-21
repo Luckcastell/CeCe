@@ -259,7 +259,7 @@ si_falta_la_salida = "callar"                   # o "predeterminada"
 
 Cada fase termina con algo que se puede usar y un commit propio.
 
-**Fase 1 — Cerebro por escrito, en consola. HECHA** (falta el commit). Ollama + bucle de agente + cuatro herramientas (fecha y hora, listar
+**Fase 1 — Cerebro por escrito, en consola. HECHA.** Ollama + bucle de agente + cuatro herramientas (fecha y hora, listar
 carpeta, abrir aplicación, mover a la papelera) + guardián con contraseña.
 `ce-ce` abre una consola de charla. Criterio de aceptación, con el modelo de
 verdad:
