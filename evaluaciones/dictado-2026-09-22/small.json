@@ -1,0 +1,439 @@
+{
+ "modelo": "small",
+ "carga": 3.234257250005612,
+ "memoria_mb": 559.7109375,
+ "resultados": [
+  {
+   "voz": "es_AR-cece",
+   "frase": "¿Qué hora es?",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-00-limpio.wav",
+   "texto": "Quiera eso.",
+   "segundos": 3.1852060229866765,
+   "error": 1.0
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "¿Qué hora es?",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-00-ruido.wav",
+   "texto": "Quiera eso.",
+   "segundos": 2.998219575994881,
+   "error": 1.0
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Abrí la calculadora.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-01-limpio.wav",
+   "texto": "Abre la calculadora.",
+   "segundos": 3.1243798859941307,
+   "error": 0.3333333333333333
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Abrí la calculadora.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-01-ruido.wav",
+   "texto": "Abre la calculadora.",
+   "segundos": 3.150948296999559,
+   "error": 0.3333333333333333
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Mandá a la papelera el archivo prueba punto txt.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-02-limpio.wav",
+   "texto": "mandad la papelera al archivo prova.txt",
+   "segundos": 3.3463179510144982,
+   "error": 0.5555555555555556
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Mandá a la papelera el archivo prueba punto txt.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-02-ruido.wav",
+   "texto": "mandad la papelera al archivo prova.txt",
+   "segundos": 3.236951753991889,
+   "error": 0.5555555555555556
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Creá un archivo en Descargas que diga hola que tal.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-03-limpio.wav",
+   "texto": "Crea un archivo en descargas que ayuda o la que tal.",
+   "segundos": 3.4006655550037976,
+   "error": 0.3
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Creá un archivo en Descargas que diga hola que tal.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-03-ruido.wav",
+   "texto": "crea un archivo en descargas que ayuda a colar que tal",
+   "segundos": 3.330997334996937,
+   "error": 0.3
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "¿Qué hay en la carpeta de Documentos?",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-04-limpio.wav",
+   "texto": "Quédate en la carpeta de documentos.",
+   "segundos": 3.2522431350080296,
+   "error": 0.2857142857142857
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "¿Qué hay en la carpeta de Documentos?",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-04-ruido.wav",
+   "texto": "Quédate en la carpeta de documentos.",
+   "segundos": 3.251897236012155,
+   "error": 0.2857142857142857
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Recordame en media hora que tengo que llamar a mamá.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-05-limpio.wav",
+   "texto": "Recórdame en media hora que tengo que llamar a mamá.",
+   "segundos": 3.3546164910076186,
+   "error": 0.0
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Recordame en media hora que tengo que llamar a mamá.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-05-ruido.wav",
+   "texto": "Recórdame en media hora que tengo que llamar a mamá.",
+   "segundos": 3.365230950003024,
+   "error": 0.0
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Poné el volumen al treinta por ciento.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-06-limpio.wav",
+   "texto": "Pon el volumen al 30%.",
+   "segundos": 3.177067642012844,
+   "error": 0.5714285714285714
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Poné el volumen al treinta por ciento.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-06-ruido.wav",
+   "texto": "pone el volumen al 30%",
+   "segundos": 3.1260487329855096,
+   "error": 0.42857142857142855
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Eliminá la foto de la playa que está en Descargas.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-07-limpio.wav",
+   "texto": "Elimina la foto de la playa que está en Descarraz.",
+   "segundos": 3.3467774820164777,
+   "error": 0.1
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Eliminá la foto de la playa que está en Descargas.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-07-ruido.wav",
+   "texto": "Eliminar la foto de la playa que está en descargas.",
+   "segundos": 3.4329232450108975,
+   "error": 0.1
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "No apagues la computadora, solo decime qué día es.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-08-limpio.wav",
+   "texto": "No pade la computadora. Solo decíme qué día es.",
+   "segundos": 3.446728673996404,
+   "error": 0.1111111111111111
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "No apagues la computadora, solo decime qué día es.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-08-ruido.wav",
+   "texto": "No pade la computadora. Solo decíme qué día es.",
+   "segundos": 3.4466567740018945,
+   "error": 0.1111111111111111
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Leé el archivo notas punto txt y decime qué dice.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-09-limpio.wav",
+   "texto": "Leé el archivo en otras puntas de equistéria, si me quedices.",
+   "segundos": 3.622982732980745,
+   "error": 0.8
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Leé el archivo notas punto txt y decime qué dice.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-09-ruido.wav",
+   "texto": "Leé el archivo en otras puntas de equistéria, decirme qué dices.",
+   "segundos": 3.4976108160044532,
+   "error": 0.7
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Mañana a las nueve tengo reunión con el cliente de Rosario.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-10-limpio.wav",
+   "texto": "Mañana a la nueve tengo reunión con el cliente de Rosario.",
+   "segundos": 3.5063504810095765,
+   "error": 0.08333333333333333
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Mañana a las nueve tengo reunión con el cliente de Rosario.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-10-ruido.wav",
+   "texto": "Mañana, a la nueve, tengo reunión con el cliente de Rosario.",
+   "segundos": 3.5848463810107205,
+   "error": 0.16666666666666666
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Buscame el presupuesto que armé la semana pasada para la panadería y mandámelo a la papelera si ya no sirve.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-11-limpio.wav",
+   "texto": "Búscame el presupuesto que armé la semana pasada para la panadería y mandámelo a la papelera si ya no sirve.",
+   "segundos": 3.844288114021765,
+   "error": 0.0
+  },
+  {
+   "voz": "es_AR-cece",
+   "frase": "Buscame el presupuesto que armé la semana pasada para la panadería y mandámelo a la papelera si ya no sirve.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_AR-cece-11-ruido.wav",
+   "texto": "Búscame el presupuesto que armé la semana pasada para la panadería y mandámelo a la papelera si ya no sirve.",
+   "segundos": 3.9190283870266285,
+   "error": 0.0
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "¿Qué hora es?",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-00-limpio.wav",
+   "texto": "¿Qué hora es?",
+   "segundos": 3.010958920000121,
+   "error": 0.0
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "¿Qué hora es?",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-00-ruido.wav",
+   "texto": "¿Qué hora es?",
+   "segundos": 3.0084291539969854,
+   "error": 0.0
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Abrí la calculadora.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-01-limpio.wav",
+   "texto": "Abrir la calculadora.",
+   "segundos": 3.067652794998139,
+   "error": 0.3333333333333333
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Abrí la calculadora.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-01-ruido.wav",
+   "texto": "Abrir la calculadora.",
+   "segundos": 3.115181629982544,
+   "error": 0.3333333333333333
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Mandá a la papelera el archivo prueba punto txt.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-02-limpio.wav",
+   "texto": "Manda a la papelera el archivo prueba.txt.",
+   "segundos": 3.4904096099780872,
+   "error": 0.1111111111111111
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Mandá a la papelera el archivo prueba punto txt.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-02-ruido.wav",
+   "texto": "Manda a la papelera el archivo prueba.txt.",
+   "segundos": 3.299393847002648,
+   "error": 0.1111111111111111
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Creá un archivo en Descargas que diga hola que tal.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-03-limpio.wav",
+   "texto": "crea un archivo en descargas que diga hola qué tal.",
+   "segundos": 3.3729060939804185,
+   "error": 0.0
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Creá un archivo en Descargas que diga hola que tal.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-03-ruido.wav",
+   "texto": "Crea, un archivo en descargas, que diga, hola que tal.",
+   "segundos": 3.428239705011947,
+   "error": 0.0
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "¿Qué hay en la carpeta de Documentos?",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-04-limpio.wav",
+   "texto": "¿Qué hay en la carpeta de documentos?",
+   "segundos": 3.230806159990607,
+   "error": 0.0
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "¿Qué hay en la carpeta de Documentos?",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-04-ruido.wav",
+   "texto": "¿Qué hay en la carpeta de documentos?",
+   "segundos": 3.2382974489883054,
+   "error": 0.0
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Recordame en media hora que tengo que llamar a mamá.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-05-limpio.wav",
+   "texto": "recordame en media hora que tengo que llamar a mamá",
+   "segundos": 3.4450382310023997,
+   "error": 0.0
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Recordame en media hora que tengo que llamar a mamá.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-05-ruido.wav",
+   "texto": "recordame en media, hora que tengo que llamar a mamá.",
+   "segundos": 3.3874867370177526,
+   "error": 0.0
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Poné el volumen al treinta por ciento.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-06-limpio.wav",
+   "texto": "poné el volumen al 30%.",
+   "segundos": 3.2232707510120235,
+   "error": 0.42857142857142855
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Poné el volumen al treinta por ciento.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-06-ruido.wav",
+   "texto": "poné el volumen al 30%.",
+   "segundos": 3.197462246986106,
+   "error": 0.42857142857142855
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Eliminá la foto de la playa que está en Descargas.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-07-limpio.wav",
+   "texto": "Eliminá la foto de la playa que está en descargas.",
+   "segundos": 3.329159668995999,
+   "error": 0.0
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Eliminá la foto de la playa que está en Descargas.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-07-ruido.wav",
+   "texto": "Elimina la foto de la playa que está en descargas.",
+   "segundos": 3.4065127960057,
+   "error": 0.0
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "No apagues la computadora, solo decime qué día es.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-08-limpio.wav",
+   "texto": "No apagues la computadora, solo decime qué vida es.",
+   "segundos": 3.418251795024844,
+   "error": 0.1111111111111111
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "No apagues la computadora, solo decime qué día es.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-08-ruido.wav",
+   "texto": "No apagues, la computadora, sólo decirme qué vida es.",
+   "segundos": 3.4304237549949903,
+   "error": 0.2222222222222222
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Leé el archivo notas punto txt y decime qué dice.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-09-limpio.wav",
+   "texto": "Lehe el archivonotas.txt y decime qué dice.",
+   "segundos": 3.417872408987023,
+   "error": 0.4
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Leé el archivo notas punto txt y decime qué dice.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-09-ruido.wav",
+   "texto": "Leé el archivonotas.txt y decime qué dice.",
+   "segundos": 3.5098386139725335,
+   "error": 0.3
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Mañana a las nueve tengo reunión con el cliente de Rosario.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-10-limpio.wav",
+   "texto": "Mañana, a las 9 tengo reunión con el cliente de Rosario.",
+   "segundos": 3.5059184139827266,
+   "error": 0.16666666666666666
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Mañana a las nueve tengo reunión con el cliente de Rosario.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-10-ruido.wav",
+   "texto": "Mañana, a las 9 tengo reunión con el cliente de Rosario.",
+   "segundos": 3.4831236289755907,
+   "error": 0.16666666666666666
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Buscame el presupuesto que armé la semana pasada para la panadería y mandámelo a la papelera si ya no sirve.",
+   "condicion": "limpio",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-11-limpio.wav",
+   "texto": "Buscame el presupuesto que armé la semana pasada para la panaderida y mandámelo a la papelera si ya no sirve.",
+   "segundos": 3.942531698005041,
+   "error": 0.05
+  },
+  {
+   "voz": "es_MX-claude-high",
+   "frase": "Buscame el presupuesto que armé la semana pasada para la panadería y mandámelo a la papelera si ya no sirve.",
+   "condicion": "ruido",
+   "audio": "/home/usuario/Datos/Ce.Ce/evaluaciones/dictado-2026-09-22/audios/es_MX-claude-high-11-ruido.wav",
+   "texto": "Buscame el presupuesto que armé la semana pasada para la panaderida y mandámelo a la papelera si ya no sirve.",
+   "segundos": 3.9358022439992055,
+   "error": 0.05
+  }
+ ]
+}

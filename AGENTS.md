@@ -57,6 +57,8 @@ error lo dice y explica dónde copiarla; las voces del catálogo de Piper
 
 ```bash
 uv run python scripts/anunciar_fin.py qwen3:4b-instruct   # el aviso de fin, con la voz de Ce.Ce
+uv run ce-ce --instalar-atajo    # Super+C para hablarle a Cece desde cualquier ventana
+uv run ce-ce --dictar            # lo que ejecuta Super+C
 ```
 
 ### Ollama, el cerebro
@@ -111,6 +113,14 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   mentira. `ui/voz.py` le da el de verdad: carga Piper en segundo plano y
   vigila las salidas con un `DeviceMonitor`. `ui/preferencias.py`, la ventana
   de preferencias.
+- `ui/dictado.py`: el dictado. Precarga Whisper, abre el micrófono elegido
+  (si no está, avisa en vez de grabar de otro) y entrega cada frase; la
+  ventana la manda sola (una frase, un mensaje, 🎤) o la deja en la caja,
+  según el botón de la barra. Mientras escucha, la voz está en pausa.
+  Super+C es un atajo de GNOME (`sysint/atajo_gnome.py`, `ce-ce
+  --instalar-atajo`) que ejecuta `ce-ce --dictar`; ese comando le avisa a la
+  ventana abierta por D-Bus (acción `app.dictar`) o la abre y escucha.
+- `core/dictation/` y `core/transcribe/` también vienen de Cece Personalizada.
 - `core/audio/`, `core/speech/`, `core/lectura/` y `core/text.py`: **copiados
   de Cece Personalizada**, con nombre de archivo y API conservados
   (PLAN.md §4). Divergencias, anotadas en cada módulo: el reproductor elige la
@@ -140,6 +150,25 @@ Invariantes que se rompen con facilidad:
   de fábrica sino que bloquea lo destructivo.
 
 ## Trampas encontradas
+
+- **faster-whisper consulta a Hugging Face en cada carga**, aunque tenga el
+  modelo en disco («You are sending unauthenticated requests to the HF
+  Hub»). Se carga con `local_files_only` cuando el modelo está: privado y sin
+  internet. Los modelos van en la caché de Ce.Ce (`~/.cache/ce-ce/models`),
+  con copia propia de `base`. Ojo al probar: si una prueba redirige
+  `XDG_CACHE_HOME`, el modelo no está ahí y se baja entero (pasó: 742 MB en
+  `/tmp`, ya borrados).
+- **El portal de atajos globales no sirve para Ce.Ce sin empaquetar.** GNOME
+  sólo se lo da a una aplicación abierta desde el menú de aplicaciones; abierta
+  desde una terminal, lo rechaza sin mostrar nada, ni siquiera presentándose
+  con el app-id. Super+C es un atajo propio de GNOME: `ce-ce --instalar-atajo`
+  (sin tocar los otros atajos; se quita con `--quitar-atajo`).
+- **La captura del micrófono entrega float32 entre -1 y 1**, no enteros: la
+  barra de prueba de las preferencias lo volvía a dividir por 32768 y se
+  quedaba siempre en cero.
+- **El micrófono de unos auriculares con cable es un puerto de «Audio
+  Interno»**, igual que la salida: no aparece aparte. Se muestra el puerto
+  activo («· Micrófono interno»).
 
 - **En esta notebook, parlantes y auriculares con cable son UNA salida**
   («Audio Interno», `alsa_output.pci-0000_00_1f.3.analog-stereo`) con dos

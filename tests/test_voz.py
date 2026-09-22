@@ -155,3 +155,12 @@ def test_un_salto_de_linea_cierra_la_frase() -> None:
     acumulador = AcumuladorDeFrases()
     assert acumulador.agregar_texto("Primero sin punto\nSegundo") == ["Primero sin punto"]
     assert acumulador.cerrar() == ["Segundo"]
+
+
+def test_con_el_microfono_abierto_no_habla() -> None:
+    lector = LectorDeMentira()
+    voz = VozDeCece(lector)
+    voz.en_pausa = True
+    voz.empezar_turno(False)
+    responder(voz, "Hola. ")
+    assert lector.dicho == []

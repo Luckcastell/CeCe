@@ -328,3 +328,81 @@ El usuario la escuchó y pidió cerrar la fase así. **Fase 3 cerrada.**
 Queda para cuando haya auriculares Bluetooth o USB: probar la salida separada
 con un dispositivo de verdad (con una salida muda ya se comprobó que el audio
 va sólo a la elegida).
+
+## 22 de septiembre de 2026 (tarde) — la Fase 4, el dictado
+
+Decidido por el usuario: un botón para alternar entre enviar solo lo dictado
+y revisarlo antes; modelo `base`; atajo global Super+C.
+
+Hecho:
+
+- Copiados, con nombre y API: `core/dictation/` y `core/transcribe/` de Cece
+  Personalizada, y el atajo global de MultiHerramientaLinux. Copia propia de
+  Whisper `base` en `~/.cache/ce-ce/models`. Adaptados: sin micrófono elegido
+  se graba del predeterminado; el motor suma `precargar`; Whisper carga sin
+  consultar internet.
+- En la ventana: el micrófono (rojo mientras escucha, Ctrl+Shift+D, Super+C
+  desde cualquier lado), el botón de modo al lado, y «Escuchando…» en el
+  subtítulo. Enviando solo, una frase es un mensaje 🎤 y el micrófono se
+  cierra; revisando, las frases se van sumando a la caja. Mientras escucha,
+  Cece no habla; con Cece ocupada (o la tarjeta de contraseña abierta) no se
+  dicta.
+- En las preferencias: micrófono (con el puerto activo), modelo de dictado y
+  una prueba con medidor de nivel.
+
+Probado: 157 tests; la cadena voz → detector → Whisper con audio sintético y
+sin internet (`-m modelo`, 2 tests); `prueba_ventana.py` con 58
+comprobaciones (un dictado de mentira: pausa de la voz, envío solo con 🎤,
+modo revisar, el modo se guarda); y una prueba de humo con los controles de
+verdad, que listó el micrófono y la salida de esta máquina. Con voz
+sintética, Whisper `base` acierta a medias («¿Qué hora es?» → «¡Quierais!»),
+como ya se había medido en Cece Personalizada: con voz humana tiene que ir
+mejor, y para eso está el modo revisar.
+
+### La primera prueba a mano
+
+El micrófono entendió bien lo dictado. Tres cosas no anduvieron, las tres por
+errores míos:
+
+- **Super+C no hacía nada.** El portal de atajos globales (copiado de
+  MultiHerramientaLinux) sólo acepta aplicaciones abiertas desde el menú; desde
+  una terminal lo rechaza sin avisar, y el mensaje de error, copiado tal cual,
+  hablaba de comandos de MultiHerramientaLinux. Se reemplazó por un atajo de
+  GNOME: `ce-ce --instalar-atajo` agrega «Hablarle a Cece», Super+C →
+  `ce-ce --dictar`, sin tocar los atajos que ya había (Super+C estaba libre).
+  `--dictar` le avisa a la ventana abierta por D-Bus, o la abre y escucha.
+  Probado contra un dconf en memoria y con una aplicación de prueba por D-Bus.
+- **La barra de «Probar el micrófono» no se movía**: el audio llega ya entre -1
+  y 1 y yo lo dividía otra vez por 32768.
+- **«No aparece el lápiz»**: el botón estaba, pero con un avioncito de papel al
+  lado del de enviar no se entendía. Ahora tiene texto: «Enviar solo» o
+  «Revisar».
+
+### La comparación de los cuatro modelos de dictado
+
+A pedido del usuario, `scripts/comparar_dictado.py`: 12 frases del tipo que se
+le dictan a Cece, dichas por dos voces (la propia y `es_MX-claude-high`),
+limpias y con ruido a 20 dB, cada modelo en su proceso.
+Resultados en `evaluaciones/dictado-2026-09-22/` (**a batería**, o sea con la
+CPU a ~1 GHz):
+
+| Modelo | Error limpio | Con ruido | Frases perfectas | Por frase | Memoria |
+|---|---|---|---|---|---|
+| `tiny` | 31 % | 35 % | 12 % | 0,9 s | 155 MB |
+| **`base`** | 26 % | 32 % | 17 % | 1,4 s | 213 MB |
+| `small` | 24 % | 23 % | 29 % | 3,4 s | 560 MB |
+| `medium` | 14 % | 18 % | 38 % | 8,8 s | 1,6 GB |
+
+Dos cosas para leer bien esos números: la métrica cuenta como error el paso de
+voseo a tuteo («Abrí» → «Abre»), que a Cece no la confunde; y la voz propia es
+bastante más difícil que la mexicana (con `base`, 39 % contra 18 %), así que
+con voz humana tiene que ir mejor. `small` es el que más aguanta el ruido sin
+empeorar; `medium` es el que mejor entiende, pero a 8,8 s por frase y 1,6 GB no
+sirve para una charla.
+
+**El usuario se queda con `base`.** Se cambia sin reiniciar desde Preferencias.
+Los audios generados no van al repositorio: se vuelven a hacer corriendo el
+script.
+
+El usuario probó el dictado, Super+C y la barra del micrófono: anda todo.
+**Fase 4 cerrada.**

@@ -41,7 +41,7 @@ AVISO_DE_CONTRASENA = "Para realizar esta tarea necesito confirmación por clave
 # Lo que el prompt ya le pide al modelo que no escriba, por si igual aparece:
 # leído en voz alta sería «asterisco asterisco».
 _MARCAS = re.compile(r"(\*\*|__|`+|^#+\s*|^\s*[-*•]\s+)", re.M)
-_EMOJIS = re.compile("[\U0001f300-\U0001faff☀-➿️]")
+_EMOJIS = re.compile("[\U0001f300-\U0001faff\u2600-\u27bf\ufe0f]")
 
 
 def para_leer(texto: str) -> str:
@@ -81,6 +81,9 @@ class VozDeCece:
         self._retener = False
         self._retenidas: list[str] = []
         self._habla_este_turno: bool | None = None
+        # Con el micrófono abierto, Cece no habla: con parlantes, Whisper
+        # transcribiría lo que ella misma dice.
+        self.en_pausa = False
 
     # --- Lo que avisa la ventana --------------------------------------------------
 
@@ -153,7 +156,7 @@ class VozDeCece:
 
     def _decir(self, frase: str) -> None:
         texto = para_leer(frase)
-        if not texto or not self.activa or not self._puede_hablar():
+        if not texto or not self.activa or self.en_pausa or not self._puede_hablar():
             return
         self._lector.encolar(texto)
 

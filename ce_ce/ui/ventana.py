@@ -26,7 +26,11 @@ from ce_ce.core.cerebro.factory import crear_motor  # noqa: E402
 from ce_ce.core.cerebro.motor import Motor  # noqa: E402
 from ce_ce.core.charla import Charla, Estado  # noqa: E402
 from ce_ce.core.config import Config  # noqa: E402
-from ce_ce.core.conversacion import Entrada, Quien  # noqa: E402
+from ce_ce.core.conversacion import (  # noqa: E402
+    Entrada,
+    Origen,  # noqa: E402
+    Quien,
+)
 from ce_ce.core.herramientas.registro import Registro  # noqa: E402
 from ce_ce.core.herramientas.sistema import registro_de_fabrica  # noqa: E402
 from ce_ce.core.historial import Historial  # noqa: E402
@@ -38,6 +42,7 @@ from ce_ce.ui.charlas import (  # noqa: E402
     pedir_nombre,
     preguntar_si_guardar,
 )
+from ce_ce.ui.dictado import ControlDeDictado  # noqa: E402
 from ce_ce.ui.mensajes import (  # noqa: E402
     Aviso,
     LineaDeAccion,
@@ -71,6 +76,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         registro: Registro | None = None,
         historial: Historial | None = None,
         voz: ControlDeVoz | None = None,
+        dictado: ControlDeDictado | None = None,
     ) -> None:
         super().__init__(application=aplicacion, title=APP_TITULO)
         self.set_default_size(560, 760)
@@ -91,6 +97,12 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self.voz = voz or ControlDeVoz(
             config, al_cambiar=self._actualizar_voz, al_fallar=self._avisar
         )
+        self.dictado = dictado or ControlDeDictado(
+            config,
+            al_texto=self.recibir_dictado,
+            al_cambiar=self._actualizar_dictado,
+            al_fallar=self._avisar,
+        )
         self.charla = Charla(
             motor or crear_motor(config.cerebro),
             registro or registro_de_fabrica(),
@@ -103,6 +115,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
 
         self._armar()
         self._actualizar_voz()
+        self._actualizar_dictado()
         self._mostrar_charla_vacia()
         if self._historial.error:
             self._lista.append(Aviso(Entrada(Quien.AVISO, self._historial.error)))
@@ -207,6 +220,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._accion("guardar", lambda: self.guardar())
         self._accion("mostrar-charlas", self._alternar_panel)
         self._accion("callar", lambda: self.voz.voz.callar())
+        self._accion("dictar", lambda: self.dictado.alternar())
         self._accion("preferencias", self._abrir_preferencias)
         self._accion_con_id("abrir-charla", self.cambiar_de_charla)
         self._accion_con_id("renombrar-charla", self._renombrar)
@@ -268,11 +282,16 @@ class VentanaDeCharla(Adw.ApplicationWindow):
 
         self._microfono = Gtk.Button(
             icon_name="audio-input-microphone-symbolic",
-            tooltip_text="El dictado llega en la Fase 4",
-            sensitive=False,
             valign=Gtk.Align.END,
+            action_name="win.dictar",
         )
         self._microfono.add_css_class("circular")
+        # Enviar solo lo dictado, o dejarlo en la caja para revisarlo.
+        self._modo_dictado = Gtk.ToggleButton(
+            active=self._config.dictado.enviar_solo, valign=Gtk.Align.END
+        )
+        self._modo_dictado.add_css_class("flat")
+        self._modo_dictado.connect("toggled", lambda b: self._cambiar_modo_dictado(b.get_active()))
 
         self._enviar = Gtk.Button(valign=Gtk.Align.END)
         self._enviar.add_css_class("circular")
@@ -280,6 +299,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
 
         barra = Gtk.Box(spacing=8, margin_top=8, margin_bottom=10, margin_start=10, margin_end=10)
         barra.append(caja)
+        barra.append(self._modo_dictado)
         barra.append(self._microfono)
         barra.append(self._enviar)
         return Adw.Clamp(maximum_size=760, child=barra)
@@ -305,7 +325,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
 
     # --- Lo que hace la persona -------------------------------------------------
 
-    def enviar(self, texto: str) -> bool:
+    def enviar(self, texto: str, origen: Origen = Origen.ESCRITO) -> bool:
         """Manda un mensaje. Devuelve False si no se pudo (vacío u ocupada)."""
         if not texto.strip() or self.charla.ocupada:
             return False
@@ -315,9 +335,63 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._ir_al_final()
         self.voz.voz.empezar_turno(self.charla.pide_una_accion(texto))
         threading.Thread(
-            target=self.charla.enviar, args=(texto,), name="charla", daemon=True
+            target=self.charla.enviar, args=(texto, origen), name="charla", daemon=True
         ).start()
         return True
+
+    # --- El dictado -----------------------------------------------------------------
+
+    def recibir_dictado(self, texto: str) -> None:
+        """Una frase dictada: se manda sola, o va a la caja para revisarla."""
+        if self._config.dictado.enviar_solo and not self.charla.ocupada:
+            # Una frase, un mensaje: el micrófono se cierra y Cece contesta.
+            self.dictado.detener()
+            self.enviar(texto, Origen.VOZ)
+            return
+        buffer = self._texto.get_buffer()
+        separador = " " if buffer.get_char_count() else ""
+        buffer.insert(buffer.get_end_iter(), separador + texto)
+
+    def _cambiar_modo_dictado(self, enviar_solo: bool) -> None:
+        if enviar_solo != self._config.dictado.enviar_solo:
+            self._config = replace(
+                self._config, dictado=replace(self._config.dictado, enviar_solo=enviar_solo)
+            )
+            configuracion.guardar(self._config)
+        self._actualizar_dictado()
+
+    def _actualizar_dictado(self) -> None:
+        if not hasattr(self, "_microfono"):
+            return
+        escuchando = self.dictado.escuchando
+        # Mientras escucha, Cece no habla: se oiría a sí misma.
+        self.voz.voz.en_pausa = escuchando
+        if escuchando:
+            self.voz.voz.callar()
+            self._microfono.add_css_class("destructive-action")
+            self._microfono.set_tooltip_text(
+                "Escuchando… tocá para dejar de escuchar (Ctrl+Shift+D)"
+            )
+        else:
+            self._microfono.remove_css_class("destructive-action")
+            self._microfono.set_tooltip_text(
+                "Hablarle a Cece (Ctrl+Shift+D, o Super+C desde cualquier lado)"
+            )
+        enviar_solo = self._config.dictado.enviar_solo
+        # Con texto y no sólo un ícono: un avioncito al lado del botón de enviar
+        # no se entendía (el usuario buscaba un lápiz que no aparecía).
+        self._modo_dictado.set_child(
+            _icono_y_texto(
+                "mail-send-symbolic" if enviar_solo else "document-edit-symbolic",
+                "Enviar solo" if enviar_solo else "Revisar",
+            )
+        )
+        self._modo_dictado.set_tooltip_text(
+            "Lo dictado se envía solo. Tocá para revisarlo antes de enviar."
+            if enviar_solo
+            else "Lo dictado queda en la caja para revisar. Tocá para que se envíe solo."
+        )
+        self._actualizar_titulo()
 
     # --- Las charlas guardadas -------------------------------------------------------
 
@@ -446,7 +520,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self.mostrar_preferencias()
 
     def mostrar_preferencias(self) -> PreferenciasDeVoz:
-        dialogo = PreferenciasDeVoz(self._config, self.voz, self._cambiar_preferencias)
+        dialogo = PreferenciasDeVoz(
+            self._config, self.voz, self._cambiar_preferencias, self.dictado
+        )
         dialogo.present(self)
         return dialogo
 
@@ -454,6 +530,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._config = replace(nueva, charlas=self._config.charlas)
         configuracion.guardar(self._config)
         self.voz.aplicar(self._config)
+        self.dictado.aplicar(self._config)
         self._actualizar_voz()
 
     def _actualizar_voz(self) -> None:
@@ -500,6 +577,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             # Con Cece ocupada, Enter no hace nada: cortar es con Esc o el botón.
             if not self.charla.ocupada:
                 self._al_tocar_enviar()
+            return True
+        if tecla == Gdk.KEY_Escape and self.dictado.escuchando:
+            self.dictado.detener()
             return True
         if tecla == Gdk.KEY_Escape and (self.charla.ocupada or self.voz.leyendo):
             # Esc corta lo que esté pasando: la respuesta, la voz, o las dos.
@@ -564,6 +644,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         # por cerrar la ventana.
         self.charla.cerrar()
         self.voz.cerrar()
+        self.dictado.cerrar()
         self._historial.cerrar()
         return False
 
@@ -629,6 +710,12 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         partes = [self.charla.estado.value]
         if self.charla.estado is Estado.LISTA and self._preparando:
             partes = ["Preparando el modelo…"]
+        if (
+            self.charla.estado is Estado.LISTA
+            and getattr(self, "dictado", None)
+            and self.dictado.escuchando
+        ):
+            partes = ["Escuchando…"]
         partes.append(self._config.cerebro.modelo)
         if self.charla.sin_guardar and self.charla.entradas and not self.charla.autoguardado:
             partes.append("sin guardar")
@@ -645,10 +732,14 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             # Con autoguardado, la charla se acaba de guardar: el panel lo muestra.
             self._refrescar_panel()
         self._actualizar_titulo()
-        for nombre in ("nueva-charla", "abrir-charla", "borrar-charla"):
+        for nombre in ("nueva-charla", "abrir-charla", "borrar-charla", "dictar"):
             accion = self.lookup_action(nombre)
             if accion is not None:
                 accion.set_enabled(not ocupada)
+        # Con Cece ocupada no se dicta: lo dictado no tendría adónde ir, y con la
+        # tarjeta de contraseña abierta la voz no puede confirmar nada.
+        if ocupada and getattr(self, "dictado", None) and self.dictado.escuchando:
+            self.dictado.detener()
         if ocupada:
             self._enviar.set_icon_name("media-playback-stop-symbolic")
             self._enviar.set_tooltip_text("Cortar (Esc)")
@@ -727,6 +818,13 @@ def _widget_para(entrada: Entrada) -> Gtk.Widget:
     if entrada.quien is Quien.ACCION:
         return LineaDeAccion(entrada)
     return Aviso(entrada)
+
+
+def _icono_y_texto(icono: str, texto: str) -> Gtk.Widget:
+    caja = Gtk.Box(spacing=6)
+    caja.append(Gtk.Image.new_from_icon_name(icono))
+    caja.append(Gtk.Label(label=texto))
+    return caja
 
 
 def _una_vez(funcion: Callable[[], None]) -> Callable[[], bool]:

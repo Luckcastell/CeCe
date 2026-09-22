@@ -3,12 +3,12 @@ name = "ce-ce"
 version = "0.1.0"
 description = "Cece: asistente personal por voz y por escrito, con un modelo de IA local"
 requires-python = ">=3.12,<3.14"
-# Hablar con Ollama sólo necesita la biblioteca estándar. El dictado
-# (faster-whisper) se suma en la Fase 4.
+# Hablar con Ollama sólo necesita la biblioteca estándar.
 dependencies = [
     "tomli-w>=1.0",
     "pygobject>=3.58.0",
     "piper-tts>=1.8.0",
+    "faster-whisper>=1.2.1",
 ]
 
 [project.scripts]
@@ -57,7 +57,7 @@ strict = true
 
 # PyGObject no publica stubs: los widgets se generan en tiempo de ejecución.
 [[tool.mypy.overrides]]
-module = ["gi.*", "piper.*", "onnxruntime.*"]
+module = ["gi.*", "piper.*", "onnxruntime.*", "faster_whisper.*", "ctranslate2.*"]
 ignore_missing_imports = true
 
 # La UI queda fuera del modo estricto, como en Cece Personalizada: heredar de un

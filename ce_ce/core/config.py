@@ -27,6 +27,7 @@ from urllib.parse import urlsplit
 import tomli_w
 
 from ce_ce.core import paths
+from ce_ce.core.dictation.modelos import MODELO_POR_DEFECTO, MODELOS
 from ce_ce.core.lectura.velocidad import (
     VELOCIDAD_MAXIMA,
     VELOCIDAD_MINIMA,
@@ -45,6 +46,7 @@ class ConfigError(Exception):
 # Única fuente de verdad de los motores disponibles: la factoría la importa.
 MOTORES_VALIDOS = frozenset({"ollama"})
 VOCES_VALIDAS = frozenset(voz.key for voz in ALL_VOICES)
+MODELOS_DE_DICTADO = frozenset(modelo.clave for modelo in MODELOS)
 _HOSTS_LOCALES = frozenset({"127.0.0.1", "localhost", "::1"})
 
 
@@ -69,6 +71,17 @@ class ConfigVoz:
     leer: bool = True
     voz: str = DEFAULT_VOICE
     velocidad: float = VELOCIDAD_POR_DEFECTO
+
+
+@dataclass(frozen=True)
+class ConfigDictado:
+    modelo: str = MODELO_POR_DEFECTO
+    # Enviar solo lo dictado apenas se termina de hablar, o dejarlo en la caja
+    # para revisarlo y mandarlo con Enter. Se alterna con el botón de la barra.
+    enviar_solo: bool = True
+    # Silencio que cierra una frase: por debajo de medio segundo corta a mitad
+    # de oración; por encima de dos, la espera se hace incómoda.
+    silencio_ms: int = 800
 
 
 @dataclass(frozen=True)
@@ -99,6 +112,7 @@ class ConfigCharlas:
 class Config:
     cerebro: ConfigCerebro = ConfigCerebro()
     voz: ConfigVoz = ConfigVoz()
+    dictado: ConfigDictado = ConfigDictado()
     audio: ConfigAudio = ConfigAudio()
     seguridad: ConfigSeguridad = ConfigSeguridad()
     charlas: ConfigCharlas = ConfigCharlas()
@@ -149,6 +163,7 @@ def _combinar(crudo: dict[str, Any]) -> Config:
         Config(
             cerebro=_seccion(ConfigCerebro(), crudo.get("cerebro"), "cerebro"),
             voz=_seccion(ConfigVoz(), crudo.get("voz"), "voz"),
+            dictado=_seccion(ConfigDictado(), crudo.get("dictado"), "dictado"),
             audio=_seccion(ConfigAudio(), crudo.get("audio"), "audio"),
             seguridad=_seccion(ConfigSeguridad(), crudo.get("seguridad"), "seguridad"),
             charlas=_seccion(ConfigCharlas(), crudo.get("charlas"), "charlas"),
@@ -224,6 +239,16 @@ def _validar(config: Config) -> Config:
         velocidad=_acotar(voz.velocidad, VELOCIDAD_MINIMA, VELOCIDAD_MAXIMA, "voz.velocidad"),
     )
 
+    dictado = config.dictado
+    if dictado.modelo not in MODELOS_DE_DICTADO:
+        log.warning(
+            "Modelo de dictado desconocido «%s»; se usa %s.", dictado.modelo, MODELO_POR_DEFECTO
+        )
+        dictado = replace(dictado, modelo=MODELO_POR_DEFECTO)
+    dictado = replace(
+        dictado, silencio_ms=int(_acotar(dictado.silencio_ms, 300, 3000, "dictado.silencio_ms"))
+    )
+
     audio = config.audio
     if audio.si_falta_la_salida not in RESPALDOS_DE_SALIDA:
         log.warning(
@@ -243,7 +268,12 @@ def _validar(config: Config) -> Config:
     )
 
     return Config(
-        cerebro=cerebro, voz=voz, audio=audio, seguridad=seguridad, charlas=config.charlas
+        cerebro=cerebro,
+        voz=voz,
+        dictado=dictado,
+        audio=audio,
+        seguridad=seguridad,
+        charlas=config.charlas,
     )
 
 

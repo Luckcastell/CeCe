@@ -100,3 +100,13 @@ def test_una_voz_desconocida_vuelve_a_la_de_fabrica(tmp_path: Path) -> None:
     leida = cargar(escribir(tmp_path, '[voz]\nvoz = "no-existe"\nvelocidad = 9\n'))
     assert leida.voz.voz == "es_AR-cece"
     assert leida.voz.velocidad == 2.0
+
+
+def test_el_dictado_arranca_con_base_y_enviando_solo() -> None:
+    assert Config().dictado.modelo == "base"
+    assert Config().dictado.enviar_solo
+
+
+def test_un_modelo_de_dictado_desconocido_vuelve_a_base(tmp_path: Path) -> None:
+    leida = cargar(escribir(tmp_path, '[dictado]\nmodelo = "enorme"\nenviar_solo = false\n'))
+    assert leida.dictado.modelo == "base" and not leida.dictado.enviar_solo

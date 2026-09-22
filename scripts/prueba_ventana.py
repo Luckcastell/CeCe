@@ -114,6 +114,7 @@ GUION = (
     ),
     (["Listo, ", "ya está en la papelera."], None),
     (["Te cuento una historia larga: ", "había una vez ", "un ", "asistente ", "que ", "…"], None),
+    (["Dale, lo anoto."], None),
 )
 
 
@@ -158,6 +159,43 @@ class VozDeMentira:
 
     def cerrar(self) -> None:
         pass
+
+
+class DictadoDeMentira:
+    """Lo que la ventana usa de `ControlDeDictado`, sin micrófono ni Whisper."""
+
+    def __init__(self) -> None:
+        self.escuchando = False
+        self.ventana: VentanaDeCharla | None = None
+
+    def alternar(self) -> None:
+        self.detener() if self.escuchando else self.empezar()
+
+    def empezar(self) -> None:
+        self.escuchando = True
+        self._avisar()
+
+    def detener(self) -> None:
+        self.escuchando = False
+        self._avisar()
+
+    def decir(self, texto: str) -> None:
+        """Como si se hubiera dictado una frase y Whisper la entregara."""
+        assert self.ventana is not None
+        self.ventana.recibir_dictado(texto)
+
+    def aplicar(self, config: Config) -> None:
+        pass
+
+    def microfonos(self) -> list[Any]:
+        return []
+
+    def cerrar(self) -> None:
+        pass
+
+    def _avisar(self) -> None:
+        if self.ventana is not None:
+            self.ventana._actualizar_dictado()  # noqa: SLF001
 
 
 def capturar(ventana: Gtk.Window, ruta: Path) -> bool:
@@ -274,7 +312,9 @@ class Prueba:
             registro=registro_simulado(self.papelera),
             historial=Historial(self.historial_ruta),
             voz=VozDeMentira(),
+            dictado=DictadoDeMentira(),
         )
+        ventana.dictado.ventana = ventana
         ventana.present()
         return ventana
 
@@ -467,6 +507,54 @@ class Prueba:
         preferencias.force_close()
         yield 0.4
 
+        # El dictado: el micrófono calla a Cece, y lo dictado se envía solo con 🎤.
+        dictado = ventana.dictado
+        ventana.activate_action("win.dictar", None)
+        yield 0.2
+        self.comprobar(
+            dictado.escuchando and ventana.voz.voz.en_pausa,
+            "el micrófono se abre y, mientras escucha, Cece no habla",
+        )
+        self.comprobar(
+            ventana._microfono.has_css_class("destructive-action"),  # noqa: SLF001
+            "el botón del micrófono se pone rojo",
+        )
+        self.captura(ventana, "6c-escuchando")
+        dictado.decir("anotá que el jueves hay reunión")
+        yield (
+            lambda: (
+                ventana.charla.estado is Estado.LISTA and len(de_tipo(ventana, MensajeDeCece)) == 6
+            )
+        )
+        yield 0.2
+        ultimo = de_tipo(ventana, MensajeDelUsuario)[-1]
+        self.comprobar(
+            ventana.charla.entradas[-2].origen.value == "voz" and "Dicho" in _textos(ultimo),
+            "lo dictado se envió solo, marcado como dicho",
+        )
+        self.comprobar(not dictado.escuchando, "y el micrófono se cerró: una frase, un mensaje")
+
+        # Modo revisar: lo dictado queda en la caja, sin enviarse.
+        ventana._modo_dictado.set_active(False)  # noqa: SLF001
+        ventana.activate_action("win.dictar", None)
+        dictado.decir("esto lo reviso")
+        dictado.decir("antes de mandarlo")
+        yield 0.2
+        caja = ventana._texto.get_buffer()  # noqa: SLF001
+        texto_en_caja = caja.get_text(caja.get_start_iter(), caja.get_end_iter(), False)
+        self.comprobar(
+            texto_en_caja == "esto lo reviso antes de mandarlo" and dictado.escuchando,
+            f"en modo revisar queda en la caja y sigue escuchando ({texto_en_caja!r})",
+        )
+        config = Path(os.environ["XDG_CONFIG_HOME"]) / "ce-ce" / "config.toml"
+        self.comprobar(
+            "enviar_solo = false" in config.read_text(), "el modo de dictado quedó guardado"
+        )
+        ventana.activate_action("win.dictar", None)
+        caja.set_text("")
+        ventana._modo_dictado.set_active(True)  # noqa: SLF001
+        yield 0.2
+
         # Cerrar con cambios sin guardar: pregunta, y se guarda con nombre.
         ventana.close()
         yield lambda: isinstance(ventana.get_visible_dialog(), Adw.AlertDialog)
@@ -592,6 +680,18 @@ class Prueba:
         otra.close()
         yield 0.5
         self.comprobar(not otra.get_visible(), "con autoguardado, cerrar no pregunta")
+
+
+def _textos(widget: Gtk.Widget) -> str:
+    """Todo el texto de las etiquetas de un widget, para buscar en él."""
+    partes = []
+    hijo = widget.get_first_child()
+    while hijo is not None:
+        if isinstance(hijo, Gtk.Label):
+            partes.append(hijo.get_text())
+        partes.append(_textos(hijo))
+        hijo = hijo.get_next_sibling()
+    return " ".join(p for p in partes if p)
 
 
 def responder(dialogo: Adw.AlertDialog, boton: str) -> None:

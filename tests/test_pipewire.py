@@ -31,6 +31,18 @@ VOLCADO = [
         },
     },
     {
+        "id": 44,
+        "type": "PipeWire:Interface:Node",
+        "info": {
+            "props": {
+                "media.class": "Audio/Source",
+                "node.name": "alsa_input.pci-0000_00_1f.3.analog-stereo",
+                "device.id": 56,
+                "card.profile.device": 0,
+            }
+        },
+    },
+    {
         "id": 90,
         "type": "PipeWire:Interface:Node",
         "info": {"props": {"media.class": "Audio/Sink", "node.name": "bluez_output.AA.1"}},
@@ -38,8 +50,11 @@ VOLCADO = [
 ]
 
 
-def test_la_salida_interna_dice_por_que_puerto_suena() -> None:
-    assert puertos_desde(VOLCADO) == {"alsa_output.pci-0000_00_1f.3.analog-stereo": "Auriculares"}
+def test_la_salida_y_el_microfono_internos_dicen_su_puerto() -> None:
+    assert puertos_desde(VOLCADO) == {
+        "alsa_output.pci-0000_00_1f.3.analog-stereo": "Auriculares",
+        "alsa_input.pci-0000_00_1f.3.analog-stereo": "Micrófono interno",
+    }
 
 
 def test_un_volcado_raro_no_rompe() -> None:

@@ -14,16 +14,23 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gtk  # noqa: E402
+from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
+from ce_ce.core.audio.devices import AudioDevice, DeviceKind  # noqa: E402
 from ce_ce.core.config import Config  # noqa: E402
+from ce_ce.core.dictation.capture import MicrophoneStream  # noqa: E402
+from ce_ce.core.dictation.modelos import MODELOS  # noqa: E402
 from ce_ce.core.lectura.velocidad import (  # noqa: E402
     PASO_DE_VELOCIDAD,
     VELOCIDAD_MAXIMA,
     VELOCIDAD_MINIMA,
 )
 from ce_ce.core.speech.voices import SPANISH_VOICES  # noqa: E402
+from ce_ce.ui.dictado import ControlDeDictado  # noqa: E402
 from ce_ce.ui.voz import ControlDeVoz  # noqa: E402
+
+# Cuánto dura la prueba del micrófono.
+SEGUNDOS_DE_PRUEBA = 6
 
 _RESPALDOS = (
     ("callar", "Callar y seguir por escrito"),
@@ -33,7 +40,11 @@ _RESPALDOS = (
 
 class PreferenciasDeVoz(Adw.PreferencesDialog):
     def __init__(
-        self, config: Config, voz: ControlDeVoz, al_cambiar: Callable[[Config], None]
+        self,
+        config: Config,
+        voz: ControlDeVoz,
+        al_cambiar: Callable[[Config], None],
+        dictado: ControlDeDictado | None = None,
     ) -> None:
         super().__init__(title="Preferencias", search_enabled=False)
         self._config = config
@@ -115,8 +126,117 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         )
         salida.add(self.respaldo)
 
+        self._prueba: MicrophoneStream | None = None
+        self._nivel = 0.0
+        if dictado is not None:
+            self._armar_microfono(pagina, config, dictado)
+        self.connect("closed", lambda _d: self._terminar_prueba())
+
+    def _armar_microfono(
+        self, pagina: Adw.PreferencesPage, config: Config, dictado: ControlDeDictado
+    ) -> None:
+        grupo = Adw.PreferencesGroup(
+            title="Micrófono",
+            description=(
+                "Por dónde te escucha Cece. El de unos auriculares con cable enchufados a "
+                "la notebook no es un micrófono aparte: el sistema lo elige solo al "
+                "enchufarlos («Audio Interno»). Uno Bluetooth o USB sí aparece aparte."
+            ),
+        )
+        pagina.add(grupo)
+        microfonos = dictado.microfonos()
+        self._microfonos = [""] + [m.name for m in microfonos]
+        etiquetas = ["Micrófono predeterminado"] + [m.label for m in microfonos]
+        elegido = config.audio.microfono
+        if elegido and elegido not in self._microfonos:
+            self._microfonos.append(elegido)
+            etiquetas.append(f"{elegido} (desconectado)")
+        self.microfono = Adw.ComboRow(title="Micrófono", model=Gtk.StringList.new(etiquetas))
+        self.microfono.set_selected(self._microfonos.index(elegido))
+        self.microfono.connect(
+            "notify::selected",
+            lambda f, _p: self._audio_cambia(microfono=self._microfonos[f.get_selected()]),
+        )
+        grupo.add(self.microfono)
+
+        claves = [m.clave for m in MODELOS]
+        self.modelo = Adw.ComboRow(
+            title="Modelo de dictado",
+            subtitle="Más grande entiende mejor, pero tarda más",
+            model=Gtk.StringList.new([m.display for m in MODELOS]),
+        )
+        if config.dictado.modelo in claves:
+            self.modelo.set_selected(claves.index(config.dictado.modelo))
+        self.modelo.connect(
+            "notify::selected",
+            lambda f, _p: self._dictado_cambia(modelo=claves[f.get_selected()]),
+        )
+        grupo.add(self.modelo)
+
+        prueba = Adw.ActionRow(
+            title="Probar el micrófono", subtitle="Hablá: la barra tiene que moverse"
+        )
+        self.medidor = Gtk.LevelBar(
+            min_value=0, max_value=1, valign=Gtk.Align.CENTER, hexpand=True, width_request=120
+        )
+        self._boton_prueba = Gtk.Button(label="Probar", valign=Gtk.Align.CENTER)
+        self._boton_prueba.connect("clicked", lambda _b: self._probar_microfono())
+        prueba.add_suffix(self.medidor)
+        prueba.add_suffix(self._boton_prueba)
+        grupo.add(prueba)
+
+    def _probar_microfono(self) -> None:
+        if self._prueba is not None:
+            self._terminar_prueba()
+            return
+        elegido = self._config.audio.microfono
+        dispositivo = AudioDevice(elegido, elegido, "", DeviceKind.MICROPHONE)
+        self._prueba = MicrophoneStream(dispositivo)
+        try:
+            self._prueba.start(self._al_oir)
+        except Exception as error:
+            self._prueba = None
+            self._boton_prueba.set_label("Probar")
+            self.add_toast(Adw.Toast(title=f"No se pudo abrir el micrófono: {error}"))
+            return
+        self._boton_prueba.set_label("Parar")
+        GLib.timeout_add(80, self._mostrar_nivel)
+        GLib.timeout_add_seconds(SEGUNDOS_DE_PRUEBA, self._fin_de_la_prueba)
+
+    def _al_oir(self, bloque) -> None:  # desde el hilo de captura
+        import numpy as np
+
+        # La captura ya entrega float32 entre -1 y 1 (lo que espera Silero).
+        # Dividirlo otra vez por 32768 dejaba la barra siempre en cero.
+        rms = float(np.sqrt(np.mean(np.square(bloque)))) if len(bloque) else 0.0
+        # Escala a ojo: la voz normal cerca del micrófono ronda 0,05 de RMS.
+        self._nivel = min(1.0, rms * 12)
+
+    def _mostrar_nivel(self) -> bool:
+        if self._prueba is None:
+            self.medidor.set_value(0)
+            return False
+        self.medidor.set_value(self._nivel)
+        return True
+
+    def _fin_de_la_prueba(self) -> bool:
+        self._terminar_prueba()
+        return False
+
+    def _terminar_prueba(self) -> None:
+        if self._prueba is not None:
+            self._prueba.stop()
+            self._prueba = None
+        if hasattr(self, "_boton_prueba"):
+            self._boton_prueba.set_label("Probar")
+            self.medidor.set_value(0)
+
     def _voz_cambia(self, **cambios: object) -> None:
         self._config = replace(self._config, voz=replace(self._config.voz, **cambios))  # type: ignore[arg-type]
+        self._al_cambiar(self._config)
+
+    def _dictado_cambia(self, **cambios: object) -> None:
+        self._config = replace(self._config, dictado=replace(self._config.dictado, **cambios))  # type: ignore[arg-type]
         self._al_cambiar(self._config)
 
     def _audio_cambia(self, **cambios: object) -> None:

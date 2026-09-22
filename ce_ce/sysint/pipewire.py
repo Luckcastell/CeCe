@@ -19,7 +19,7 @@ log = logging.getLogger(__name__)
 
 
 def puertos_activos() -> dict[str, str]:
-    """`node.name` de cada salida → descripción de su puerto activo. Vacío si no se sabe."""
+    """`node.name` de cada salida o micrófono → su puerto activo. Vacío si no se sabe."""
     if shutil.which("pw-dump") is None:
         return {}
     try:
@@ -35,22 +35,30 @@ def puertos_activos() -> dict[str, str]:
 
 def puertos_desde(objetos: list[dict[str, Any]]) -> dict[str, str]:
     """Separada para probarla con un volcado guardado, sin PipeWire."""
-    rutas: dict[tuple[int, int], str] = {}
+    rutas: dict[tuple[str, int, int], str] = {}
     for objeto in objetos:
         if objeto.get("type") != "PipeWire:Interface:Device":
             continue
         for ruta in (objeto.get("info") or {}).get("params", {}).get("Route", []):
-            if ruta.get("direction") == "Output" and "device" in ruta:
-                rutas[(objeto["id"], int(ruta["device"]))] = str(ruta.get("description", ""))
+            if ruta.get("direction") in ("Output", "Input") and "device" in ruta:
+                clave = (str(ruta["direction"]), objeto["id"], int(ruta["device"]))
+                rutas[clave] = str(ruta.get("description", ""))
     puertos: dict[str, str] = {}
     for objeto in objetos:
         if objeto.get("type") != "PipeWire:Interface:Node":
             continue
         propiedades = (objeto.get("info") or {}).get("props", {})
-        if propiedades.get("media.class") != "Audio/Sink":
+        direccion = {"Audio/Sink": "Output", "Audio/Source": "Input"}.get(
+            str(propiedades.get("media.class"))
+        )
+        if direccion is None:
             continue
         try:
-            clave = (int(propiedades["device.id"]), int(propiedades["card.profile.device"]))
+            clave = (
+                direccion,
+                int(propiedades["device.id"]),
+                int(propiedades["card.profile.device"]),
+            )
         except (KeyError, TypeError, ValueError):
             continue
         if clave in rutas and rutas[clave]:

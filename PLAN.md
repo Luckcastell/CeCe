@@ -298,7 +298,11 @@ por clave escrita.» Ce.Ce tiene **su propia copia de todo**: el código de voz
 (copiado de Cece Personalizada) y la voz, en `~/.local/share/ce-ce/voces`;
 funciona aunque se borre el otro proyecto.
 
-**Fase 4 — El oído, apretando para hablar.** Micrófono elegible (§7), VAD +
+**Fase 4 — El oído, apretando para hablar. HECHA.**
+Decidido por el usuario (22/09/2026): un botón alterna entre enviar solo lo
+dictado y dejarlo en la caja para revisar; modelo `base`; atajo global Super+C,
+que terminó siendo un atajo de GNOME y no el portal (ver CLAUDE.md). Lo que
+sigue es el plan original. Micrófono elegible (§7), VAD +
 Whisper, lo transcrito entra al chat como mensaje 🎤. Se activa con el botón
 del micrófono o con un atajo global por el portal `GlobalShortcuts` (como MHL).
 Cece no se escucha a sí misma: mientras habla, el micrófono se pausa.
