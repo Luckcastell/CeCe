@@ -165,6 +165,10 @@ class Agente:
         self._historial.clear()
         self._inicio_del_turno = 0
 
+    def acciones_pedidas(self, texto: str) -> set[str]:
+        """Las herramientas que el mensaje pide directamente («eliminá…», «abrí…»)."""
+        return {h.nombre for h in self._registro if h.la_piden(_plano(texto))}
+
     def memoria(self) -> list[Mensaje]:
         """Lo hablado, sin el prompt de sistema: lo que se guarda con la charla."""
         return list(self._historial)
@@ -205,7 +209,7 @@ class Agente:
         self._inicio_del_turno = len(self._historial) - 1
         insistio = False
         # Lo que el usuario pidió directamente y todavía no se llamó en este turno.
-        pedidas = {h.nombre for h in self._registro if h.la_piden(_plano(texto))}
+        pedidas = self.acciones_pedidas(texto)
         llamadas: set[str] = set()
 
         for _ in range(MAXIMO_DE_VUELTAS):

@@ -47,6 +47,18 @@ Ollama ni toca el historial real, y corre aunque haya un Ce.Ce abierto:
 uv run python scripts/prueba_ventana.py --tema claro   # 23 comprobaciones y capturas en /tmp/ce-ce-capturas
 ```
 
+### La voz
+
+Piper con la voz propia `es_AR-cece`, entrenada en Cece Personalizada. **Ce.Ce
+tiene su copia** en `~/.local/share/ce-ce/voces` (datos, no caché: no se puede
+volver a bajar de ningún lado) y no depende de aquel proyecto. Si falta, el
+error lo dice y explica dónde copiarla; las voces del catálogo de Piper
+(`es_AR-daniela-high`, `es_MX-claude-high`) se bajan solas la primera vez.
+
+```bash
+uv run python scripts/anunciar_fin.py qwen3:4b-instruct   # el aviso de fin, con la voz de Ce.Ce
+```
+
 ### Ollama, el cerebro
 
 No viene con el proyecto: es un servicio del sistema. Instalación y modelo:
@@ -94,6 +106,17 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   lleva cada aviso de la charla al hilo de GTK con `GLib.idle_add`.
 - `ui/charlas.py`: el panel de charlas guardadas (F9) y los diálogos de
   guardar, renombrar, borrar y «¿guardar antes de salir?».
+- `core/voz.py`: qué se dice y cuándo (frase por frase, retener en los pedidos
+  de acción, el aviso de la contraseña, callar). Se prueba con un lector de
+  mentira. `ui/voz.py` le da el de verdad: carga Piper en segundo plano y
+  vigila las salidas con un `DeviceMonitor`. `ui/preferencias.py`, la ventana
+  de preferencias.
+- `core/audio/`, `core/speech/`, `core/lectura/` y `core/text.py`: **copiados
+  de Cece Personalizada**, con nombre de archivo y API conservados
+  (PLAN.md §4). Divergencias, anotadas en cada módulo: el reproductor elige la
+  salida (`AudioPlayer(salida)`), `devices.py` lista salidas, `frases.py` suma
+  `agregar_texto` (fragmentos del modelo), el lector suma `fijar_salida`, y las
+  voces viven en `paths.voces_dir()`.
 
 Invariantes que se rompen con facilidad:
 
@@ -117,6 +140,35 @@ Invariantes que se rompen con facilidad:
   de fábrica sino que bloquea lo destructivo.
 
 ## Trampas encontradas
+
+- **En esta notebook, parlantes y auriculares con cable son UNA salida**
+  («Audio Interno», `alsa_output.pci-0000_00_1f.3.analog-stereo`) con dos
+  puertos. Al enchufar los auriculares, el sistema pasa todo el sonido a ellos:
+  una aplicación no puede separarlos. El chip (Realtek ALC3204) tiene dos
+  salidas por dentro, pero el sistema lo presenta como un solo dispositivo;
+  separarlas exigiría tocar el controlador (sudo y reinicio), no se hizo.
+  Separados de verdad sólo andan auriculares Bluetooth o USB. Ce.Ce muestra el
+  puerto activo («Audio Interno · Auriculares», `sysint/pipewire.py`, desde
+  `pw-dump`) y lo explica en las preferencias. Enchufar no agrega ni quita
+  un dispositivo: el monitor avisa con `DEVICE_CHANGED`.
+- **`pipewiresink` con una salida que no existe no falla: suena por la
+  predeterminada.** Por eso `VozDeCece` pregunta si la salida está antes de
+  hablar, y calla si no. Se comprobó por las malas: una salida de prueba que
+  no llegó a crearse hizo sonar la frase por los parlantes. Para probar la
+  salida sin ruido, una salida muda que persista:
+  `pw-cli create-node adapter '{ factory.name=support.null-audio-sink
+  node.name=ce-ce-prueba-muda media.class=Audio/Sink object.linger=true }'`,
+  mirar con `pw-link -l`, y `pw-cli destroy <id>` al terminar.
+- **A la voz se le avisa en el hilo de la charla, no en el de la interfaz**
+  (`_OyenteGtk`): encolar una frase no toca widgets, y así la primera suena
+  antes.
+- **Con la pantalla bloqueada, GNOME no dibuja las ventanas** y GTK no las
+  acomoda: `prueba_ventana.py` falla con «la ventana no se está dibujando».
+  No es el código; se ve con
+  `gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver --method org.gnome.ScreenSaver.GetActive`.
+- **El modelo escribe en fragmentos cortados en cualquier lado.** `agregar_texto`
+  sólo corta en un final de frase seguido de espacio: si no, «3.5» y
+  «notas.txt» se partían mientras llegaban.
 
 - **Lo decidido en un diálogo de libadwaita se hace un instante después de
   «response», con `GLib.idle_add`** (`_al_cerrarse` en `ui/charlas.py`). Dos

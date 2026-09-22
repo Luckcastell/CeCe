@@ -45,7 +45,7 @@ Lo que se pidió, y que ordena todo lo demás:
 | Modelo | **`qwen3:4b-instruct`** (configurable) | ganó la comparación de 28 variantes: 100 % de acierto, 5,9 s por turno, 3,8 GB (REGISTRO.md, 21/09/2026) |
 | Interfaz | GTK4 + libadwaita (PyGObject) | la de Cece Personalizada; se reutiliza el tema |
 | Oído | `faster-whisper` + VAD Silero | copiado de Cece Personalizada |
-| Boca | Piper, voz `es_AR-daniela-high` | copiado de Cece Personalizada |
+| Boca | Piper, voz propia `es_AR-cece` | copiado de Cece Personalizada; la voz, con copia propia en `~/.local/share/ce-ce/voces` |
 | Audio | GStreamer sobre PipeWire | `pipewiresrc`/`pipewiresink` con `target-object` eligen el dispositivo |
 | Persistencia | TOML (config), SQLite (historial) | |
 | Empaquetado | Flatpak | |
@@ -287,10 +287,16 @@ autorizaron pero fallaron marcadas como no hechas. Comprobada con
 punta con el modelo real. El indicador de la salida de audio queda para la
 Fase 3, y el micrófono está en la barra pero desactivado hasta la 4.
 
-**Fase 3 — La boca.** Piper leyendo la respuesta **por frases, mientras se
-genera** (`frases.py` de Cece Personalizada). Salida de audio elegible (§7) con
-su página de preferencias. Botón y atajo para callar. El prompt ya le pide al
-modelo que escriba «para ser leído».
+**Fase 3 — La boca. HECHA.** Piper leyendo la
+respuesta **por frases, mientras se genera**, con la voz propia `es_AR-cece`
+(decidido por el usuario, 22/09/2026). Salida de audio elegible (§7) con su
+página de preferencias (Ctrl+,). Callar con Ctrl+Shift+S, Esc o el botón que
+aparece mientras habla. Si se pidió una acción, la voz espera al final del
+turno, para no leer lo que el programa después corrige. El pedido de
+contraseña se avisa por voz: «Para realizar esta tarea necesito confirmación
+por clave escrita.» Ce.Ce tiene **su propia copia de todo**: el código de voz
+(copiado de Cece Personalizada) y la voz, en `~/.local/share/ce-ce/voces`;
+funciona aunque se borre el otro proyecto.
 
 **Fase 4 — El oído, apretando para hablar.** Micrófono elegible (§7), VAD +
 Whisper, lo transcrito entra al chat como mensaje 🎤. Se activa con el botón

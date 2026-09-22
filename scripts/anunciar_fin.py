@@ -1,12 +1,11 @@
-"""Avisar en voz alta, con la voz de Daniela, que terminó la evaluación de modelos.
+"""Avisar en voz alta que terminó la evaluación de modelos.
 
-Todavía no hay voz en Ce.Ce (llega en la Fase 3), así que usa la de Cece
-Personalizada, igual que su `scripts/comparar_voces.py`: Piper con
-`es_AR-daniela-high` y su reproductor de GStreamer. Por eso se corre con el
-entorno de aquel proyecto:
+Usa la voz propia de Ce.Ce —la de la configuración, `es_AR-cece` de fábrica— y
+su reproductor, por la salida elegida. No depende de Cece Personalizada:
 
-    uv run --project ~/Datos/CecePersonalizada python scripts/anunciar_fin.py qwen3:4b-instruct
-    … --solo-generar      # arma el WAV sin reproducirlo
+    uv run python scripts/anunciar_fin.py qwen3:4b-instruct
+    … --voz es_AR-daniela-high   # otra voz (si está en ~/.local/share/ce-ce/voces)
+    … --solo-generar             # arma el WAV sin reproducirlo
 
 Si la salida de audio está silenciada, la activa sólo para el aviso y la
 vuelve a silenciar al terminar.
@@ -23,11 +22,11 @@ import threading
 import time
 from pathlib import Path
 
-from cece.core import paths
-from cece.core.speech.factory import create_synthesizer, opciones_por_defecto
-from cece.core.speech.synthesizer import SpeechError
-
-VOZ = "es_AR-daniela-high"
+from ce_ce.core import config as configuracion
+from ce_ce.core import paths
+from ce_ce.core.audio.player import AudioPlayer
+from ce_ce.core.speech.factory import create_synthesizer, opciones_por_defecto
+from ce_ce.core.speech.synthesizer import SpeechError
 
 # Cómo se dice cada pedazo del nombre de un modelo. Leído tal cual, Piper
 # deletrea «qwen» y se traba con los dos puntos.
@@ -81,13 +80,13 @@ def frase(modelo: str) -> str:
     )
 
 
-def generar(texto: str) -> Path:
+def generar(texto: str, voz: str) -> Path:
     sintetizador = create_synthesizer()
-    if not sintetizador.is_voice_ready(VOZ):
-        sintetizador.download_voice(VOZ)
+    if not sintetizador.is_voice_ready(voz):
+        sintetizador.download_voice(voz)
     destino = paths.cache_dir() / "muestras-de-voz" / "fin-de-evaluacion.wav"
     destino.parent.mkdir(parents=True, exist_ok=True)
-    opciones = dataclasses.replace(opciones_por_defecto(), voice=VOZ)
+    opciones = dataclasses.replace(opciones_por_defecto(), voice=voz)
     sintetizador.synthesize(texto, destino, opciones)
     return destino
 
@@ -103,15 +102,13 @@ def _silenciar(si: bool) -> None:
     subprocess.run(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "1" if si else "0"])
 
 
-def reproducir(ruta: Path) -> None:
-    """Espera el aviso de fin del reproductor, como `comparar_voces.py`."""
-    from cece.core.audio.player import AudioPlayer
-
+def reproducir(ruta: Path, salida: str) -> None:
+    """Espera el aviso de fin del reproductor: `is_playing` sigue en True al terminar."""
     estaba_silenciada = _silenciada()
     if estaba_silenciada:
         _silenciar(False)
     try:
-        reproductor = AudioPlayer()
+        reproductor = AudioPlayer(salida)
         termino = threading.Event()
         reproductor.set_callbacks(on_finished=termino.set, on_error=lambda _m: termino.set())
         reproductor.play(ruta)
@@ -127,20 +124,22 @@ def reproducir(ruta: Path) -> None:
 def main() -> int:
     analizador = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     analizador.add_argument("modelo")
+    analizador.add_argument("--voz", help="por defecto, la de la configuración")
     analizador.add_argument("--solo-generar", action="store_true")
     argumentos = analizador.parse_args()
 
+    cfg = configuracion.cargar()
     texto = frase(argumentos.modelo)
     print(texto)
     try:
-        ruta = generar(texto)
+        ruta = generar(texto, argumentos.voz or cfg.voz.voz)
     except SpeechError as error:
         print(f"No se pudo generar la voz: {error}", file=sys.stderr)
         return 1
     if argumentos.solo_generar:
         print(ruta)
     else:
-        reproducir(ruta)
+        reproducir(ruta, cfg.audio.salida)
     return 0
 
 

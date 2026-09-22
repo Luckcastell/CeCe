@@ -18,7 +18,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 gi.require_version("Gdk", "4.0")
-from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango  # noqa: E402
 
 from ce_ce import APP_TITULO, NOMBRE_ASISTENTE  # noqa: E402
 from ce_ce.core import config as configuracion  # noqa: E402
@@ -45,6 +45,8 @@ from ce_ce.ui.mensajes import (  # noqa: E402
     MensajeDelUsuario,
     TarjetaDeConfirmacion,
 )
+from ce_ce.ui.preferencias import PreferenciasDeVoz  # noqa: E402
+from ce_ce.ui.voz import ControlDeVoz  # noqa: E402
 
 log = logging.getLogger(__name__)
 
@@ -68,6 +70,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         motor: Motor | None = None,
         registro: Registro | None = None,
         historial: Historial | None = None,
+        voz: ControlDeVoz | None = None,
     ) -> None:
         super().__init__(application=aplicacion, title=APP_TITULO)
         self.set_default_size(560, 760)
@@ -85,6 +88,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         # Verdadero una vez resuelto qué hacer con lo no guardado: el cierre sigue.
         self._cierre_resuelto = False
 
+        self.voz = voz or ControlDeVoz(
+            config, al_cambiar=self._actualizar_voz, al_fallar=self._avisar
+        )
         self.charla = Charla(
             motor or crear_motor(config.cerebro),
             registro or registro_de_fabrica(),
@@ -96,6 +102,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         )
 
         self._armar()
+        self._actualizar_voz()
         self._mostrar_charla_vacia()
         if self._historial.error:
             self._lista.append(Aviso(Entrada(Quien.AVISO, self._historial.error)))
@@ -123,12 +130,29 @@ class VentanaDeCharla(Adw.ApplicationWindow):
 
         menu = Gtk.PopoverMenu.new_from_model(_menu_principal())
         cabecera.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", popover=menu))
+
+        # Por dónde habla Cece; tocándolo, las preferencias de la voz.
+        self._icono_salida = Gtk.Image()
+        self._etiqueta_salida = Gtk.Label(ellipsize=Pango.EllipsizeMode.END, max_width_chars=14)
+        contenido = Gtk.Box(spacing=6)
+        contenido.append(self._icono_salida)
+        contenido.append(self._etiqueta_salida)
+        self._boton_salida = Gtk.Button(child=contenido, action_name="win.preferencias")
+        self._boton_salida.add_css_class("flat")
+        self._boton_callar = Gtk.Button(
+            icon_name="audio-volume-muted-symbolic",
+            tooltip_text="Callar (Ctrl+Shift+S)",
+            action_name="win.callar",
+            visible=False,
+        )
         self._boton_guardar = Gtk.Button(
             icon_name="document-save-symbolic",
             tooltip_text="Guardar la charla (Ctrl+S)",
             action_name="win.guardar",
         )
         cabecera.pack_end(self._boton_guardar)
+        cabecera.pack_end(self._boton_callar)
+        cabecera.pack_end(self._boton_salida)
 
         self._lista = Gtk.Box(
             orientation=Gtk.Orientation.VERTICAL,
@@ -172,6 +196,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         # Angosta, el panel se superpone a la charla; ancha, va al costado.
         angosta = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 720sp"))
         angosta.add_setter(self._dividida, "collapsed", True)
+        # Angosta, la cabecera no alcanza para el nombre de la salida: queda el
+        # ícono, y el nombre en el globo de ayuda.
+        angosta.add_setter(self._etiqueta_salida, "visible", False)
         self.add_breakpoint(angosta)
         self._avisos = Adw.ToastOverlay(child=self._dividida)
         self.set_content(self._avisos)
@@ -179,6 +206,8 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._accion("nueva-charla", lambda: self.cambiar_de_charla(None))
         self._accion("guardar", lambda: self.guardar())
         self._accion("mostrar-charlas", self._alternar_panel)
+        self._accion("callar", lambda: self.voz.voz.callar())
+        self._accion("preferencias", self._abrir_preferencias)
         self._accion_con_id("abrir-charla", self.cambiar_de_charla)
         self._accion_con_id("renombrar-charla", self._renombrar)
         self._accion_con_id("borrar-charla", self._borrar)
@@ -280,9 +309,11 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         """Manda un mensaje. Devuelve False si no se pudo (vacío u ocupada)."""
         if not texto.strip() or self.charla.ocupada:
             return False
-        # Al mandar algo, se quiere ver la respuesta: la vista vuelve abajo.
+        # Al mandar algo, se quiere ver la respuesta: la vista vuelve abajo. Y lo
+        # que Cece estuviera diciendo, se corta.
         self._siguiendo = True
         self._ir_al_final()
+        self.voz.voz.empezar_turno(self.charla.pide_una_accion(texto))
         threading.Thread(
             target=self.charla.enviar, args=(texto,), name="charla", daemon=True
         ).start()
@@ -300,6 +331,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             return
 
         def cambiar() -> None:
+            self.voz.voz.callar()
             if charla_id is None:
                 self.charla.nueva_charla()
                 self._mostrar_charla_vacia()
@@ -408,6 +440,41 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             self._guardar_con(None, None)
         self._actualizar_titulo()
 
+    # --- La voz -------------------------------------------------------------------
+
+    def _abrir_preferencias(self) -> None:
+        self.mostrar_preferencias()
+
+    def mostrar_preferencias(self) -> PreferenciasDeVoz:
+        dialogo = PreferenciasDeVoz(self._config, self.voz, self._cambiar_preferencias)
+        dialogo.present(self)
+        return dialogo
+
+    def _cambiar_preferencias(self, nueva: Config) -> None:
+        self._config = replace(nueva, charlas=self._config.charlas)
+        configuracion.guardar(self._config)
+        self.voz.aplicar(self._config)
+        self._actualizar_voz()
+
+    def _actualizar_voz(self) -> None:
+        """El indicador de salida y el botón de callar."""
+        if not hasattr(self, "_boton_salida"):
+            return
+        disponible = self.voz.salida_disponible()
+        leer = self._config.voz.leer
+        if not leer:
+            icono = "audio-volume-muted-symbolic"
+        elif not disponible:
+            icono = "audio-volume-muted-symbolic"
+        else:
+            icono = "audio-volume-high-symbolic"
+        self._icono_salida.set_from_icon_name(icono)
+        etiqueta = self.voz.etiqueta_de_salida() if leer else "Sin voz"
+        self._etiqueta_salida.set_text(etiqueta)
+        detalle = "" if disponible else " (desconectada: Cece sigue por escrito)"
+        self._boton_salida.set_tooltip_text(f"Cece habla por: {etiqueta}{detalle}")
+        self._boton_callar.set_visible(self.voz.leyendo)
+
     def _refrescar_panel(self) -> None:
         self.panel.mostrar(self.charla.listar(), self.charla.id)
 
@@ -417,6 +484,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
     def _al_tocar_enviar(self) -> None:
         if self.charla.ocupada:
             self.charla.cortar()
+            self.voz.voz.callar()
             return
         buffer = self._texto.get_buffer()
         texto = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
@@ -433,8 +501,11 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             if not self.charla.ocupada:
                 self._al_tocar_enviar()
             return True
-        if tecla == Gdk.KEY_Escape and self.charla.ocupada:
-            self.charla.cortar()
+        if tecla == Gdk.KEY_Escape and (self.charla.ocupada or self.voz.leyendo):
+            # Esc corta lo que esté pasando: la respuesta, la voz, o las dos.
+            if self.charla.ocupada:
+                self.charla.cortar()
+            self.voz.voz.callar()
             return True
         if tecla in (Gdk.KEY_Page_Up, Gdk.KEY_Page_Down, Gdk.KEY_KP_Page_Up, Gdk.KEY_KP_Page_Down):
             # El foco está en la caja de texto, pero lo que se quiere mover es la
@@ -492,6 +563,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         # Si había una contraseña pendiente, se cancela: nada queda autorizado
         # por cerrar la ventana.
         self.charla.cerrar()
+        self.voz.cerrar()
         self._historial.cerrar()
         return False
 
@@ -672,6 +744,7 @@ def _menu_principal() -> Gio.Menu:
     menu.append("Nueva charla", "win.nueva-charla")
     menu.append("Guardar la charla", "win.guardar")
     menu.append("Charlas guardadas", "win.mostrar-charlas")
+    menu.append("Preferencias", "win.preferencias")
     menu.append(f"Acerca de {APP_TITULO}", "app.acerca-de")
     menu.append("Salir", "app.salir")
     return menu
@@ -682,6 +755,12 @@ class _OyenteGtk:
 
     def __init__(self, ventana: VentanaDeCharla) -> None:
         self._ventana = ventana
+
+    @property
+    def _voz(self):
+        # A la voz se le avisa en el hilo de la charla, sin pasar por la
+        # interfaz: encolar una frase no toca widgets y así suena antes.
+        return self._ventana.voz.voz
 
     def _en_la_interfaz(self, funcion: Callable[..., None], *argumentos: object) -> None:
         def correr() -> bool:
@@ -694,19 +773,26 @@ class _OyenteGtk:
         self._en_la_interfaz(self._ventana.agregar, entrada)
 
     def al_empezar_respuesta(self) -> None:
+        self._voz.al_empezar_respuesta()
         self._en_la_interfaz(self._ventana.empezar_respuesta)
 
     def al_escribir(self, fragmento: str) -> None:
+        self._voz.al_escribir(fragmento)
         self._en_la_interfaz(self._ventana.escribir, fragmento)
 
     def al_terminar_respuesta(self, entrada: Entrada) -> None:
+        self._voz.al_terminar_respuesta(entrada)
         self._en_la_interfaz(self._ventana.terminar_respuesta, entrada)
 
     def al_descartar_respuesta(self) -> None:
+        self._voz.al_descartar_respuesta()
         self._en_la_interfaz(self._ventana.descartar_respuesta)
 
     def al_pedir_confirmacion(self, pedido: PedidoConfirmacion) -> None:
+        self._voz.al_pedir_confirmacion(pedido)
         self._en_la_interfaz(self._ventana.pedir_confirmacion, pedido)
 
     def al_cambiar_estado(self, estado: Estado) -> None:
+        if estado is Estado.LISTA:
+            self._voz.terminar_turno()
         self._en_la_interfaz(self._ventana.cambiar_estado, estado)

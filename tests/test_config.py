@@ -89,3 +89,14 @@ def test_un_hash_roto_no_vuelve_al_de_fabrica(tmp_path: Path) -> None:
     leida = cargar(escribir(tmp_path, '[seguridad]\npin_hash = "me lo olvidé"\n'))
     assert leida.seguridad.pin_hash == "me lo olvidé"
     assert not pin.verificar("2020", leida.seguridad.pin_hash)
+
+
+def test_la_voz_de_fabrica_es_la_propia_y_lee_desde_el_arranque() -> None:
+    assert Config().voz.voz == "es_AR-cece"
+    assert Config().voz.leer
+
+
+def test_una_voz_desconocida_vuelve_a_la_de_fabrica(tmp_path: Path) -> None:
+    leida = cargar(escribir(tmp_path, '[voz]\nvoz = "no-existe"\nvelocidad = 9\n'))
+    assert leida.voz.voz == "es_AR-cece"
+    assert leida.voz.velocidad == 2.0

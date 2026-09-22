@@ -44,6 +44,8 @@ class Aplicacion(Adw.Application):
         self.set_accels_for_action("app.salir", ["<Control>q"])
         self.set_accels_for_action("win.guardar", ["<Control>s"])
         self.set_accels_for_action("win.mostrar-charlas", ["F9"])
+        self.set_accels_for_action("win.callar", ["<Control><Shift>s"])
+        self.set_accels_for_action("win.preferencias", ["<Control>comma"])
 
     def do_activate(self) -> None:
         # Una sola ventana: dos charlas a la vez con el mismo modelo local sólo

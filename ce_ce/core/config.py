@@ -27,7 +27,13 @@ from urllib.parse import urlsplit
 import tomli_w
 
 from ce_ce.core import paths
+from ce_ce.core.lectura.velocidad import (
+    VELOCIDAD_MAXIMA,
+    VELOCIDAD_MINIMA,
+    VELOCIDAD_POR_DEFECTO,
+)
 from ce_ce.core.seguridad import pin
+from ce_ce.core.speech.voices import ALL_VOICES, DEFAULT_VOICE
 
 log = logging.getLogger(__name__)
 
@@ -38,6 +44,7 @@ class ConfigError(Exception):
 
 # Única fuente de verdad de los motores disponibles: la factoría la importa.
 MOTORES_VALIDOS = frozenset({"ollama"})
+VOCES_VALIDAS = frozenset(voz.key for voz in ALL_VOICES)
 _HOSTS_LOCALES = frozenset({"127.0.0.1", "localhost", "::1"})
 
 
@@ -54,6 +61,14 @@ class ConfigCerebro:
     # Dejar que el modelo razone antes de contestar. Más lento; algunos modelos
     # sólo usan bien las herramientas así (ver evaluaciones/).
     razonar: bool = False
+
+
+@dataclass(frozen=True)
+class ConfigVoz:
+    # Leer en voz alta las respuestas de Cece.
+    leer: bool = True
+    voz: str = DEFAULT_VOICE
+    velocidad: float = VELOCIDAD_POR_DEFECTO
 
 
 @dataclass(frozen=True)
@@ -83,6 +98,7 @@ class ConfigCharlas:
 @dataclass(frozen=True)
 class Config:
     cerebro: ConfigCerebro = ConfigCerebro()
+    voz: ConfigVoz = ConfigVoz()
     audio: ConfigAudio = ConfigAudio()
     seguridad: ConfigSeguridad = ConfigSeguridad()
     charlas: ConfigCharlas = ConfigCharlas()
@@ -132,6 +148,7 @@ def _combinar(crudo: dict[str, Any]) -> Config:
     return _validar(
         Config(
             cerebro=_seccion(ConfigCerebro(), crudo.get("cerebro"), "cerebro"),
+            voz=_seccion(ConfigVoz(), crudo.get("voz"), "voz"),
             audio=_seccion(ConfigAudio(), crudo.get("audio"), "audio"),
             seguridad=_seccion(ConfigSeguridad(), crudo.get("seguridad"), "seguridad"),
             charlas=_seccion(ConfigCharlas(), crudo.get("charlas"), "charlas"),
@@ -198,6 +215,15 @@ def _validar(config: Config) -> Config:
         contexto=int(_acotar(cerebro.contexto, 2048, 131072, "cerebro.contexto")),
     )
 
+    voz = config.voz
+    if voz.voz not in VOCES_VALIDAS:
+        log.warning("Voz desconocida «%s»; se usa %s.", voz.voz, DEFAULT_VOICE)
+        voz = replace(voz, voz=DEFAULT_VOICE)
+    voz = replace(
+        voz,
+        velocidad=_acotar(voz.velocidad, VELOCIDAD_MINIMA, VELOCIDAD_MAXIMA, "voz.velocidad"),
+    )
+
     audio = config.audio
     if audio.si_falta_la_salida not in RESPALDOS_DE_SALIDA:
         log.warning(
@@ -216,7 +242,9 @@ def _validar(config: Config) -> Config:
         seguridad, intentos=int(_acotar(seguridad.intentos, 1, 5, "seguridad.intentos"))
     )
 
-    return Config(cerebro=cerebro, audio=audio, seguridad=seguridad, charlas=config.charlas)
+    return Config(
+        cerebro=cerebro, voz=voz, audio=audio, seguridad=seguridad, charlas=config.charlas
+    )
 
 
 def _acotar(valor: float, minimo: float, maximo: float, nombre: str) -> float:

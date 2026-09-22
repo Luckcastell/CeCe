@@ -276,4 +276,55 @@ emitía «response» a mano, en el orden inverso. Ahora el código actúa con la
 respuesta, un instante después, y la prueba toca los botones de verdad: con el
 código viejo falla, con el nuevo pasa (46 comprobaciones).
 
-El usuario lo probó y anda todo. **Fase 2 cerrada.**
+El usuario lo probó y anda todo. **Fase 2 cerrada** (`2b6955b`).
+
+## 22 de septiembre de 2026 — la Fase 3, la voz
+
+Decidido por el usuario: la voz de fábrica es la propia, `es_AR-cece`; la
+lectura arranca activada; el pedido de contraseña se avisa con «Para
+realizar esta tarea necesito confirmación por clave escrita.»; y **todo el
+proyecto tiene que ser independiente**, con copia propia de lo que use.
+
+Hecho:
+
+- Copiados de Cece Personalizada, con nombre y API conservados: `core/audio/`,
+  `core/speech/`, `core/lectura/` (lector, frases, velocidad) y `core/text.py`.
+  Adaptados: el reproductor elige la salida, `devices.py` lista salidas,
+  `frases.py` suma la entrada por fragmentos, y las voces viven en
+  `~/.local/share/ce-ce/voces`, con **copia propia de `es_AR-cece`**
+  (idéntica byte a byte a la última de Cece Personalizada, la de las 21:45).
+- `core/voz.py`: frase por frase mientras se escribe; si se pidió una acción,
+  espera al final del turno; el aviso de la contraseña; se calla al cortar,
+  al mandar otro mensaje o al cambiar de charla; y si la salida no está,
+  calla (o usa la predeterminada, según la configuración).
+- En la ventana: el indicador de la salida en la cabecera (abre las
+  preferencias), el botón de callar mientras habla, Ctrl+Shift+S, Ctrl+, y la
+  ventana de preferencias (leer sí/no, voz, velocidad, probar, salida, qué
+  hacer si falta).
+- `scripts/anunciar_fin.py` ya no usa Cece Personalizada.
+
+Medido: con la notebook enchufada, `es_AR-cece` carga en 1 s y genera 4,9 s
+de audio en 0,2 s: la voz no va a ser el cuello de botella. Comprobado que un
+proceso de Ce.Ce hablando no abre ningún archivo de otro proyecto, y con una
+salida muda, que el audio va sólo a la elegida.
+
+Pendiente:
+
+- [x] `prueba_ventana.py`: 52 comprobaciones, con la voz de mentira (lee
+  frase por frase, retiene en los pedidos de acción, avisa la contraseña,
+  calla al cortar, las preferencias se guardan). De paso: con la ventana
+  angosta, el nombre de la salida no entraba en la cabecera; ahora queda el
+  ícono y el nombre va en el globo de ayuda.
+Probándolo, el usuario enchufó auriculares **con cable**: no aparecieron en la
+lista, y «Audio Interno» y «predeterminada» sonaban igual. No es un error:
+en esta notebook, parlantes y auriculares con cable son un solo dispositivo
+con dos puertos (`pw-dump`: rutas «Altavoces» y «Auriculares» del mismo
+dispositivo 7), y al enchufar, el sistema manda todo a los auriculares. Una
+aplicación no los puede separar; auriculares Bluetooth o USB sí son una
+salida aparte. Ce.Ce ahora muestra el puerto activo («Audio Interno ·
+Auriculares»), se actualiza al enchufar, y las preferencias lo explican.
+
+El usuario la escuchó y pidió cerrar la fase así. **Fase 3 cerrada.**
+Queda para cuando haya auriculares Bluetooth o USB: probar la salida separada
+con un dispositivo de verdad (con una salida muda ya se comprobó que el audio
+va sólo a la elegida).

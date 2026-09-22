@@ -57,6 +57,12 @@ def models_dir() -> Path:
     return cache_dir() / "models"
 
 
+def voces_dir() -> Path:
+    """Las voces de Piper. En datos y no en caché: la propia (`es_AR-cece`) no se
+    puede volver a bajar de ningún lado, así que hay que conservarla."""
+    return data_dir() / "voces"
+
+
 def historial_db() -> Path:
     """Las conversaciones guardadas (Fase 2)."""
     return data_dir() / "historial.sqlite3"

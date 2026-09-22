@@ -39,7 +39,9 @@ from ce_ce.core.charla import Estado  # noqa: E402
 from ce_ce.core.config import Config  # noqa: E402
 from ce_ce.core.herramientas.base import Herramienta, Parametro  # noqa: E402
 from ce_ce.core.herramientas.registro import Registro  # noqa: E402
+from ce_ce.core.herramientas.sistema import MOVER_A_PAPELERA  # noqa: E402
 from ce_ce.core.historial import Historial  # noqa: E402
+from ce_ce.core.voz import AVISO_DE_CONTRASENA, VozDeCece  # noqa: E402
 from ce_ce.ui.mensajes import (  # noqa: E402
     Aviso,
     LineaDeAccion,
@@ -89,6 +91,7 @@ def registro_simulado(papelera: Papelera) -> Registro:
                 ejecutar=papelera.mover,
                 parametros=(Parametro("ruta", "string", "El archivo."),),
                 describir=lambda ruta: f"Mover a la papelera el archivo {ruta}",
+                disparadores=MOVER_A_PAPELERA.disparadores,
             )
         ]
     )
@@ -112,6 +115,49 @@ GUION = (
     (["Listo, ", "ya está en la papelera."], None),
     (["Te cuento una historia larga: ", "había una vez ", "un ", "asistente ", "que ", "…"], None),
 )
+
+
+class LectorDeMentira:
+    """Anota lo que se le manda decir, sin sonar."""
+
+    def __init__(self) -> None:
+        self.dicho: list[str] = []
+        self.callado = 0
+
+    @property
+    def esta_leyendo(self) -> bool:
+        return False
+
+    def encolar(self, texto: str) -> None:
+        self.dicho.append(texto)
+
+    def callar(self) -> None:
+        self.callado += 1
+
+
+class VozDeMentira:
+    """Lo que la ventana usa de `ControlDeVoz`, con la voz de verdad pero sin Piper."""
+
+    def __init__(self) -> None:
+        self.lector = LectorDeMentira()
+        self.voz = VozDeCece(self.lector)
+        self.leyendo = False
+        self.salidas: list[Any] = []
+
+    def salida_disponible(self) -> bool:
+        return True
+
+    def etiqueta_de_salida(self) -> str:
+        return "Salida predeterminada"
+
+    def aplicar(self, config: Config) -> None:
+        self.voz.activa = config.voz.leer
+
+    def probar(self) -> None:
+        self.lector.encolar("prueba")
+
+    def cerrar(self) -> None:
+        pass
 
 
 def capturar(ventana: Gtk.Window, ruta: Path) -> bool:
@@ -227,6 +273,7 @@ class Prueba:
             motor=MotorGuionado(*guion),
             registro=registro_simulado(self.papelera),
             historial=Historial(self.historial_ruta),
+            voz=VozDeMentira(),
         )
         ventana.present()
         return ventana
@@ -280,6 +327,11 @@ class Prueba:
             "la respuesta llegó completa, armada de fragmentos",
         )
         self.comprobar(ventana._bienvenida is None, "la bienvenida se fue")  # noqa: SLF001
+        dicho = ventana.voz.lector.dicho
+        self.comprobar(
+            dicho == ["¡Hola!", "Soy Cece.", "¿En qué te ayudo?"],
+            f"la respuesta se leyó en voz alta, frase por frase ({dicho})",
+        )
         self.comprobar(texto.get_char_count() == 0, "la caja de texto quedó vacía")
         self.captura(ventana, "2-primera-respuesta")
 
@@ -325,6 +377,10 @@ class Prueba:
             "la tarjeta dice qué archivo, con la ruta que armó el código",
         )
         self.comprobar(not self.papelera.movidos, "todavía no se movió nada")
+        self.comprobar(
+            ventana.voz.lector.dicho[-1] == AVISO_DE_CONTRASENA,
+            "el pedido de contraseña se avisó por voz",
+        )
         self.comprobar(al_final(), "al aparecer la tarjeta, la vista sigue abajo (no salta arriba)")
         self.captura(ventana, "3-tarjeta")
 
@@ -358,6 +414,15 @@ class Prueba:
         self.comprobar(
             al_final(), "después de autorizar, la vista sigue abajo (no salta al primer mensaje)"
         )
+        self.comprobar(
+            ventana.voz.lector.dicho[-3:]
+            == [
+                AVISO_DE_CONTRASENA,
+                "Voy a mandarlo a la papelera.",
+                "Listo, ya está en la papelera.",
+            ],
+            "en un pedido de acción, lo de Cece se leyó al final del turno",
+        )
         acciones = de_tipo(ventana, LineaDeAccion)
         self.comprobar(len(acciones) == 1, "en su lugar quedó la línea de la acción")
         self.comprobar(
@@ -370,6 +435,7 @@ class Prueba:
         ventana.enviar("contame algo largo")
         yield lambda: len(de_tipo(ventana, MensajeDeCece)) == 5
         yield 0.35
+        callado_antes = ventana.voz.lector.callado
         ventana._al_tocar_enviar()  # el botón, que ahora es «cortar»  # noqa: SLF001
         yield lambda: ventana.charla.estado is Estado.LISTA
         yield 0.2
@@ -379,7 +445,27 @@ class Prueba:
         self.comprobar(
             "asistente" not in ultimo, f"lo cortado no siguió escribiéndose ({ultimo!r})"
         )
+        self.comprobar(ventana.voz.lector.callado > callado_antes, "cortar también calla la voz")
         self.captura(ventana, "6-cortada")
+
+        # Preferencias: apagar la lectura se aplica y queda guardado.
+        self.comprobar(
+            not ventana._etiqueta_salida.get_visible(),  # noqa: SLF001
+            "angosta, la cabecera muestra sólo el ícono de la salida",
+        )
+        preferencias = ventana.mostrar_preferencias()
+        yield 1.0
+        self.captura(ventana, "6b-preferencias")
+        preferencias.leer.set_active(False)
+        yield 0.1
+        config = Path(os.environ["XDG_CONFIG_HOME"]) / "ce-ce" / "config.toml"
+        self.comprobar(
+            not ventana.voz.voz.activa and config.exists() and "leer = false" in config.read_text(),
+            "apagar la lectura en las preferencias se aplica y se guarda",
+        )
+        preferencias.leer.set_active(True)
+        preferencias.force_close()
+        yield 0.4
 
         # Cerrar con cambios sin guardar: pregunta, y se guarda con nombre.
         ventana.close()

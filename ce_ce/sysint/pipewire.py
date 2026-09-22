@@ -1,0 +1,58 @@
+"""Lo que GStreamer no dice de las salidas de PipeWire: por qué puerto suenan.
+
+En una notebook, parlantes y auriculares con cable suelen ser **un solo
+dispositivo** con dos puertos: al enchufar los auriculares, el sistema pasa todo
+el sonido a ellos. No se pueden separar desde una aplicación, pero sí mostrar
+cuál está activo («Audio Interno · Auriculares»), para que elegir «Audio
+Interno» no parezca que no hace nada. Se lee de `pw-dump`.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import shutil
+import subprocess
+from typing import Any
+
+log = logging.getLogger(__name__)
+
+
+def puertos_activos() -> dict[str, str]:
+    """`node.name` de cada salida → descripción de su puerto activo. Vacío si no se sabe."""
+    if shutil.which("pw-dump") is None:
+        return {}
+    try:
+        crudo = subprocess.run(
+            ["pw-dump"], capture_output=True, text=True, timeout=5, check=True
+        ).stdout
+        objetos = json.loads(crudo)
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as error:
+        log.debug("No se pudo leer pw-dump: %s", error)
+        return {}
+    return puertos_desde(objetos)
+
+
+def puertos_desde(objetos: list[dict[str, Any]]) -> dict[str, str]:
+    """Separada para probarla con un volcado guardado, sin PipeWire."""
+    rutas: dict[tuple[int, int], str] = {}
+    for objeto in objetos:
+        if objeto.get("type") != "PipeWire:Interface:Device":
+            continue
+        for ruta in (objeto.get("info") or {}).get("params", {}).get("Route", []):
+            if ruta.get("direction") == "Output" and "device" in ruta:
+                rutas[(objeto["id"], int(ruta["device"]))] = str(ruta.get("description", ""))
+    puertos: dict[str, str] = {}
+    for objeto in objetos:
+        if objeto.get("type") != "PipeWire:Interface:Node":
+            continue
+        propiedades = (objeto.get("info") or {}).get("props", {})
+        if propiedades.get("media.class") != "Audio/Sink":
+            continue
+        try:
+            clave = (int(propiedades["device.id"]), int(propiedades["card.profile.device"]))
+        except (KeyError, TypeError, ValueError):
+            continue
+        if clave in rutas and rutas[clave]:
+            puertos[str(propiedades.get("node.name", ""))] = rutas[clave]
+    return puertos

@@ -89,6 +89,10 @@ class Charla:
         self._segmento: list[str] | None = None
         self.estado = Estado.LISTA
 
+    def pide_una_accion(self, texto: str) -> bool:
+        """Si el mensaje pide hacer algo: la voz espera al final del turno para hablar."""
+        return bool(self._agente.acciones_pedidas(texto))
+
     @property
     def ocupada(self) -> bool:
         return self.estado is not Estado.LISTA
