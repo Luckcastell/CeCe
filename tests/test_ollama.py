@@ -60,6 +60,15 @@ def test_llamadas_malformadas_se_ignoran(basura: object) -> None:
     assert leer_llamadas(basura) == []
 
 
+def test_toda_herramienta_de_fabrica_se_describe_en_castellano() -> None:
+    """Lo que se ve en la transcripción no puede ser el nombre técnico."""
+    ejemplos = {"ruta": "Descargas", "nombre": "Firefox", "contenido": "hola"}
+    for herramienta in registro_de_fabrica():
+        argumentos = {p.nombre: ejemplos[p.nombre] for p in herramienta.parametros}
+        assert herramienta.describir is not None, herramienta.nombre
+        assert herramienta.nombre not in herramienta.describir_accion(argumentos)
+
+
 def test_los_esquemas_de_fabrica_estan_bien_formados() -> None:
     for esquema in registro_de_fabrica().esquemas():
         funcion = esquema["function"]

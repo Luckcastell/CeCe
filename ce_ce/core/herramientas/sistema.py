@@ -1,7 +1,13 @@
-"""Las herramientas de la Fase 1: pocas, locales y fáciles de verificar.
+"""Las herramientas de fábrica: pocas, locales y fáciles de verificar.
 
-Ninguna sale a internet (PLAN.md §11). `mover_a_papelera` está sobre todo para
-probar la confirmación con contraseña con algo real y reversible.
+Ninguna sale a internet (PLAN.md §11). Crear y leer archivos tienen dos
+límites, que valen aunque el modelo pida otra cosa:
+
+- Sólo dentro de la carpeta personal, y nunca en nada oculto (`.config`,
+  `.ssh`…): un archivo nuevo en `~/.config/autostart` se ejecutaría solo al
+  iniciar la sesión, y eso no es «crear un archivo».
+- Crear nunca sobrescribe: si el archivo existe, se avisa y no se toca. Por eso
+  no pide contraseña (PLAN.md §6: sobrescribir sí sería destructivo).
 """
 
 from __future__ import annotations
@@ -31,6 +37,9 @@ _MESES = (
 # Tope de lo que se le devuelve al modelo al listar: una carpeta de descargas
 # con miles de archivos llenaría el contexto de un modelo chico.
 _MAXIMO_LISTADO = 60
+# Lo mismo al leer un archivo, en caracteres, y lo máximo que se deja escribir.
+_MAXIMO_LECTURA = 8_000
+_MAXIMO_ESCRITURA = 100_000
 
 
 def _fecha_y_hora() -> str:
@@ -48,6 +57,69 @@ def _resolver(ruta: str) -> Path:
     if not camino.is_absolute():
         camino = Path.home() / camino
     return camino.resolve()
+
+
+class _FueraDeLugar(Exception):
+    """La ruta está fuera de la carpeta personal, o toca algo oculto."""
+
+
+def _dentro_de_casa(camino: Path) -> Path:
+    casa = Path.home().resolve()
+    if camino != casa and casa not in camino.parents:
+        raise _FueraDeLugar(f"Sólo trabajo dentro de la carpeta personal, y {camino} no lo está.")
+    partes = camino.relative_to(casa).parts
+    if any(parte.startswith(".") for parte in partes):
+        raise _FueraDeLugar(f"No toco archivos ni carpetas ocultos ({camino}).")
+    return camino
+
+
+def _resumen(texto: str, largo: int = 60) -> str:
+    """El contenido tal cual se escribió, para verlo en la transcripción.
+
+    El modelo a veces cambia lo que se le dictó («holas que tal» por «hola que
+    tal»): mostrarlo es la forma de darse cuenta en el momento.
+    """
+    plano = " ".join(texto.split())
+    return plano if len(plano) <= largo else plano[: largo - 1] + "…"
+
+
+def _crear_archivo(ruta: str, contenido: str) -> str:
+    camino = _resolver(ruta)
+    try:
+        _dentro_de_casa(camino)
+    except _FueraDeLugar as motivo:
+        return f"No lo creé. {motivo}"
+    if camino.exists():
+        return f"Ya existe {camino}; no lo sobrescribo. Usá otro nombre."
+    if not camino.parent.is_dir():
+        return f"No existe la carpeta {camino.parent}; no creé nada."
+    if len(contenido) > _MAXIMO_ESCRITURA:
+        return "El contenido es demasiado largo; no creé nada."
+    # «x»: si alguien lo crea entre la comprobación y la escritura, falla en
+    # vez de pisarlo.
+    with camino.open("x", encoding="utf-8") as archivo:
+        archivo.write(contenido)
+    return f"Creé {camino} con {len(contenido)} caracteres."
+
+
+def _leer_archivo(ruta: str) -> str:
+    camino = _resolver(ruta)
+    try:
+        _dentro_de_casa(camino)
+    except _FueraDeLugar as motivo:
+        return f"No lo leí. {motivo}"
+    if not camino.is_file():
+        return f"No existe el archivo {camino}."
+    try:
+        texto = camino.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return f"{camino} no es un archivo de texto."
+    if len(texto) > _MAXIMO_LECTURA:
+        return (
+            f"Contenido de {camino} (los primeros {_MAXIMO_LECTURA} caracteres):\n"
+            + (texto[:_MAXIMO_LECTURA])
+        )
+    return f"Contenido de {camino}:\n{texto}" if texto else f"{camino} está vacío."
 
 
 def _listar_carpeta(ruta: str) -> str:
@@ -97,6 +169,7 @@ FECHA_Y_HORA = Herramienta(
     descripcion="Devuelve la fecha y la hora actuales de la computadora.",
     ejecutar=_fecha_y_hora,
     destructiva=False,
+    describir=lambda: "Mirar la fecha y la hora",
 )
 
 LISTAR_CARPETA = Herramienta(
@@ -108,6 +181,7 @@ LISTAR_CARPETA = Herramienta(
     parametros=(Parametro("ruta", "string", "La carpeta a listar."),),
     ejecutar=_listar_carpeta,
     destructiva=False,
+    describir=lambda ruta: f"Listar la carpeta {_resolver(ruta)}",
 )
 
 ABRIR_APLICACION = Herramienta(
@@ -116,20 +190,67 @@ ABRIR_APLICACION = Herramienta(
     parametros=(Parametro("nombre", "string", "El nombre de la aplicación."),),
     ejecutar=_abrir_aplicacion,
     destructiva=False,
+    disparadores=(r"\babri(me|lo|la|los|las)?\b",),
+    describir=lambda nombre: f"Abrir «{nombre}»",
+)
+
+CREAR_ARCHIVO = Herramienta(
+    nombre="crear_archivo",
+    descripcion=(
+        "Crea un archivo de texto nuevo con el contenido indicado. Las rutas "
+        "relativas parten de la carpeta personal (por ejemplo «Descargas/notas.txt»). "
+        "Nunca sobrescribe: si ya existe, avisa."
+    ),
+    parametros=(
+        Parametro("ruta", "string", "El archivo a crear, con su nombre."),
+        Parametro("contenido", "string", "El texto que va adentro."),
+    ),
+    ejecutar=_crear_archivo,
+    destructiva=False,
+    disparadores=(r"\bcrea(me|lo|la)?\b", r"\bhace(me)? un archivo\b"),
+    describir=lambda ruta, contenido: (
+        f"Crear el archivo {_resolver(ruta)} con «{_resumen(contenido)}»"
+    ),
+)
+
+LEER_ARCHIVO = Herramienta(
+    nombre="leer_archivo",
+    descripcion=(
+        "Lee un archivo de texto y devuelve lo que dice. Las rutas relativas parten "
+        "de la carpeta personal."
+    ),
+    parametros=(Parametro("ruta", "string", "El archivo a leer."),),
+    ejecutar=_leer_archivo,
+    destructiva=False,
+    describir=lambda ruta: f"Leer el archivo {_resolver(ruta)}",
 )
 
 MOVER_A_PAPELERA = Herramienta(
     nombre="mover_a_papelera",
     descripcion=(
-        "Manda un archivo o una carpeta a la papelera. Las rutas relativas parten "
+        "Borra un archivo o una carpeta mandándolo a la papelera. Usala cuando pidan "
+        "borrar, eliminar, tirar o mandar a la papelera. Las rutas relativas parten "
         "de la carpeta personal. Requiere que el usuario lo confirme."
     ),
     parametros=(Parametro("ruta", "string", "El archivo o carpeta a mandar a la papelera."),),
     ejecutar=_mover_a_papelera,
     destructiva=True,
+    disparadores=(
+        r"\b(elimin|borr|tir)a(lo|la|los|las)?\b",
+        r"\b(manda|pasa|move|tira)(lo|la|los|las)?\b.*\bpapelera\b",
+    ),
     describir=_describir_papelera,
 )
 
 
 def registro_de_fabrica() -> Registro:
-    return Registro([FECHA_Y_HORA, LISTAR_CARPETA, ABRIR_APLICACION, MOVER_A_PAPELERA])
+    return Registro(
+        [
+            FECHA_Y_HORA,
+            LISTAR_CARPETA,
+            ABRIR_APLICACION,
+            CREAR_ARCHIVO,
+            LEER_ARCHIVO,
+            MOVER_A_PAPELERA,
+        ]
+    )

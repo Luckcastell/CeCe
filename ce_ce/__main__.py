@@ -1,14 +1,15 @@
 """Punto de entrada del comando `ce-ce`.
 
-Hasta la Fase 2 la única interfaz es esta consola: sirve para probar el cerebro,
-las herramientas y la confirmación sin que la ventana ni el audio distraigan.
-Cuando llegue la ventana, la consola queda detrás de `--consola`.
+Sin opciones abre la ventana. `--consola` abre la charla en la terminal, que
+sirve para probar el cerebro sin interfaz y es lo único que anda sin sesión
+gráfica (por SSH, por ejemplo).
 """
 
 from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 from dataclasses import replace
 
@@ -66,11 +67,24 @@ class OyenteDeConsola:
         print(fragmento, end="", flush=True)
 
     def al_usar_herramienta(
-        self, nombre: str, accion: str, autorizacion: Autorizacion, resultado: str
+        self,
+        nombre: str,
+        accion: str,
+        autorizacion: Autorizacion,
+        resultado: str,
+        error: str = "",
     ) -> None:
         self.cortar()
+        if error:
+            print(f"  ✗ {accion} [falló: {error}]")
+            return
         marca = "·" if autorizacion.permite else "✗"
         print(f"  {marca} {accion} [{autorizacion.value}]")
+
+    def al_descartar_respuesta(self) -> None:
+        # Lo impreso no se puede borrar: se avisa que lo que sigue lo reemplaza.
+        self.cortar()
+        print("  (corrijo)")
 
     def cortar(self) -> None:
         if self._escribiendo:
@@ -134,6 +148,7 @@ def cambiar_pin(cfg: configuracion.Config) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(prog="ce-ce", description=APP_TITULO)
+    analizador.add_argument("--consola", action="store_true", help="charlar en la terminal")
     analizador.add_argument("--cambiar-pin", action="store_true", help="cambiar la contraseña")
     analizador.add_argument("--depurar", action="store_true", help="registro detallado")
     argumentos = analizador.parse_args(argv)
@@ -149,7 +164,15 @@ def main(argv: list[str] | None = None) -> int:
     if argumentos.cambiar_pin:
         return cambiar_pin(cfg)
     logging.getLogger(__name__).info("Configuración: %s", paths.config_file())
-    return consola(cfg)
+    if argumentos.consola:
+        return consola(cfg)
+    if not (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
+        print("No hay sesión gráfica: se abre la charla en la terminal.\n", file=sys.stderr)
+        return consola(cfg)
+
+    from ce_ce.app import correr
+
+    return correr([sys.argv[0]])
 
 
 if __name__ == "__main__":

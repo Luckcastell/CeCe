@@ -1,0 +1,712 @@
+"""La ventana de charla con Cece (PLAN.md §8).
+
+La ventana no sabe nada del modelo ni de la seguridad: le habla a una `Charla`
+y dibuja lo que la charla le cuenta. Los avisos llegan desde el hilo de
+trabajo; `_OyenteGtk` los pasa al hilo de la interfaz con `GLib.idle_add`, que
+respeta el orden en que llegaron.
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+from collections.abc import Callable
+from dataclasses import replace
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+gi.require_version("Gdk", "4.0")
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk  # noqa: E402
+
+from ce_ce import APP_TITULO, NOMBRE_ASISTENTE  # noqa: E402
+from ce_ce.core import config as configuracion  # noqa: E402
+from ce_ce.core.cerebro.factory import crear_motor  # noqa: E402
+from ce_ce.core.cerebro.motor import Motor  # noqa: E402
+from ce_ce.core.charla import Charla, Estado  # noqa: E402
+from ce_ce.core.config import Config  # noqa: E402
+from ce_ce.core.conversacion import Entrada, Quien  # noqa: E402
+from ce_ce.core.herramientas.registro import Registro  # noqa: E402
+from ce_ce.core.herramientas.sistema import registro_de_fabrica  # noqa: E402
+from ce_ce.core.historial import Historial  # noqa: E402
+from ce_ce.core.seguridad import pin  # noqa: E402
+from ce_ce.core.seguridad.guardian import PedidoConfirmacion  # noqa: E402
+from ce_ce.ui.charlas import (  # noqa: E402
+    PanelDeCharlas,
+    confirmar_borrado,
+    pedir_nombre,
+    preguntar_si_guardar,
+)
+from ce_ce.ui.mensajes import (  # noqa: E402
+    Aviso,
+    LineaDeAccion,
+    MensajeDeCece,
+    MensajeDelUsuario,
+    TarjetaDeConfirmacion,
+)
+
+log = logging.getLogger(__name__)
+
+# A cuántos píxeles del final se considera que se está leyendo lo último: si se
+# subió más, lo nuevo no arrastra la vista hacia abajo.
+_PEGADO_AL_FINAL = 60
+# Hasta qué alto crece la caja de texto antes de desplazarse.
+ALTO_MAXIMO_DEL_TEXTO = 160
+_MARGEN_DEL_TEXTO = 4
+# Una línea del texto más los márgenes de arriba y abajo, medido con la letra
+# del sistema. Si la letra cambia de tamaño, el texto de una línea se desplaza
+# un pelo en vez de cortarse.
+_ALTO_DE_UNA_LINEA = 26
+
+
+class VentanaDeCharla(Adw.ApplicationWindow):
+    def __init__(
+        self,
+        aplicacion: Adw.Application,
+        config: Config,
+        motor: Motor | None = None,
+        registro: Registro | None = None,
+        historial: Historial | None = None,
+    ) -> None:
+        super().__init__(application=aplicacion, title=APP_TITULO)
+        self.set_default_size(560, 760)
+        self._config = config
+        self._historial = historial if historial is not None else Historial()
+        self._mensaje_actual: MensajeDeCece | None = None
+        self._tarjeta: TarjetaDeConfirmacion | None = None
+        self._bienvenida: Gtk.Widget | None = None
+        # Si la vista sigue lo último que llega. Lo apaga sólo un desplazamiento
+        # de la persona (rueda, barra, Page Up), nunca uno hecho por la ventana.
+        self._siguiendo = True
+        self._desplazando_yo = False
+        self._preparando = True
+        self._ajuste_pendiente = False
+        # Verdadero una vez resuelto qué hacer con lo no guardado: el cierre sigue.
+        self._cierre_resuelto = False
+
+        self.charla = Charla(
+            motor or crear_motor(config.cerebro),
+            registro or registro_de_fabrica(),
+            lambda escrito: pin.verificar(escrito, config.seguridad.pin_hash),
+            _OyenteGtk(self),
+            historial=self._historial,
+            intentos=config.seguridad.intentos,
+            autoguardado=config.charlas.autoguardado,
+        )
+
+        self._armar()
+        self._mostrar_charla_vacia()
+        if self._historial.error:
+            self._lista.append(Aviso(Entrada(Quien.AVISO, self._historial.error)))
+        self._refrescar_panel()
+        self._actualizar_estado(Estado.LISTA)
+        self.connect("close-request", self._al_cerrar)
+        threading.Thread(target=self._precargar, name="precarga", daemon=True).start()
+
+    # --- Armado ----------------------------------------------------------------
+
+    def _armar(self) -> None:
+        self._titulo = Adw.WindowTitle(title=APP_TITULO)
+        cabecera = Adw.HeaderBar(title_widget=self._titulo)
+
+        self._boton_panel = Gtk.ToggleButton(
+            icon_name="sidebar-show-symbolic", tooltip_text="Charlas guardadas (F9)"
+        )
+        cabecera.pack_start(self._boton_panel)
+        self._boton_nueva = Gtk.Button(
+            icon_name="list-add-symbolic",
+            tooltip_text="Nueva charla (Ctrl+N)",
+            action_name="win.nueva-charla",
+        )
+        cabecera.pack_start(self._boton_nueva)
+
+        menu = Gtk.PopoverMenu.new_from_model(_menu_principal())
+        cabecera.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", popover=menu))
+        self._boton_guardar = Gtk.Button(
+            icon_name="document-save-symbolic",
+            tooltip_text="Guardar la charla (Ctrl+S)",
+            action_name="win.guardar",
+        )
+        cabecera.pack_end(self._boton_guardar)
+
+        self._lista = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL,
+            spacing=10,
+            margin_top=12,
+            margin_bottom=12,
+            margin_start=12,
+            margin_end=12,
+        )
+        self._desplazable = Gtk.ScrolledWindow(
+            vexpand=True,
+            hscrollbar_policy=Gtk.PolicyType.NEVER,
+            child=Adw.Clamp(maximum_size=760, child=self._lista),
+        )
+        # El Viewport que arma el ScrolledWindow sigue al foco, y el campo de la
+        # contraseña lo toma antes de que GTK sepa dónde queda: la vista saltaba
+        # arriba de todo al aparecer la tarjeta. El seguimiento lo maneja la ventana.
+        self._desplazable.get_child().set_scroll_to_focus(False)
+        ajuste = self._desplazable.get_vadjustment()
+        ajuste.connect("value-changed", self._al_desplazar)
+        ajuste.connect("changed", self._al_crecer)
+
+        self._pensando = Gtk.Box(spacing=8, halign=Gtk.Align.START, margin_start=4)
+        self._pensando.append(Adw.Spinner())
+        self._pensando.append(Gtk.Label(label=f"{NOMBRE_ASISTENTE} está pensando…"))
+        self._pensando.add_css_class("meta")
+
+        vista = Adw.ToolbarView(content=self._desplazable)
+        vista.add_top_bar(cabecera)
+        vista.add_bottom_bar(self._armar_entrada())
+
+        self.panel = PanelDeCharlas(self._cambiar_autoguardado)
+        self.panel.interruptor.set_active(self.charla.autoguardado)
+        self._dividida = Adw.OverlaySplitView(sidebar=self.panel, content=vista)
+        self._dividida.bind_property(
+            "show-sidebar",
+            self._boton_panel,
+            "active",
+            GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE,
+        )
+        # Angosta, el panel se superpone a la charla; ancha, va al costado.
+        angosta = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 720sp"))
+        angosta.add_setter(self._dividida, "collapsed", True)
+        self.add_breakpoint(angosta)
+        self._avisos = Adw.ToastOverlay(child=self._dividida)
+        self.set_content(self._avisos)
+
+        self._accion("nueva-charla", lambda: self.cambiar_de_charla(None))
+        self._accion("guardar", lambda: self.guardar())
+        self._accion("mostrar-charlas", self._alternar_panel)
+        self._accion_con_id("abrir-charla", self.cambiar_de_charla)
+        self._accion_con_id("renombrar-charla", self._renombrar)
+        self._accion_con_id("borrar-charla", self._borrar)
+
+    def _accion(self, nombre: str, funcion: Callable[[], None]) -> None:
+        accion = Gio.SimpleAction.new(nombre, None)
+        accion.connect("activate", lambda _a, _p: funcion())
+        self.add_action(accion)
+
+    def _accion_con_id(self, nombre: str, funcion: Callable[[int], None]) -> None:
+        accion = Gio.SimpleAction.new(nombre, GLib.VariantType.new("x"))
+        accion.connect("activate", lambda _a, valor: funcion(valor.get_int64()))
+        self.add_action(accion)
+
+    def _alternar_panel(self) -> None:
+        self._boton_panel.set_active(not self._boton_panel.get_active())
+
+    def _armar_entrada(self) -> Gtk.Widget:
+        self._texto = Gtk.TextView(
+            wrap_mode=Gtk.WrapMode.WORD_CHAR,
+            accepts_tab=False,
+            top_margin=_MARGEN_DEL_TEXTO,
+            bottom_margin=_MARGEN_DEL_TEXTO,
+            left_margin=_MARGEN_DEL_TEXTO,
+        )
+        self._texto.get_buffer().connect("changed", lambda _b: self._al_cambiar_texto())
+        teclas = Gtk.EventControllerKey()
+        teclas.connect("key-pressed", self._al_apretar_en_el_texto)
+        self._texto.add_controller(teclas)
+
+        # El alto de la caja lo fija `min_content_height`: el del texto, hasta
+        # ALTO_MAXIMO_DEL_TEXTO. La barra está siempre en automático, y el CSS le
+        # quita el mínimo de ~54 px que impone (ui/estilo.py). Así, si la medida
+        # llega tarde, el texto se desplaza un instante adentro de la caja; con
+        # la barra apagada, en cambio, la caja saltaba al alto de todo lo pegado.
+        self._desplazable_del_texto = Gtk.ScrolledWindow(
+            child=self._texto,
+            hexpand=True,
+            hscrollbar_policy=Gtk.PolicyType.NEVER,
+            vscrollbar_policy=Gtk.PolicyType.AUTOMATIC,
+            min_content_height=_ALTO_DE_UNA_LINEA,
+        )
+        desplazable = self._desplazable_del_texto
+        self._sugerencia = Gtk.Label(
+            label=f"Escribile a {NOMBRE_ASISTENTE}…",
+            xalign=0,
+            valign=Gtk.Align.START,
+            can_target=False,
+            margin_start=_MARGEN_DEL_TEXTO,
+            margin_top=_MARGEN_DEL_TEXTO,
+        )
+        self._sugerencia.add_css_class("dim-label")
+        superpuesto = Gtk.Overlay(child=desplazable)
+        superpuesto.add_overlay(self._sugerencia)
+        caja = Gtk.Box(hexpand=True)
+        caja.add_css_class("caja-de-texto")
+        caja.append(superpuesto)
+
+        self._microfono = Gtk.Button(
+            icon_name="audio-input-microphone-symbolic",
+            tooltip_text="El dictado llega en la Fase 4",
+            sensitive=False,
+            valign=Gtk.Align.END,
+        )
+        self._microfono.add_css_class("circular")
+
+        self._enviar = Gtk.Button(valign=Gtk.Align.END)
+        self._enviar.add_css_class("circular")
+        self._enviar.connect("clicked", lambda _b: self._al_tocar_enviar())
+
+        barra = Gtk.Box(spacing=8, margin_top=8, margin_bottom=10, margin_start=10, margin_end=10)
+        barra.append(caja)
+        barra.append(self._microfono)
+        barra.append(self._enviar)
+        return Adw.Clamp(maximum_size=760, child=barra)
+
+    def _mostrar_charla_vacia(self) -> None:
+        self._vaciar_la_vista()
+        self._bienvenida = Gtk.Label(
+            label=f"Hola, soy {NOMBRE_ASISTENTE}.\nEscribime lo que necesites.",
+            justify=Gtk.Justification.CENTER,
+            vexpand=True,
+            valign=Gtk.Align.CENTER,
+        )
+        self._bienvenida.add_css_class("title-2")
+        self._bienvenida.add_css_class("dim-label")
+        self._lista.append(self._bienvenida)
+
+    def _vaciar_la_vista(self) -> None:
+        while (hijo := self._lista.get_first_child()) is not None:
+            self._lista.remove(hijo)
+        self._bienvenida = None
+        self._tarjeta = None
+        self._mensaje_actual = None
+
+    # --- Lo que hace la persona -------------------------------------------------
+
+    def enviar(self, texto: str) -> bool:
+        """Manda un mensaje. Devuelve False si no se pudo (vacío u ocupada)."""
+        if not texto.strip() or self.charla.ocupada:
+            return False
+        # Al mandar algo, se quiere ver la respuesta: la vista vuelve abajo.
+        self._siguiendo = True
+        self._ir_al_final()
+        threading.Thread(
+            target=self.charla.enviar, args=(texto,), name="charla", daemon=True
+        ).start()
+        return True
+
+    # --- Las charlas guardadas -------------------------------------------------------
+
+    def cambiar_de_charla(self, charla_id: int | None) -> None:
+        """Abre una guardada, o una nueva si es None. Pregunta si hay algo sin guardar."""
+        if self.charla.ocupada:
+            self._avisar(f"Esperá a que {NOMBRE_ASISTENTE} termine de contestar.")
+            return
+        if charla_id is not None and charla_id == self.charla.id:
+            self._dividida.set_show_sidebar(self._dividida.get_collapsed() is False)
+            return
+
+        def cambiar() -> None:
+            if charla_id is None:
+                self.charla.nueva_charla()
+                self._mostrar_charla_vacia()
+            else:
+                self._abrir(charla_id)
+            self._refrescar_panel()
+            self._actualizar_estado(self.charla.estado)
+            if self._dividida.get_collapsed():
+                self._dividida.set_show_sidebar(False)
+
+        self._antes_de_dejar_la_charla("cambiás de charla", cambiar)
+
+    def guardar(self, despues: Callable[[], None] | None = None) -> None:
+        """Guarda la charla; si es nueva, pide nombre. `despues` corre si se guardó."""
+        if self.charla.ocupada or not self.charla.entradas:
+            return
+        if not self.charla.puede_guardar:
+            self._avisar("No se puede guardar: el archivo de charlas no se pudo abrir.")
+            return
+        if self.charla.id is not None:
+            self._guardar_con(None, despues)
+            return
+        self._dialogo = pedir_nombre(
+            self,
+            "Guardar la charla",
+            self.charla.nombre_sugerido(),
+            "Guardar",
+            lambda nombre: self._guardar_con(nombre, despues),
+        )
+
+    def _guardar_con(self, nombre: str | None, despues: Callable[[], None] | None) -> None:
+        if self.charla.guardar(nombre):
+            self._avisar(f"Guardada: «{self.charla.nombre}»")
+            self._refrescar_panel()
+            self._actualizar_titulo()
+            if despues is not None:
+                despues()
+        else:
+            self._avisar("No se pudo guardar la charla.")
+
+    def _antes_de_dejar_la_charla(self, motivo: str, seguir: Callable[[], None]) -> None:
+        """Si hay algo que se perdería, pregunta; si no (o con autoguardado), sigue."""
+        if not (self.charla.sin_guardar and self.charla.entradas):
+            seguir()
+            return
+        if self.charla.autoguardado:
+            self._guardar_con(None, seguir)
+            return
+
+        def decidir(respuesta: str) -> None:
+            if respuesta == "guardar":
+                self.guardar(despues=seguir)
+            elif respuesta == "descartar":
+                seguir()
+
+        self._dialogo = preguntar_si_guardar(self, motivo, decidir)
+
+    def _abrir(self, charla_id: int) -> None:
+        abierta = self.charla.abrir(charla_id)
+        if abierta is None:
+            self._avisar("No se pudo abrir esa charla.")
+            return
+        self._vaciar_la_vista()
+        for entrada in abierta.entradas:
+            self._lista.append(_widget_para(entrada))
+        self._siguiendo = True
+        GLib.idle_add(_una_vez(self._ir_al_final))
+
+    def _renombrar(self, charla_id: int) -> None:
+        actual = next((c for c in self.charla.listar() if c.id == charla_id), None)
+        if actual is None:
+            return
+
+        def renombrar(nombre: str) -> None:
+            self.charla.renombrar(charla_id, nombre)
+            self._refrescar_panel()
+            self._actualizar_titulo()
+
+        self._dialogo = pedir_nombre(
+            self, "Renombrar la charla", actual.nombre, "Renombrar", renombrar
+        )
+
+    def _borrar(self, charla_id: int) -> None:
+        actual = next((c for c in self.charla.listar() if c.id == charla_id), None)
+        if actual is None:
+            return
+
+        def borrar() -> None:
+            self.charla.borrar(charla_id)
+            self._refrescar_panel()
+            self._actualizar_titulo()
+            self._avisar(f"Borrada: «{actual.nombre}»")
+
+        self._dialogo = confirmar_borrado(self, actual.nombre, borrar)
+
+    def _cambiar_autoguardado(self, activo: bool) -> None:
+        if activo == self.charla.autoguardado:
+            return
+        self.charla.autoguardado = activo
+        self._config = replace(
+            self._config, charlas=replace(self._config.charlas, autoguardado=activo)
+        )
+        configuracion.guardar(self._config)
+        # Al prenderlo, lo que ya se habló también queda guardado.
+        if activo and self.charla.sin_guardar and not self.charla.ocupada:
+            self._guardar_con(None, None)
+        self._actualizar_titulo()
+
+    def _refrescar_panel(self) -> None:
+        self.panel.mostrar(self.charla.listar(), self.charla.id)
+
+    def _avisar(self, texto: str) -> None:
+        self._avisos.add_toast(Adw.Toast(title=texto))
+
+    def _al_tocar_enviar(self) -> None:
+        if self.charla.ocupada:
+            self.charla.cortar()
+            return
+        buffer = self._texto.get_buffer()
+        texto = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
+        if self.enviar(texto):
+            buffer.set_text("")
+
+    def _al_apretar_en_el_texto(self, _control, tecla: int, _codigo: int, estado) -> bool:
+        if tecla in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
+            if estado & (Gdk.ModifierType.SHIFT_MASK | Gdk.ModifierType.CONTROL_MASK):
+                # Shift+Enter y Ctrl+Enter saltan de línea, como en Cece Personalizada.
+                self._texto.get_buffer().insert_at_cursor("\n")
+                return True
+            # Con Cece ocupada, Enter no hace nada: cortar es con Esc o el botón.
+            if not self.charla.ocupada:
+                self._al_tocar_enviar()
+            return True
+        if tecla == Gdk.KEY_Escape and self.charla.ocupada:
+            self.charla.cortar()
+            return True
+        if tecla in (Gdk.KEY_Page_Up, Gdk.KEY_Page_Down, Gdk.KEY_KP_Page_Up, Gdk.KEY_KP_Page_Down):
+            # El foco está en la caja de texto, pero lo que se quiere mover es la
+            # charla: en una caja de una o dos líneas, Page Up no tiene sentido.
+            self.desplazar_una_pagina(tecla in (Gdk.KEY_Page_Down, Gdk.KEY_KP_Page_Down))
+            return True
+        return False
+
+    def desplazar_una_pagina(self, hacia_abajo: bool) -> None:
+        ajuste = self._desplazable.get_vadjustment()
+        paso = ajuste.get_page_size() * 0.9
+        destino = ajuste.get_value() + (paso if hacia_abajo else -paso)
+        fin = ajuste.get_upper() - ajuste.get_page_size()
+        ajuste.set_value(max(0.0, min(destino, fin)))
+
+    def _al_cambiar_texto(self) -> None:
+        vacia = self._texto.get_buffer().get_char_count() == 0
+        self._sugerencia.set_visible(vacia)
+        if vacia:
+            # Vacía no hace falta medir: vuelve a una línea en el acto.
+            self._ajustar_alto_del_texto()
+            return
+        # El alto del texto se mide un momento después: GTK acomoda las líneas
+        # en segundo plano, y medido en el acto da el alto de antes del cambio.
+        # Con la máquina ocupada ese momento se estira, así que se mide dos veces.
+        if not self._ajuste_pendiente:
+            self._ajuste_pendiente = True
+            GLib.timeout_add(30, self._ajustar_alto_del_texto)
+            GLib.timeout_add(300, self._ajustar_alto_del_texto)
+
+    def _ajustar_alto_del_texto(self) -> bool:
+        """Hasta el tope, la caja crece con el texto; pasado el tope, se desplaza."""
+        self._ajuste_pendiente = False
+        # Un control programado antes de borrar todo puede llegar después: la
+        # caja vacía se mira en el momento, no se confía en lo medido.
+        if self._texto.get_buffer().get_char_count() == 0:
+            alto = _ALTO_DE_UNA_LINEA
+        else:
+            ancho = self._texto.get_width() or -1
+            alto = self._texto.measure(Gtk.Orientation.VERTICAL, ancho)[1]
+        alto = max(_ALTO_DE_UNA_LINEA, min(alto, ALTO_MAXIMO_DEL_TEXTO))
+        self._desplazable_del_texto.set_min_content_height(alto)
+        return False
+
+    def _al_cerrar(self, _ventana) -> bool:
+        if not self._cierre_resuelto and not self.charla.ocupada:
+
+            def cerrar_de_verdad() -> None:
+                self._cierre_resuelto = True
+                self.close()
+
+            if self.charla.sin_guardar and self.charla.entradas:
+                self._antes_de_dejar_la_charla("salís", cerrar_de_verdad)
+                return True  # se frena el cierre hasta que se decida
+        # Si había una contraseña pendiente, se cancela: nada queda autorizado
+        # por cerrar la ventana.
+        self.charla.cerrar()
+        self._historial.cerrar()
+        return False
+
+    # --- Lo que cuenta la charla (ya en el hilo de la interfaz) ----------------
+
+    def agregar(self, entrada: Entrada) -> None:
+        self._quitar_bienvenida()
+        if entrada.quien is Quien.ACCION:
+            self._quitar_tarjeta()
+        self._agregar_al_final(_widget_para(entrada))
+        self._actualizar_titulo()
+
+    def empezar_respuesta(self) -> None:
+        self._mensaje_actual = MensajeDeCece()
+        self._agregar_al_final(self._mensaje_actual)
+
+    def escribir(self, fragmento: str) -> None:
+        if self._mensaje_actual is not None:
+            self._mensaje_actual.agregar(fragmento)
+
+    def descartar_respuesta(self) -> None:
+        """El programa le insistió al modelo: lo que venía escribiendo no vale."""
+        mensaje, self._mensaje_actual = self._mensaje_actual, None
+        if mensaje is not None and mensaje.get_parent() is not None:
+            self._lista.remove(mensaje)
+        self._mostrar_pensando(self.charla.estado is Estado.PENSANDO)
+
+    def terminar_respuesta(self, entrada: Entrada) -> None:
+        mensaje, self._mensaje_actual = self._mensaje_actual, None
+        if mensaje is None:
+            return
+        if entrada.texto:
+            mensaje.terminar(entrada.texto)
+        else:
+            self._lista.remove(mensaje)
+        self._mostrar_pensando(self.charla.estado is Estado.PENSANDO)
+
+    def pedir_confirmacion(self, pedido: PedidoConfirmacion) -> None:
+        self._mostrar_pensando(False)
+        if self._tarjeta is not None:
+            self._tarjeta.actualizar(pedido)
+            return
+        self._tarjeta = TarjetaDeConfirmacion(pedido, self.charla.responder_confirmacion)
+        self._agregar_al_final(self._tarjeta)
+        # La tarjeta hay que verla sí o sí: se baja hasta ella aunque se hubiera
+        # subido, una vez que GTK la ubicó (antes su lugar todavía es 0, arriba).
+        self._siguiendo = True
+        GLib.timeout_add(50, _una_vez(self._bajar_a_la_tarjeta))
+
+    def _bajar_a_la_tarjeta(self) -> None:
+        self._ir_al_final()
+        if self._tarjeta is not None:
+            self._tarjeta.enfocar()
+
+    def cambiar_estado(self, estado: Estado) -> None:
+        self._actualizar_estado(estado)
+
+    # --- Internos ---------------------------------------------------------------
+
+    def _actualizar_titulo(self) -> None:
+        """La charla abierta en el título; en el subtítulo, el estado y si falta guardar."""
+        self._titulo.set_title(self.charla.nombre or "Charla nueva")
+        partes = [self.charla.estado.value]
+        if self.charla.estado is Estado.LISTA and self._preparando:
+            partes = ["Preparando el modelo…"]
+        partes.append(self._config.cerebro.modelo)
+        if self.charla.sin_guardar and self.charla.entradas and not self.charla.autoguardado:
+            partes.append("sin guardar")
+        self._titulo.set_subtitle(" · ".join(partes))
+        libre = not self.charla.ocupada
+        for nombre in ("guardar",):
+            accion = self.lookup_action(nombre)
+            if accion is not None:
+                accion.set_enabled(libre and bool(self.charla.entradas) and self.charla.sin_guardar)
+
+    def _actualizar_estado(self, estado: Estado) -> None:
+        ocupada = estado is not Estado.LISTA
+        if not ocupada:
+            # Con autoguardado, la charla se acaba de guardar: el panel lo muestra.
+            self._refrescar_panel()
+        self._actualizar_titulo()
+        for nombre in ("nueva-charla", "abrir-charla", "borrar-charla"):
+            accion = self.lookup_action(nombre)
+            if accion is not None:
+                accion.set_enabled(not ocupada)
+        if ocupada:
+            self._enviar.set_icon_name("media-playback-stop-symbolic")
+            self._enviar.set_tooltip_text("Cortar (Esc)")
+            self._enviar.remove_css_class("suggested-action")
+            self._enviar.add_css_class("destructive-action")
+        else:
+            self._enviar.set_icon_name("go-up-symbolic")
+            self._enviar.set_tooltip_text("Enviar (Enter) · Shift+Enter salta de línea")
+            self._enviar.remove_css_class("destructive-action")
+            self._enviar.add_css_class("suggested-action")
+            self._quitar_tarjeta()
+        self._mostrar_pensando(estado is Estado.PENSANDO and self._mensaje_actual is None)
+        if not ocupada:
+            self._texto.grab_focus()
+
+    def _mostrar_pensando(self, si: bool) -> None:
+        if self._pensando.get_parent() is not None:
+            self._lista.remove(self._pensando)
+        if si:
+            self._agregar_al_final(self._pensando)
+
+    def _agregar_al_final(self, widget: Gtk.Widget) -> None:
+        # El indicador de «pensando» siempre queda último.
+        if widget is not self._pensando and self._pensando.get_parent() is not None:
+            self._lista.remove(self._pensando)
+            self._lista.append(widget)
+            self._lista.append(self._pensando)
+        else:
+            self._lista.append(widget)
+
+    def _quitar_tarjeta(self) -> None:
+        if self._tarjeta is not None:
+            self._lista.remove(self._tarjeta)
+            self._tarjeta = None
+
+    def _quitar_bienvenida(self) -> None:
+        if self._bienvenida is not None:
+            self._lista.remove(self._bienvenida)
+            self._bienvenida = None
+
+    def _al_desplazar(self, ajuste: Gtk.Adjustment) -> None:
+        if self._desplazando_yo:
+            return
+        fin = ajuste.get_upper() - ajuste.get_page_size()
+        self._siguiendo = ajuste.get_value() >= fin - _PEGADO_AL_FINAL
+
+    def _al_crecer(self, _ajuste: Gtk.Adjustment) -> None:
+        if self._siguiendo:
+            self._ir_al_final()
+
+    def _ir_al_final(self) -> None:
+        ajuste = self._desplazable.get_vadjustment()
+        self._desplazando_yo = True
+        try:
+            ajuste.set_value(ajuste.get_upper() - ajuste.get_page_size())
+        finally:
+            self._desplazando_yo = False
+
+    def _precargar(self) -> None:
+        error = self.charla.precargar()
+        GLib.idle_add(self._precarga_terminada, error)
+
+    def _precarga_terminada(self, error: str) -> bool:
+        self._preparando = False
+        if error:
+            self.agregar(Entrada(Quien.AVISO, error))
+        self._actualizar_estado(self.charla.estado)
+        return False
+
+
+def _widget_para(entrada: Entrada) -> Gtk.Widget:
+    if entrada.quien is Quien.USUARIO:
+        return MensajeDelUsuario(entrada)
+    if entrada.quien is Quien.CECE:
+        return MensajeDeCece(entrada)
+    if entrada.quien is Quien.ACCION:
+        return LineaDeAccion(entrada)
+    return Aviso(entrada)
+
+
+def _una_vez(funcion: Callable[[], None]) -> Callable[[], bool]:
+    """Para `GLib.idle_add`, que repite mientras la función devuelva True."""
+
+    def correr() -> bool:
+        funcion()
+        return False
+
+    return correr
+
+
+def _menu_principal() -> Gio.Menu:
+    menu = Gio.Menu()
+    menu.append("Nueva charla", "win.nueva-charla")
+    menu.append("Guardar la charla", "win.guardar")
+    menu.append("Charlas guardadas", "win.mostrar-charlas")
+    menu.append(f"Acerca de {APP_TITULO}", "app.acerca-de")
+    menu.append("Salir", "app.salir")
+    return menu
+
+
+class _OyenteGtk:
+    """Lleva cada aviso de la charla al hilo de la interfaz, en orden."""
+
+    def __init__(self, ventana: VentanaDeCharla) -> None:
+        self._ventana = ventana
+
+    def _en_la_interfaz(self, funcion: Callable[..., None], *argumentos: object) -> None:
+        def correr() -> bool:
+            funcion(*argumentos)
+            return False
+
+        GLib.idle_add(correr)
+
+    def al_agregar(self, entrada: Entrada) -> None:
+        self._en_la_interfaz(self._ventana.agregar, entrada)
+
+    def al_empezar_respuesta(self) -> None:
+        self._en_la_interfaz(self._ventana.empezar_respuesta)
+
+    def al_escribir(self, fragmento: str) -> None:
+        self._en_la_interfaz(self._ventana.escribir, fragmento)
+
+    def al_terminar_respuesta(self, entrada: Entrada) -> None:
+        self._en_la_interfaz(self._ventana.terminar_respuesta, entrada)
+
+    def al_descartar_respuesta(self) -> None:
+        self._en_la_interfaz(self._ventana.descartar_respuesta)
+
+    def al_pedir_confirmacion(self, pedido: PedidoConfirmacion) -> None:
+        self._en_la_interfaz(self._ventana.pedir_confirmacion, pedido)
+
+    def al_cambiar_estado(self, estado: Estado) -> None:
+        self._en_la_interfaz(self._ventana.cambiar_estado, estado)

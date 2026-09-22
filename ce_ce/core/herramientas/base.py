@@ -12,6 +12,7 @@ llama. Todo lo que hace falta para decidir vive acá, en código:
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Literal
@@ -46,6 +47,13 @@ class Herramienta:
     parametros: tuple[Parametro, ...] = ()
     destructiva: bool = True
     describir: Callable[..., str] | None = field(default=None)
+    # Expresiones de un pedido directo de esta acción («eliminá…», «creá…»), en
+    # minúsculas y sin tildes. Si el usuario lo pidió así y el modelo cerró el
+    # turno sin llamarla, el agente le insiste una vez (agente.py).
+    disparadores: tuple[str, ...] = ()
+
+    def la_piden(self, texto_plano: str) -> bool:
+        return any(re.search(patron, texto_plano) for patron in self.disparadores)
 
     def esquema(self) -> dict[str, Any]:
         """La descripción en el formato de herramientas que entienden Ollama y OpenAI."""

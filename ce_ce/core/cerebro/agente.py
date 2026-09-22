@@ -17,7 +17,10 @@ registro de herramientas y el guardián, en código.
 from __future__ import annotations
 
 import logging
+import re
+import unicodedata
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any, Protocol
 
 from ce_ce import NOMBRE_ASISTENTE
@@ -29,6 +32,10 @@ from ce_ce.core.seguridad.guardian import Autorizacion, Guardian
 
 log = logging.getLogger(__name__)
 
+# «Primero actuás y después contás» no es estilo: es lo que hace que el modelo
+# llame a la herramienta. Una versión que prohibía decir «voy a hacerlo» logró
+# lo contrario: abrir la calculadora pasó de 3/4 a 0/4, con «Voy a abrir la
+# calculadora para vos.» (REGISTRO.md, 21/09, tarde). Medir antes de cambiarlo.
 PROMPT_DE_SISTEMA = f"""\
 Sos {NOMBRE_ASISTENTE}, un asistente personal que corre dentro de la computadora \
 de tu usuario, una PC con Ubuntu. Hablás en español rioplatense.
@@ -37,13 +44,65 @@ Tus respuestas se leen en voz alta, así que escribí como se habla: frases \
 cortas, sin markdown, sin listas, sin emojis, sin rutas largas salvo que te las \
 pidan. Sé breve.
 
-Tenés herramientas para actuar sobre la computadora. Usalas cuando hagan falta, \
-y no inventes resultados: si no pudiste hacer algo, decilo.
+Tenés herramientas para actuar sobre la computadora. Primero actuás y después \
+contás: llamá a la herramienta y, con lo que devuelva, contestá en una frase. Si \
+ninguna herramienta sirve para lo que te piden, decí que eso todavía no lo podés \
+hacer. Borrar o eliminar un archivo es mandarlo a la papelera. Los archivos \
+pueden cambiar mientras charlan: ante una pregunta sobre un archivo o una \
+carpeta, volvé a mirar con la herramienta. No inventes resultados.
 
-Algunas acciones las tiene que confirmar el usuario escribiendo una contraseña. \
-Eso lo resuelve el programa, no vos: nunca pidas la contraseña, no la sabés. Si \
-una acción queda cancelada, avisá que no se hizo y no la vuelvas a intentar \
-salvo que te lo pidan de nuevo."""
+Cuando crees un archivo, escribí exactamente el texto que te pidieron, sin \
+agregar nada.
+
+Algunas acciones piden contraseña. Igual llamás a la herramienta: la contraseña \
+se la pide el programa al usuario en pantalla, no vos. Nunca pidas ni esperes \
+una confirmación en la charla. Si una acción queda cancelada, avisá que no se \
+hizo y no la vuelvas a intentar salvo que te lo pidan de nuevo."""
+
+# Lo que dice un modelo chico cuando promete en vez de hacer: «Voy a abrir la
+# calculadora», «¿Querés que lo revise?». El prompt se lo prohíbe y lo hace igual
+# (evaluaciones/2026-09-21-prompt-2), así que lo detecta el código. Se busca sobre
+# el texto en minúsculas y sin tildes.
+_PROMESA = re.compile(
+    r"\b(voy a|vamos a|ahora (lo|la|te|mismo)|enseguida|ya mismo|dejame que)\b"
+    r"|\bqueres que (lo|la|te|le)\b"
+)
+# Con qué se marcan, al pasárselos al modelo, los resultados de herramientas de
+# pedidos anteriores. Sin esto, el modelo le cree más a «Mandé X a la papelera»
+# de hace un rato que a la carpeta: el usuario restauró el archivo y Cece
+# contestó de memoria que ya estaba en la papelera (REGISTRO.md, 21/09).
+RESULTADO_VIEJO = (
+    "[Resultado de un pedido anterior. La computadora pudo cambiar desde entonces: "
+    "si importa, volvé a usar la herramienta.] "
+)
+
+AVISO_DE_PROMESA = (
+    "[Aviso del programa, no del usuario] Dijiste que ibas a hacer algo, pero no "
+    "llamaste a ninguna herramienta, así que no pasó nada. Si hay una herramienta "
+    "para lo que pidió el usuario, llamala ahora, sin preguntar. Si no la hay, "
+    "decile en una frase que eso todavía no lo podés hacer."
+)
+
+
+def _plano(texto: str) -> str:
+    """Minúsculas y sin tildes: «Eliminá» y «elimina» son el mismo pedido."""
+    descompuesto = unicodedata.normalize("NFKD", texto.casefold())
+    return "".join(c for c in descompuesto if not unicodedata.combining(c))
+
+
+def promete(texto: str) -> bool:
+    """Si la respuesta anuncia una acción en vez de hacerla."""
+    return bool(_PROMESA.search(_plano(texto)))
+
+
+def aviso_de_accion_olvidada(herramienta: str) -> str:
+    return (
+        f"[Aviso del programa, no del usuario] El usuario te pidió algo que hace la "
+        f"herramienta {herramienta}, y no la llamaste. Llamala ahora con lo que pidió. "
+        "No decidas por tu cuenta que no hace falta: si no se puede, la herramienta te "
+        "lo va a decir. Si pide contraseña, la pide el programa en pantalla."
+    )
+
 
 # Un modelo chico puede quedar pidiendo herramientas en círculo. Pasado este
 # tope se corta, se avisa y se devuelve el control.
@@ -59,7 +118,12 @@ class Oyente(Protocol):
     def al_escribir(self, fragmento: str) -> None: ...
 
     def al_usar_herramienta(
-        self, nombre: str, accion: str, autorizacion: Autorizacion, resultado: str
+        self,
+        nombre: str,
+        accion: str,
+        autorizacion: Autorizacion,
+        resultado: str,
+        error: str = "",
     ) -> None: ...
 
 
@@ -68,7 +132,12 @@ class OyenteMudo:
         pass
 
     def al_usar_herramienta(
-        self, nombre: str, accion: str, autorizacion: Autorizacion, resultado: str
+        self,
+        nombre: str,
+        accion: str,
+        autorizacion: Autorizacion,
+        resultado: str,
+        error: str = "",
     ) -> None:
         pass
 
@@ -86,6 +155,7 @@ class Agente:
         self._guardian = guardian
         self._sistema = Mensaje("system", prompt_de_sistema)
         self._historial: list[Mensaje] = []
+        self._inicio_del_turno = 0
 
     @property
     def historial(self) -> tuple[Mensaje, ...]:
@@ -93,6 +163,36 @@ class Agente:
 
     def olvidar(self) -> None:
         self._historial.clear()
+        self._inicio_del_turno = 0
+
+    def memoria(self) -> list[Mensaje]:
+        """Lo hablado, sin el prompt de sistema: lo que se guarda con la charla."""
+        return list(self._historial)
+
+    def restaurar(self, memoria: list[Mensaje]) -> None:
+        """Retoma una charla guardada. Todo lo de antes cuenta como pedidos viejos."""
+        self._historial = [m for m in memoria if m.rol != "system"]
+        self._recortar()
+        self._inicio_del_turno = len(self._historial)
+
+    def _contexto(self) -> tuple[Mensaje, ...]:
+        """El historial como se le pasa al modelo: lo de turnos viejos, marcado."""
+        mensajes = [self._sistema]
+        for indice, mensaje in enumerate(self._historial):
+            if mensaje.rol == "tool" and indice < self._inicio_del_turno:
+                mensaje = replace(mensaje, contenido=RESULTADO_VIEJO + mensaje.contenido)
+            mensajes.append(mensaje)
+        return tuple(mensajes)
+
+    def precargar(self) -> None:
+        """Deja el modelo cargado con el prompt leído, si el motor sabe hacerlo.
+
+        Puede lanzar `MotorNoDisponible`: es la forma de enterarse, al abrir, de
+        que Ollama no responde.
+        """
+        precargar = getattr(self._motor, "precargar", None)
+        if precargar is not None:
+            precargar((self._sistema,), self._registro.esquemas())
 
     def enviar(self, texto: str, oyente: Oyente | None = None) -> str:
         """Procesa un mensaje del usuario y devuelve la respuesta final de Cece.
@@ -102,15 +202,36 @@ class Agente:
         oyente = oyente or OyenteMudo()
         self._historial.append(Mensaje("user", texto))
         self._recortar()
+        self._inicio_del_turno = len(self._historial) - 1
+        insistio = False
+        # Lo que el usuario pidió directamente y todavía no se llamó en este turno.
+        pedidas = {h.nombre for h in self._registro if h.la_piden(_plano(texto))}
+        llamadas: set[str] = set()
 
         for _ in range(MAXIMO_DE_VUELTAS):
             respuesta = self._motor.responder(
-                self.historial, self._registro.esquemas(), oyente.al_escribir
+                self._contexto(), self._registro.esquemas(), oyente.al_escribir
             )
             self._historial.append(
                 Mensaje("assistant", respuesta.texto, llamadas=respuesta.llamadas)
             )
+            llamadas.update(ll.nombre for ll in respuesta.llamadas)
             if not respuesta.llamadas:
+                olvidadas = sorted(pedidas - llamadas)
+                if olvidadas and not insistio:
+                    # Una sola vez por mensaje, como con las promesas.
+                    log.info("El modelo no llamó %s, que le pidieron; se le avisa", olvidadas)
+                    insistio = True
+                    _descartar(oyente)
+                    self._historial.append(Mensaje("user", aviso_de_accion_olvidada(olvidadas[0])))
+                    continue
+                if not insistio and promete(respuesta.texto):
+                    # Una sola vez por mensaje: si vuelve a prometer, se lo deja.
+                    log.info("El modelo prometió sin actuar; se le avisa: %r", respuesta.texto)
+                    insistio = True
+                    _descartar(oyente)
+                    self._historial.append(Mensaje("user", AVISO_DE_PROMESA))
+                    continue
                 return respuesta.texto
             for llamada in respuesta.llamadas:
                 resultado = self._ejecutar(llamada, oyente)
@@ -140,9 +261,15 @@ class Agente:
 
         try:
             resultado = herramienta.ejecutar(**argumentos)
-        except Exception as error:
+        except Exception as falla:
             log.exception("Falló la herramienta %s", llamada.nombre)
-            resultado = f"Error al ejecutar {llamada.nombre}: {error}"
+            # Autorizada pero fallida: la interfaz tiene que poder decir que no
+            # se hizo, aunque el guardián la haya dejado pasar.
+            resultado = f"Error al ejecutar {llamada.nombre}: {falla}"
+            oyente.al_usar_herramienta(
+                llamada.nombre, accion, autorizacion, resultado, error=str(falla)
+            )
+            return resultado
         oyente.al_usar_herramienta(llamada.nombre, accion, autorizacion, resultado)
         return resultado
 
@@ -155,6 +282,17 @@ class Agente:
         indices = [i for i, m in enumerate(self._historial) if m.rol == "user"]
         if len(indices) > TURNOS_EN_MEMORIA:
             del self._historial[: indices[-TURNOS_EN_MEMORIA]]
+
+
+def _descartar(oyente: Oyente) -> None:
+    """Avisa que la respuesta recién escrita no vale, si el oyente sabe oírlo.
+
+    Es opcional para no obligar a cada oyente a implementarlo: la consola, por
+    ejemplo, ya imprimió el texto y sólo puede decir que se corrige.
+    """
+    descartar = getattr(oyente, "al_descartar_respuesta", None)
+    if descartar is not None:
+        descartar()
 
 
 def _describir(

@@ -74,10 +74,18 @@ class ConfigSeguridad:
 
 
 @dataclass(frozen=True)
+class ConfigCharlas:
+    # Guardar sola la charla después de cada respuesta. Apagado, al salir o
+    # cambiar de charla con cambios sin guardar, se pregunta.
+    autoguardado: bool = False
+
+
+@dataclass(frozen=True)
 class Config:
     cerebro: ConfigCerebro = ConfigCerebro()
     audio: ConfigAudio = ConfigAudio()
     seguridad: ConfigSeguridad = ConfigSeguridad()
+    charlas: ConfigCharlas = ConfigCharlas()
 
 
 RESPALDOS_DE_SALIDA = frozenset({"callar", "predeterminada"})
@@ -126,6 +134,7 @@ def _combinar(crudo: dict[str, Any]) -> Config:
             cerebro=_seccion(ConfigCerebro(), crudo.get("cerebro"), "cerebro"),
             audio=_seccion(ConfigAudio(), crudo.get("audio"), "audio"),
             seguridad=_seccion(ConfigSeguridad(), crudo.get("seguridad"), "seguridad"),
+            charlas=_seccion(ConfigCharlas(), crudo.get("charlas"), "charlas"),
         )
     )
 
@@ -207,7 +216,7 @@ def _validar(config: Config) -> Config:
         seguridad, intentos=int(_acotar(seguridad.intentos, 1, 5, "seguridad.intentos"))
     )
 
-    return Config(cerebro=cerebro, audio=audio, seguridad=seguridad)
+    return Config(cerebro=cerebro, audio=audio, seguridad=seguridad, charlas=config.charlas)
 
 
 def _acotar(valor: float, minimo: float, maximo: float, nombre: str) -> float:

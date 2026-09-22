@@ -251,7 +251,13 @@ si_falta_la_salida = "callar"                   # o "predeterminada"
 - Las acciones (y las canceladas, tachadas) quedan en la transcripción.
 - Mientras hay una confirmación abierta, el resto del chat espera: no se
   procesan otros mensajes hasta resolverla.
-- La transcripción se guarda en SQLite (`historial.sqlite3`, en `XDG_DATA_HOME`).
+- Se ve sólo la charla en curso. Las **guardadas** están en un panel lateral
+  (F9): se retoman con su transcripción y con la memoria de Cece, se renombran
+  y se borran. Guardar es con Ctrl+S (pide nombre la primera vez); con el
+  **autoguardado** prendido se guarda sola después de cada respuesta. Sin
+  autoguardado, salir o cambiar de charla con cambios pendientes pregunta.
+  Pensado para pocas charlas, una por trabajo. SQLite, `historial.sqlite3` en
+  `XDG_DATA_HOME`; lo no guardado nunca llega al disco.
 
 ---
 
@@ -271,9 +277,15 @@ verdad:
   `qwen3:4b-instruct` (REGISTRO.md, 21/09/2026). Los tres criterios de arriba,
   comprobados con él en la consola real.
 
-**Fase 2 — La ventana.** Chat GTK4/libadwaita como el de §8: transcripción con
+**Fase 2 — La ventana. HECHA.** Chat GTK4/libadwaita como el de §8: transcripción con
 origen, streaming, tarjeta de confirmación con `Gtk.PasswordEntry`, indicador de
 estado, historial en SQLite. La consola queda detrás de `ce-ce --consola`.
+Además: cortar una respuesta (Esc o el botón, que pasa a «cortar»), «Nueva
+charla» (Ctrl+N), el modelo precargado al abrir, y las acciones que se
+autorizaron pero fallaron marcadas como no hechas. Comprobada con
+`scripts/prueba_ventana.py` (23 comprobaciones, en los dos temas) y de punta a
+punta con el modelo real. El indicador de la salida de audio queda para la
+Fase 3, y el micrófono está en la barra pero desactivado hasta la 4.
 
 **Fase 3 — La boca.** Piper leyendo la respuesta **por frases, mientras se
 genera** (`frases.py` de Cece Personalizada). Salida de audio elegible (§7) con

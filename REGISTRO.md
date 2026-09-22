@@ -129,3 +129,151 @@ Lo que se aprendió, más allá del ganador:
 Pendiente para cerrar la Fase 1:
 
 - [x] Primer commit (`6c9be02`).
+
+## 21 de septiembre de 2026 (tarde) — la Fase 2, la ventana
+
+`uv run ce-ce` abre ahora la ventana de charla (la consola, con `--consola`).
+Lo nuevo en el core, sin GTK y con tests: `charla.py` (junta agente,
+transcripción e historial y deja cortar), `historial.py` (SQLite) y
+`seguridad/puente.py` (la contraseña cruzando del hilo de la interfaz al del
+agente). En la interfaz: burbujas con el origen ⌨/🎤 y la hora, la respuesta
+escribiéndose en vivo, la línea de cada acción (tachada si no se hizo, con el
+motivo), la tarjeta de contraseña con `Gtk.PasswordEntry` (avisa si hay letras
+sin gastar un intento, y si el teclado numérico está sin Bloq Num), cortar con
+Esc, «Nueva charla» con Ctrl+N, y las charlas anteriores atenuadas arriba.
+
+Al abrir, el modelo se precarga con el prompt en segundo plano: la primera
+pregunta no paga los ~5 s de leerlo, y si Ollama no responde se avisa en el acto.
+
+Probado: 89 tests, `scripts/prueba_ventana.py` (23 comprobaciones sobre la
+ventana de verdad, en tema claro y oscuro, con capturas) y de punta a punta con
+`qwen3:4b-instruct`: la hora en 4,5 s; «mandá a la papelera…» mostró la tarjeta
+en 3,4 s y, con la contraseña, movió el archivo.
+
+Lo que apareció probando, ya arreglado:
+
+- Una acción autorizada que falla figuraba con ✓. Ahora queda tachada con el
+  motivo («no se hizo (falló: …)»), también en el historial (columna nueva,
+  con migración para bases viejas).
+- Las acciones inofensivas se mostraban con el nombre técnico
+  (`fecha_y_hora()`); ahora cada herramienta se describe en castellano.
+- La caja para escribir medía el doble de lo necesario y la sugerencia quedaba
+  desalineada del cursor (ver CLAUDE.md, «Trampas»).
+- Con Ce.Ce abierto, las pruebas le pasaban el control a esa ventana.
+
+### La primera prueba a mano, y lo que destapó
+
+Probando la ventana aparecieron cinco problemas; ninguno lo agarraban los tests:
+
+1. **Desplazarse era raro, y Page Up/Down no hacían nada.** Las teclas le
+   llegaban a la caja de texto, que tiene el foco. Ahora mueven la charla. Y el
+   seguimiento de lo último que llega sólo se apaga si la persona sube, nunca
+   por un desplazamiento de la propia ventana.
+2. **«Creá un archivo» → «voy a crear el archivo…», y nada.** No existía
+   ninguna herramienta para crear archivos, y el modelo, en vez de decirlo,
+   prometía. Se sumaron `crear_archivo` (nunca sobrescribe; sólo en la carpeta
+   personal y nunca en algo oculto, porque un archivo en `~/.config/autostart`
+   se ejecutaría solo) y `leer_archivo`.
+3. **«Eliminá el archivo» no lo conectaba con la papelera.** La descripción de
+   la herramienta y el prompt ahora dicen que borrar es mandar a la papelera.
+4. **Con el archivo restaurado, contestaba de memoria («ya lo mandé»).** El
+   prompt le pide volver a mirar siempre.
+5. **Prometía en vez de hacer** («Voy a abrir la calculadora para vos.»).
+
+El primer intento de prompt, que prohibía justamente esas frases, empeoró
+«abrir» de 3/4 a 0/4. Midiendo tres versiones contra tres pedidos, la que ganó
+(12/12) es «primero actuás y después contás». Y como un modelo de 4B no siempre
+obedece, `agente.promete()` detecta en código la promesa sin herramienta y le
+insiste una vez, sin que se vea en la charla.
+
+A la evaluación se le sumaron esos cinco casos (crear, eliminar, sin promesas,
+archivo restaurado, volver a mirar). Resultado, `evaluaciones/2026-09-21-tarde/`:
+
+| | Casos | Acierto | Mediana por turno |
+|---|---|---|---|
+| Anoche | 22 × 3 | 100 % | 5,9 s |
+| Primer prompt nuevo | 27 × 3 | 89 % (abrir 0 %, releer 0 %) | 7,1 s |
+| **Prompt final + insistencia** | 27 × 3 | **100 %** | 7,4 s |
+
+Dos veces el que estaba mal era el simulador de la evaluación, no Cece: una
+carpeta simulada sin el archivo que se pedía borrar hacía que Cece, prudente,
+dijera que no lo encontraba.
+
+### La segunda prueba a mano: todavía no
+
+Crear, leer y eliminar anduvieron. Lo que falló, con el archivo restaurado **sin
+avisarle a Cece** (el caso de la tarde lo avisaba, y por eso pasaba):
+
+- Contestó de memoria «ya estaba en la papelera» sin mirar; después miró, vio
+  el archivo, y aun así no lo borró («no se eliminó porque ya estaba en la
+  papelera»).
+- Creyó que necesitaba permiso escrito en la charla («no puedo eliminar sin que
+  el usuario confirme») y no se destrabó ni con «te confirmo que lo elimines».
+- Al crear, agregó texto: «Hola que tal como te va?» en vez de «hola que tal».
+
+Arreglos, los tres en código porque el prompt solo no alcanzaba:
+
+1. **Los resultados de herramientas de pedidos anteriores le llegan al modelo
+   marcados** («Resultado de un pedido anterior. La computadora pudo
+   cambiar…»). El historial propio no se toca.
+2. **Cada herramienta declara con qué pedidos se la invoca** (`disparadores`:
+   «eliminá», «borralo», «mandalo a la papelera»…). Si se la pidió así y el
+   modelo cerró el turno sin llamarla, se le insiste una vez. La contraseña
+   sigue siendo la barrera: un falso positivo sólo muestra la tarjeta.
+3. El prompt dice que una acción con contraseña igual se llama (la pide el
+   programa en pantalla) y que al crear se escribe exactamente lo pedido.
+
+Además, la línea de «Crear el archivo…» muestra lo que se escribió: el modelo a
+veces convierte «hola que tal» en «holas que tal» (2 de cada 8 veces; bajar la
+temperatura a 0,1 no lo cambia de forma medible: 7/8 contra 6/8).
+
+Evaluación con los casos nuevos (restaurado sin aviso, «te confirmo», crear sin
+comillas), `evaluaciones/2026-09-21-tarde/`: **88/90 (97,8 %)**; las dos fallas
+son el «holas». Restaurado sin aviso y «te confirmo», 3/3.
+
+**La latencia de esa corrida (13,1 s de mediana) no es comparable**: la
+notebook estaba a batería, con la CPU a ~1 GHz. Desglosado, leer el prompt
+tarda 0,2 s (está en caché) y escribir va a 5,5 tokens/s, contra ~15 enchufada.
+A batería, Cece tarda el triple.
+
+### La tercera prueba a mano, y las charlas guardadas
+
+Anduvo el borrado repetido. Quedaban dos cosas, ya arregladas:
+
+- **La tarjeta de la contraseña mandaba la vista arriba de todo.** No se pudo
+  reproducir en la prueba automática (ni con el arreglo quitado), así que se
+  atacó por los dos lados: el `Viewport` ya no sigue al foco, y al aparecer la
+  tarjeta la ventana baja hasta ella sí o sí.
+- **«No se puede eliminar de nuevo» y después lo eliminaba.** Era la
+  insistencia funcionando, con la respuesta equivocada a la vista. Ahora,
+  cuando el programa insiste, esa respuesta se borra de la charla.
+
+El usuario también había visto «Hola que tal. ¿Como andas?» en un archivo que
+Cece creó con «hola que tal.»: la línea de la acción muestra lo que escribió,
+así que el cambio vino de afuera (probablemente editado a mano para probar la
+lectura). No era el modelo.
+
+Pedido del usuario, hecho: **charlas guardadas.** La vista muestra sólo la
+charla en curso; las guardadas están en un panel lateral (F9) y se retoman con
+la transcripción **y la memoria de Cece**, para mantener contextos de trabajo
+distintos. Guardar (Ctrl+S, pide nombre y sugiere el comienzo del primer
+pedido), renombrar, borrar, autoguardado (interruptor en el panel; queda en
+`[charlas] autoguardado` de la configuración) y, sin autoguardado, la pregunta
+«¿Guardar la charla?» al salir o cambiar de charla. Lo no guardado nunca llega
+al disco. Las charlas que la versión anterior guardaba solas se borran al
+migrar la base: eran de prueba.
+
+Probado: 136 tests y `scripts/prueba_ventana.py` con 45 comprobaciones (el
+recorrido entero de guardar, retomar, renombrar, descartar, autoguardar y
+borrar), dos veces seguidas.
+
+Probándolo, el usuario encontró que **ningún botón de los diálogos andaba**
+(guardar desde la cabecera en una charla nueva, «Guardar» y «No guardar» de la
+pregunta), aunque Ctrl+S en una charla ya guardada y el autoguardado sí. Con un
+clic real, libadwaita emite «closed» antes que «response», y el código actuaba
+al cerrarse, sin saber todavía qué se había tocado. La prueba pasaba porque
+emitía «response» a mano, en el orden inverso. Ahora el código actúa con la
+respuesta, un instante después, y la prueba toca los botones de verdad: con el
+código viejo falla, con el nuevo pasa (46 comprobaciones).
+
+El usuario lo probó y anda todo. **Fase 2 cerrada.**

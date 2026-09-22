@@ -166,6 +166,34 @@ class MotorOllama:
             cuerpo.pop("think")
             return self._pedir(cuerpo, al_escribir)
 
+    def precargar(
+        self, mensajes: Sequence[Mensaje], herramientas: Sequence[dict[str, Any]]
+    ) -> None:
+        """Carga el modelo y lee el prompt, para que la primera pregunta no lo pague.
+
+        Leer el prompt con las herramientas cuesta unos cinco segundos en CPU;
+        Ollama guarda lo leído y lo reusa mientras el comienzo no cambie. Se
+        pide un solo token: lo que importa es la lectura, no la respuesta.
+        """
+        cuerpo: dict[str, Any] = {
+            "model": self._modelo,
+            "messages": a_formato_ollama(mensajes),
+            "tools": list(herramientas),
+            "stream": False,
+            "keep_alive": _MANTENER_CARGADO,
+            "options": {
+                "temperature": self._temperatura,
+                "num_ctx": self._contexto,
+                "num_predict": 1,
+            },
+        }
+        if self._pedir_sin_razonar:
+            cuerpo["think"] = False
+        try:
+            self._pedir(cuerpo, lambda _fragmento: None)
+        except _NoSabeRazonar:
+            self._pedir_sin_razonar = False
+
     def razona(self) -> bool:
         """Si hay que retener el texto por si trae razonamiento mezclado.
 

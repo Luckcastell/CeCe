@@ -3,10 +3,11 @@ name = "ce-ce"
 version = "0.1.0"
 description = "Cece: asistente personal por voz y por escrito, con un modelo de IA local"
 requires-python = ">=3.12,<3.14"
-# La Fase 1 sólo necesita la biblioteca estándar para hablar con Ollama. La voz
-# (piper-tts, faster-whisper) y la interfaz (pygobject) se suman en sus fases.
+# Hablar con Ollama sólo necesita la biblioteca estándar. La voz (piper-tts,
+# faster-whisper) se suma en las fases 3 y 4.
 dependencies = [
     "tomli-w>=1.0",
+    "pygobject>=3.58.0",
 ]
 
 [project.scripts]
@@ -52,3 +53,17 @@ files = ["ce_ce", "tests"]
 [[tool.mypy.overrides]]
 module = ["ce_ce.core.*", "ce_ce.sysint.*"]
 strict = true
+
+# PyGObject no publica stubs: los widgets se generan en tiempo de ejecución.
+[[tool.mypy.overrides]]
+module = ["gi.*"]
+ignore_missing_imports = true
+
+# La UI queda fuera del modo estricto, como en Cece Personalizada: heredar de un
+# widget es heredar de Any.
+[[tool.mypy.overrides]]
+module = ["ce_ce.ui.*", "ce_ce.app"]
+disallow_untyped_defs = false
+disallow_subclassing_any = false
+disallow_incomplete_defs = false
+warn_return_any = false

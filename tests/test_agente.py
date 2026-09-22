@@ -5,11 +5,14 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import Any
 
+import pytest
+
 from ce_ce.core.cerebro import agente as modulo_agente
-from ce_ce.core.cerebro.agente import Agente
+from ce_ce.core.cerebro.agente import AVISO_DE_PROMESA, Agente, promete
 from ce_ce.core.cerebro.mensajes import LlamadaHerramienta, Mensaje, Respuesta
 from ce_ce.core.herramientas.base import Herramienta, Parametro
 from ce_ce.core.herramientas.registro import Registro
+from ce_ce.core.herramientas.sistema import MOVER_A_PAPELERA
 from ce_ce.core.seguridad import pin
 from ce_ce.core.seguridad.guardian import Autorizacion, Guardian, PedidoConfirmacion
 
@@ -53,7 +56,12 @@ class Oyente:
         self.texto.append(fragmento)
 
     def al_usar_herramienta(
-        self, nombre: str, accion: str, autorizacion: Autorizacion, resultado: str
+        self,
+        nombre: str,
+        accion: str,
+        autorizacion: Autorizacion,
+        resultado: str,
+        error: str = "",
     ) -> None:
         self.acciones.append((accion, autorizacion))
 
@@ -80,6 +88,7 @@ def armar(motor: MotorGuionado, *pines: str | None) -> tuple[Agente, Papelera]:
                 ejecutar=papelera.mover,
                 parametros=(Parametro("ruta", "string", ""),),
                 describir=lambda ruta: f"Mover {ruta} a la papelera",
+                disparadores=MOVER_A_PAPELERA.disparadores,
             ),
         ]
     )
@@ -187,3 +196,118 @@ def test_el_historial_se_recorta_por_turnos_enteros(monkeypatch: Any) -> None:
     roles = [m.rol for m in agente.historial]
     assert roles == ["system", "user", "assistant", "user", "assistant"]
     assert agente.historial[1].contenido == "dos"
+
+
+# --- Las promesas sin acción ----------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "Voy a abrir la calculadora para vos.",
+        "Vamos a abrir la calculadora.",
+        'voy a crear el archivo "Pruebas1.txt" en Descargas.',
+        "Me faltó verificar. ¿Querés que lo haga de nuevo?",
+        "Enseguida lo reviso.",
+    ],
+)
+def test_detecta_las_promesas(texto: str) -> None:
+    assert promete(texto)
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "Listo, ya está en la papelera.",
+        "Son las 15:40.",
+        "Eso todavía no lo puedo hacer.",
+        "En Descargas hay tres archivos.",
+        "No se hizo porque cancelaste.",
+    ],
+)
+def test_no_confunde_lo_que_no_es_promesa(texto: str) -> None:
+    assert not promete(texto)
+
+
+def test_si_promete_sin_actuar_se_le_insiste_una_vez() -> None:
+    motor = MotorGuionado(
+        Respuesta("Voy a mirar la hora."), pedir("hora"), Respuesta("Son las 12.")
+    )
+    agente, _ = armar(motor)
+    assert agente.enviar("¿qué hora es?") == "Son las 12."
+    # El aviso le llegó al modelo, como mensaje aparte.
+    assert motor.recibido[1][-1].contenido == AVISO_DE_PROMESA
+
+
+def test_si_vuelve_a_prometer_no_se_insiste_de_nuevo() -> None:
+    motor = MotorGuionado(Respuesta("Voy a hacerlo."), Respuesta("Ahora lo hago."))
+    agente, _ = armar(motor)
+    assert agente.enviar("hacé algo") == "Ahora lo hago."
+    assert len(motor.recibido) == 2
+
+
+# --- Los resultados viejos --------------------------------------------------------
+
+
+def test_los_resultados_de_pedidos_anteriores_llegan_marcados_como_viejos() -> None:
+    motor = MotorGuionado(
+        pedir("hora"), Respuesta("Son las 12."), pedir("hora"), Respuesta("Son las 13.")
+    )
+    agente, _ = armar(motor)
+    agente.enviar("¿qué hora es?")
+    agente.enviar("¿y ahora?")
+    # En el segundo pedido, al pedir de nuevo la hora, el modelo ve el
+    # resultado de antes marcado como viejo y el nuevo tal cual.
+    herramientas = [m for m in motor.recibido[-1] if m.rol == "tool"]
+    assert herramientas[0].contenido.startswith(modulo_agente.RESULTADO_VIEJO)
+    assert herramientas[1].contenido == "las 12"
+    # El historial propio no se toca: sólo lo que se le pasa al modelo.
+    assert not any(m.contenido.startswith(modulo_agente.RESULTADO_VIEJO) for m in agente.historial)
+
+
+# --- Las acciones pedidas y no hechas -------------------------------------------
+
+
+def test_si_le_piden_eliminar_y_no_llama_a_la_papelera_se_le_insiste() -> None:
+    motor = MotorGuionado(
+        Respuesta("Ya está en la papelera."),
+        pedir("mover_a_papelera", ruta="/tmp/a"),
+        Respuesta("Listo."),
+    )
+    agente, papelera = armar(motor, PIN_ACORDADO)
+    assert agente.enviar("eliminá /tmp/a") == "Listo."
+    assert papelera.movidos == ["/tmp/a"]
+    assert "mover_a_papelera" in motor.recibido[1][-1].contenido
+
+
+def test_si_la_llamo_no_se_insiste() -> None:
+    motor = MotorGuionado(pedir("mover_a_papelera", ruta="/tmp/a"), Respuesta("Listo."))
+    agente, _ = armar(motor, PIN_ACORDADO)
+    agente.enviar("borrá /tmp/a")
+    assert len(motor.recibido) == 2
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "eliminá prueba.txt",
+        "Borralo",
+        "tirá eso",
+        "mandalo a la papelera",
+        "pasá eso a la papelera",
+    ],
+)
+def test_los_pedidos_de_borrar_se_reconocen(texto: str) -> None:
+    from ce_ce.core.cerebro.agente import _plano
+
+    assert MOVER_A_PAPELERA.la_piden(_plano(texto))
+
+
+@pytest.mark.parametrize(
+    "texto",
+    ["no borres nada", "¿qué hay en la papelera?", "¿qué hora es?", "no elimines eso"],
+)
+def test_lo_que_no_es_un_pedido_de_borrar_no_se_confunde(texto: str) -> None:
+    from ce_ce.core.cerebro.agente import _plano
+
+    assert not MOVER_A_PAPELERA.la_piden(_plano(texto))

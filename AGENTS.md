@@ -30,13 +30,21 @@ Dos reglas, en este orden de prioridad:
 
 ```bash
 uv sync                                      # entorno (crea .venv con Python 3.13)
-uv run ce-ce                                 # charla por consola (Fase 1)
+uv run ce-ce                                 # la ventana de charla
+uv run ce-ce --consola                       # la charla en la terminal (también sin sesión gráfica)
 uv run ce-ce --cambiar-pin                   # cambiar la contraseña de las acciones destructivas
 uv run pytest                                # tests sin modelo ni hardware
 uv run pytest -m modelo                      # los que hablan con Ollama de verdad
 uv run ruff check . && uv run ruff format .  # lint y formato
 uv run mypy                                  # tipos (strict en core/ y sysint/)
 uv run python scripts/evaluar_modelos.py <modelo>…   # comparar modelos (ver evaluaciones/)
+```
+
+Prueba que abre la ventana de verdad y por eso no entra en `pytest`. No usa
+Ollama ni toca el historial real, y corre aunque haya un Ce.Ce abierto:
+
+```bash
+uv run python scripts/prueba_ventana.py --tema claro   # 23 comprobaciones y capturas en /tmp/ce-ce-capturas
 ```
 
 ### Ollama, el cerebro
@@ -67,10 +75,25 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
 - `core/cerebro/ollama.py`: el motor, con `urllib` y sin dependencias. La
   conversión de mensajes y de llamadas son funciones sueltas, probadas sin Ollama.
 - `core/herramientas/`: `base.py` define qué es una herramienta, `sistema.py`
-  trae las de fábrica. Lo que toca el sistema va en `sysint/escritorio.py`.
+  trae las de fábrica (fecha y hora, listar carpeta, abrir aplicación, crear y
+  leer archivos, mandar a la papelera). Crear y leer se limitan a la carpeta
+  personal y a lo que no está oculto; crear nunca sobrescribe. Lo que toca el
+  sistema va en `sysint/escritorio.py`.
 - `core/seguridad/`: `pin.py` (hash scrypt) y `guardian.py` (la confirmación).
-- `core/conversacion.py`: la transcripción que va a mostrar la ventana, con el
-  origen (escrito o voz) de cada mensaje.
+- `core/conversacion.py`: la transcripción que muestra la ventana, con el
+  origen (escrito o voz) de cada mensaje y cómo terminó cada acción.
+- `core/charla.py`: lo único que usa la ventana. Junta agente, transcripción e
+  historial, parte la respuesta en mensajes alrededor de cada acción, y deja
+  cortar. Avisa por un `OyenteDeCharla` **desde el hilo de trabajo**.
+- `core/seguridad/puente.py`: el agente espera la contraseña en su hilo; la
+  tarjeta de la ventana contesta desde el de la interfaz.
+- `core/historial.py`: las charlas **guardadas**, en SQLite, con su
+  transcripción y la memoria del modelo (para retomarlas con contexto). Lo no
+  guardado vive en memoria y no llega al disco.
+- `ui/ventana.py`, `ui/mensajes.py`, `ui/estilo.py`: la ventana. `_OyenteGtk`
+  lleva cada aviso de la charla al hilo de GTK con `GLib.idle_add`.
+- `ui/charlas.py`: el panel de charlas guardadas (F9) y los diálogos de
+  guardar, renombrar, borrar y «¿guardar antes de salir?».
 
 Invariantes que se rompen con facilidad:
 
@@ -94,6 +117,62 @@ Invariantes que se rompen con facilidad:
   de fábrica sino que bloquea lo destructivo.
 
 ## Trampas encontradas
+
+- **Lo decidido en un diálogo de libadwaita se hace un instante después de
+  «response», con `GLib.idle_add`** (`_al_cerrarse` en `ui/charlas.py`). Dos
+  razones: con un diálogo abierto la ventana no atiende el cierre (también
+  está en el CLAUDE.md de Cece Personalizada), y **con un clic real el diálogo
+  emite «closed» antes que «response»**: una versión que esperaba a «closed»
+  no sabía qué se había tocado, y ningún botón andaba. **Las pruebas tocan el
+  botón** (`responder()` en `prueba_ventana.py`, que emite «clicked»): emitir
+  «response» a mano sigue el orden inverso y la hacía pasar igual.
+- **`Adw.ToolbarView` no se puede heredar** («could not create new GType»): el
+  panel es una `Gtk.Box` que la contiene.
+- **El `Viewport` de un `ScrolledWindow` sigue al foco**, y en la charla eso no
+  sirve: se apaga (`set_scroll_to_focus(False)`) y la ventana baja sola hasta
+  la tarjeta de la contraseña cuando aparece.
+- **Salir con Ctrl+Q tiene que cerrar la ventana**, no terminar la aplicación
+  (`app.quit()` se saltea la pregunta de guardar).
+
+- **Con barra vertical automática, un `Gtk.ScrolledWindow` nunca mide menos de
+  ~54 px**: lo impone la barra, y se le quita con CSS (`min-height: 0` en
+  `scrollbar`, `trough` y `slider`, en `ui/estilo.py`). Su alto natural tampoco
+  sigue al del texto, así que el alto de la caja para escribir lo fija
+  `min_content_height`, medido (`_ajustar_alto_del_texto`). **No apagar la barra
+  para que crezca sola**: se probó, y al pegar un texto largo la caja saltaba
+  por un instante al alto completo antes de volver al tope. Y en GTK4 no existe
+  `set_vscrollbar_policy`: es `set_policy(h, v)`; llamarlo falla dentro de un
+  manejador de señal y no se nota.
+- **El alto de un `Gtk.TextView` recién cambiado es el de antes**: acomoda las
+  líneas en segundo plano. Se mide a los 30 ms y otra vez a los 300 ms (con la
+  máquina ocupada tarda más), y la caja vacía no se mide: un control que llegue
+  tarde mediría el texto que ya no está.
+- **A batería, el modelo escribe tres veces más lento** (la CPU baja a ~1 GHz):
+  5,5 tokens/s contra ~15 enchufada. Antes de comparar latencias entre
+  corridas, mirar `cat /sys/class/power_supply/*/status`.
+- **Las pruebas de la ventana no son confiables con Ollama trabajando**: con
+  la CPU saturada, GTK tarda segundos en acomodar la ventana y las esperas se
+  vencen. No correrlas a la vez que una evaluación.
+- **El prompt decide si el modelo actúa.** Prohibirle decir «voy a hacerlo»
+  logró lo contrario (abrir la calculadora pasó de 3/4 a 0/4); «primero actuás
+  y después contás» lo resolvió (12/12). Y como el prompt no alcanza siempre,
+  `agente.promete()` detecta la promesa sin acción y le insiste una vez. Todo
+  cambio al prompt se mide con `scripts/evaluar_modelos.py` antes de dejarlo.
+- **El modelo le cree más a su memoria que a la carpeta.** Por eso los
+  resultados de pedidos anteriores le llegan marcados como viejos
+  (`RESULTADO_VIEJO`), y por eso cada herramienta tiene `disparadores`: si se
+  la pidió directo y no la llamó, el agente le insiste. Una herramienta nueva
+  que haga algo pedible («mové», «renombrá») tiene que declarar los suyos.
+- **Con Ce.Ce abierto, una prueba que arranque otra `Aplicacion` no abre nada**:
+  la aplicación es única y le pasa el control a la ventana que ya está. Las
+  pruebas usan `Aplicacion(unica=False)`. Y si esa ventana está charlando, las
+  pruebas con el modelo real esperan su turno: Ollama atiende de a un pedido.
+- **Una acción autorizada puede fallar igual** (`gio trash` no mueve entre
+  discos). El agente lo avisa con `error=` en `al_usar_herramienta`, y la
+  transcripción la muestra como no hecha, con el motivo.
+- **`gio trash` respeta `XDG_DATA_HOME`**: en una prueba con carpetas XDG
+  temporales, la papelera es otra; y si esa carpeta está en otro disco que el
+  archivo, falla con «entre sistemas de archivos».
 
 - **`qwen3:4b` en Ollama ya no es el modelo híbrido**: desde la versión 2507 es
   la variante que razona siempre. Ignora `think: false` y, como su plantilla no

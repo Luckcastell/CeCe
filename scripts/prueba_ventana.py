@@ -1,0 +1,554 @@
+"""Abre la ventana de verdad y la maneja como lo haría una persona.
+
+No necesita Ollama: usa un motor guionado y una papelera simulada, así que no
+se borra nada. Comprueba el recorrido de la Fase 2 —mensaje, respuesta en
+fragmentos, tarjeta de contraseña con un intento fallido, cortar una
+respuesta, el historial al reabrir— y guarda capturas de cada momento.
+
+    uv run python scripts/prueba_ventana.py              # capturas en /tmp/ce-ce-capturas
+    uv run python scripts/prueba_ventana.py --tema claro # o «oscuro»; por defecto, el del sistema
+    uv run python scripts/prueba_ventana.py --capturas otra/carpeta
+
+Usa carpetas XDG temporales: no toca la configuración ni el historial reales.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import tempfile
+import time
+from collections.abc import Callable, Iterator, Sequence
+from pathlib import Path
+from typing import Any
+
+_TEMPORAL = tempfile.mkdtemp(prefix="ce-ce-prueba-")
+for variable in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME"):
+    os.environ[variable] = f"{_TEMPORAL}/{variable.lower()}"
+
+import gi  # noqa: E402
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
+
+from ce_ce.app import Aplicacion  # noqa: E402
+from ce_ce.core.cerebro.mensajes import LlamadaHerramienta, Mensaje, Respuesta  # noqa: E402
+from ce_ce.core.charla import Estado  # noqa: E402
+from ce_ce.core.config import Config  # noqa: E402
+from ce_ce.core.herramientas.base import Herramienta, Parametro  # noqa: E402
+from ce_ce.core.herramientas.registro import Registro  # noqa: E402
+from ce_ce.core.historial import Historial  # noqa: E402
+from ce_ce.ui.mensajes import (  # noqa: E402
+    Aviso,
+    LineaDeAccion,
+    MensajeDeCece,
+    MensajeDelUsuario,
+    TarjetaDeConfirmacion,
+)
+from ce_ce.ui.ventana import VentanaDeCharla  # noqa: E402
+
+PAUSA_ENTRE_FRAGMENTOS = 0.15
+
+
+class MotorGuionado:
+    """Contesta en fragmentos, con una pausa entre uno y otro, como un modelo."""
+
+    def __init__(self, *respuestas: tuple[list[str], LlamadaHerramienta | None]) -> None:
+        self._respuestas = list(respuestas)
+
+    def responder(
+        self,
+        mensajes: Sequence[Mensaje],
+        herramientas: Sequence[dict[str, Any]],
+        al_escribir: Callable[[str], None],
+    ) -> Respuesta:
+        fragmentos, llamada = self._respuestas.pop(0)
+        for fragmento in fragmentos:
+            time.sleep(PAUSA_ENTRE_FRAGMENTOS)
+            al_escribir(fragmento)
+        return Respuesta("".join(fragmentos), (llamada,) if llamada else ())
+
+
+class Papelera:
+    def __init__(self) -> None:
+        self.movidos: list[str] = []
+
+    def mover(self, ruta: str) -> str:
+        self.movidos.append(ruta)
+        return f"Mandé {ruta} a la papelera."
+
+
+def registro_simulado(papelera: Papelera) -> Registro:
+    return Registro(
+        [
+            Herramienta(
+                nombre="mover_a_papelera",
+                descripcion="Manda un archivo a la papelera.",
+                ejecutar=papelera.mover,
+                parametros=(Parametro("ruta", "string", "El archivo."),),
+                describir=lambda ruta: f"Mover a la papelera el archivo {ruta}",
+            )
+        ]
+    )
+
+
+# Una respuesta larga, para que la charla no entre en la ventana.
+# Tres renglones por fragmento: tiene que desbordar aunque la ventana abra
+# maximizada, sin tardar más que la espera de la prueba.
+LARGA = [
+    "".join(f"Renglón {3 * i + j}: texto de relleno para ocupar lugar.\n" for j in range(3))
+    for i in range(40)
+]
+
+GUION = (
+    (["¡Hola! ", "Soy Cece. ", "¿En qué te ayudo?"], None),
+    (LARGA, None),
+    (
+        ["Voy a mandarlo a la papelera."],
+        LlamadaHerramienta("mover_a_papelera", {"ruta": "/home/usuario/Descargas/viejo.zip"}),
+    ),
+    (["Listo, ", "ya está en la papelera."], None),
+    (["Te cuento una historia larga: ", "había una vez ", "un ", "asistente ", "que ", "…"], None),
+)
+
+
+def capturar(ventana: Gtk.Window, ruta: Path) -> bool:
+    """Dibuja la ventana en un PNG, sin depender de herramientas del escritorio.
+
+    Si el compositor no la está mostrando (tapada, en otro escritorio), GTK no
+    tiene qué dibujar: se prueba con el contenido y, si tampoco, se avisa.
+    """
+    for widget in (ventana, ventana.get_child()):
+        if widget is None:
+            continue
+        instantanea = Gtk.Snapshot()
+        Gtk.WidgetPaintable.new(widget).snapshot(
+            instantanea, widget.get_width(), widget.get_height()
+        )
+        nodo = instantanea.to_node()
+        if nodo is not None:
+            textura = ventana.get_native().get_renderer().render_texture(nodo, None)
+            textura.save_to_png(str(ruta))
+            return True
+    print(f"    (no se pudo capturar {ruta.name}: la ventana no se está dibujando)")
+    return False
+
+
+def hijos(ventana: VentanaDeCharla) -> list[Gtk.Widget]:
+    lista = ventana._lista  # noqa: SLF001
+    resultado = []
+    hijo = lista.get_first_child()
+    while hijo is not None:
+        resultado.append(hijo)
+        hijo = hijo.get_next_sibling()
+    return resultado
+
+
+def de_tipo(ventana: VentanaDeCharla, tipo: type) -> list[Any]:
+    return [h for h in hijos(ventana) if isinstance(h, tipo)]
+
+
+class Prueba:
+    def __init__(self, capturas: Path, tema: str) -> None:
+        self.capturas = capturas
+        self.tema = tema
+        self.fallas: list[str] = []
+        self.pasos = 0
+        self.papelera = Papelera()
+        self.historial_ruta = Path(_TEMPORAL) / "historial.sqlite3"
+        self.app = Aplicacion(unica=False)
+        self.app.connect("activate", self._arrancar)
+        self._recorrido: Iterator[Callable[[], bool] | float | None] | None = None
+
+    def comprobar(self, condicion: bool, descripcion: str) -> None:
+        self.pasos += 1
+        marca = "✓" if condicion else "✗"
+        print(f"  {marca} {descripcion}", flush=True)
+        if not condicion:
+            self.fallas.append(descripcion)
+
+    def captura(self, ventana: Gtk.Window, nombre: str) -> None:
+        ruta = self.capturas / f"{nombre}.png"
+        capturar(ventana, ruta)
+        print(f"    captura: {ruta}", flush=True)
+
+    def _arrancar(self, _app: Adw.Application) -> None:
+        self.app.hold()
+        esquemas = {"claro": Adw.ColorScheme.FORCE_LIGHT, "oscuro": Adw.ColorScheme.FORCE_DARK}
+        if self.tema in esquemas:
+            Adw.StyleManager.get_default().set_color_scheme(esquemas[self.tema])
+        self._recorrido = self.recorrido()
+        GLib.timeout_add(50, self._avanzar)
+
+    def _avanzar(self) -> bool:
+        """Cada paso del recorrido devuelve: una condición a esperar, o una pausa."""
+        assert self._recorrido is not None
+        try:
+            paso = next(self._recorrido)
+        except StopIteration:
+            self.app.release()
+            self.app.quit()
+            return False
+        except Exception as error:  # un paso roto termina la prueba, no la cuelga
+            import traceback
+
+            traceback.print_exc()
+            self.comprobar(False, f"el recorrido se cortó: {type(error).__name__}: {error}")
+            self.app.release()
+            self.app.quit()
+            return False
+        if callable(paso):
+            self._esperar(paso, time.monotonic() + 10)
+        else:
+            GLib.timeout_add(int((paso or 0.05) * 1000), self._avanzar)
+        return False
+
+    def _esperar(self, condicion: Callable[[], bool], hasta: float) -> None:
+        def mirar() -> bool:
+            if condicion():
+                GLib.idle_add(self._avanzar)
+                return False
+            if time.monotonic() > hasta:
+                self.comprobar(False, "se esperó demasiado (10 s)")
+                GLib.idle_add(self._avanzar)
+                return False
+            return True
+
+        GLib.timeout_add(50, mirar)
+
+    def nueva_ventana(
+        self, guion: tuple[tuple[list[str], LlamadaHerramienta | None], ...] = GUION
+    ) -> VentanaDeCharla:
+        ventana = VentanaDeCharla(
+            self.app,
+            Config(),
+            motor=MotorGuionado(*guion),
+            registro=registro_simulado(self.papelera),
+            historial=Historial(self.historial_ruta),
+        )
+        ventana.present()
+        return ventana
+
+    def recorrido(self) -> Iterator[Callable[[], bool] | float | None]:
+        print("Primera ventana", flush=True)
+        ventana = self.nueva_ventana()
+        yield 0.8
+        self.comprobar(ventana._bienvenida is not None, "sin historial, se ve la bienvenida")  # noqa: SLF001
+        self.captura(ventana, "1-bienvenida")
+
+        # La caja de texto crece con lo escrito hasta un tope, y después se desplaza.
+        texto = ventana._texto.get_buffer()  # noqa: SLF001
+        caja = ventana._desplazable_del_texto  # noqa: SLF001
+        vacia = caja.get_height()
+        self.comprobar(vacia < 40, f"vacía, la caja de texto mide una línea ({vacia} px)")
+        texto.set_text("\n".join(["una línea"] * 30))
+        # Se espera a que llegue a su alto, no un tiempo fijo: con la máquina
+        # ocupada GTK tarda más en acomodar el texto.
+        # Mientras tanto, nunca pasa del tope: ni por un instante.
+        altos: list[int] = []
+        GLib.timeout_add(5, lambda: altos.append(caja.get_height()) or len(altos) < 100)
+        yield lambda: caja.get_height() >= 150
+        yield 0.6
+        self.comprobar(
+            max(altos) <= 170,
+            f"con 30 líneas se frena en el tope ({caja.get_height()} px, "
+            f"nunca más de {max(altos)} px)",
+        )
+        texto.set_text("")
+        yield lambda: caja.get_height() == vacia
+        self.comprobar(True, f"al borrar vuelve a su alto ({caja.get_height()} px)")
+
+        # Escribir y mandar con Enter, como una persona.
+        ventana._texto.get_buffer().set_text("hola")  # noqa: SLF001
+        ventana._al_tocar_enviar()  # noqa: SLF001
+        yield (
+            lambda: (
+                ventana.charla.estado is Estado.PENSANDO or bool(de_tipo(ventana, MensajeDeCece))
+            )
+        )
+        yield (
+            lambda: ventana.charla.estado is Estado.LISTA and bool(de_tipo(ventana, MensajeDeCece))
+        )
+        yield 0.3
+        usuario = de_tipo(ventana, MensajeDelUsuario)
+        cece = de_tipo(ventana, MensajeDeCece)
+        self.comprobar(len(usuario) == 1, "el mensaje escrito aparece a la derecha")
+        self.comprobar(
+            len(cece) == 1 and cece[0]._texto == "¡Hola! Soy Cece. ¿En qué te ayudo?",  # noqa: SLF001
+            "la respuesta llegó completa, armada de fragmentos",
+        )
+        self.comprobar(ventana._bienvenida is None, "la bienvenida se fue")  # noqa: SLF001
+        self.comprobar(texto.get_char_count() == 0, "la caja de texto quedó vacía")
+        self.captura(ventana, "2-primera-respuesta")
+
+        # Una respuesta larga: la vista la sigue, y Page Up desde la caja de
+        # texto la frena sin que lo que sigue llegando la arrastre de vuelta.
+        ajuste = ventana._desplazable.get_vadjustment()  # noqa: SLF001
+
+        def al_final() -> bool:
+            return ajuste.get_value() >= ajuste.get_upper() - ajuste.get_page_size() - 60
+
+        ventana.enviar("contame algo largo, en muchos renglones")
+        print(f"    ventana de {ventana.get_width()}×{ventana.get_height()}", flush=True)
+        yield lambda: ajuste.get_upper() > ajuste.get_page_size() * 1.3
+        yield 0.5
+        self.comprobar(al_final(), "mientras escribe, la vista sigue lo último")
+        ventana._al_apretar_en_el_texto(None, Gdk.KEY_Page_Up, 0, 0)  # noqa: SLF001
+        yield 0.1
+        arriba = ajuste.get_value()
+        self.comprobar(not al_final(), "Page Up desde la caja de texto sube la charla")
+        yield lambda: ventana.charla.estado is Estado.LISTA
+        yield 0.3
+        self.comprobar(
+            not al_final() and abs(ajuste.get_value() - arriba) < 1,
+            "lo que siguió llegando no la arrastró hacia abajo",
+        )
+        for _ in range(30):
+            ventana._al_apretar_en_el_texto(None, Gdk.KEY_Page_Down, 0, 0)  # noqa: SLF001
+        yield 0.2
+        self.comprobar(al_final(), "Page Down vuelve al final")
+        self.comprobar(ventana._siguiendo, "y al llegar al final vuelve a seguir")  # noqa: SLF001
+
+        # Una acción destructiva: tarjeta, un intento fallido, después el bueno.
+        ventana.enviar("borrá el zip viejo de Descargas")
+        yield lambda: bool(de_tipo(ventana, TarjetaDeConfirmacion))
+        yield 0.3
+        tarjeta = de_tipo(ventana, TarjetaDeConfirmacion)[0]
+        self.comprobar(
+            ventana.charla.estado is Estado.ESPERANDO_CONTRASENA,
+            "el estado es «esperando la contraseña»",
+        )
+        self.comprobar(
+            "viejo.zip" in tarjeta._accion.get_text(),  # noqa: SLF001
+            "la tarjeta dice qué archivo, con la ruta que armó el código",
+        )
+        self.comprobar(not self.papelera.movidos, "todavía no se movió nada")
+        self.comprobar(al_final(), "al aparecer la tarjeta, la vista sigue abajo (no salta arriba)")
+        self.captura(ventana, "3-tarjeta")
+
+        tarjeta._campo.set_text("abcd")  # noqa: SLF001
+        tarjeta._autorizar()  # noqa: SLF001
+        yield 0.2
+        self.comprobar(
+            tarjeta._error.get_visible() and "números" in tarjeta._error.get_text(),  # noqa: SLF001
+            "letras en la contraseña: se avisa sin gastar un intento",
+        )
+
+        tarjeta._campo.set_text("1111")  # noqa: SLF001
+        tarjeta._autorizar()  # noqa: SLF001
+        yield lambda: "incorrecta" in tarjeta._error.get_text()  # noqa: SLF001
+        self.comprobar(
+            "Quedan 2" in tarjeta._error.get_text(),  # noqa: SLF001
+            "contraseña equivocada: la misma tarjeta avisa y quedan 2 intentos",
+        )
+        self.comprobar(not self.papelera.movidos, "con la equivocada no se movió nada")
+        self.captura(ventana, "4-contrasena-incorrecta")
+
+        tarjeta._campo.set_text("2020")  # noqa: SLF001
+        tarjeta._autorizar()  # noqa: SLF001
+        yield lambda: ventana.charla.estado is Estado.LISTA
+        yield 0.3
+        self.comprobar(
+            self.papelera.movidos == ["/home/usuario/Descargas/viejo.zip"],
+            "con la correcta se movió, una sola vez",
+        )
+        self.comprobar(not de_tipo(ventana, TarjetaDeConfirmacion), "la tarjeta desapareció")
+        self.comprobar(
+            al_final(), "después de autorizar, la vista sigue abajo (no salta al primer mensaje)"
+        )
+        acciones = de_tipo(ventana, LineaDeAccion)
+        self.comprobar(len(acciones) == 1, "en su lugar quedó la línea de la acción")
+        self.comprobar(
+            len(de_tipo(ventana, MensajeDeCece)) == 4,
+            "la respuesta quedó partida en dos mensajes, con la acción en el medio",
+        )
+        self.captura(ventana, "5-accion-hecha")
+
+        # Cortar una respuesta a la mitad.
+        ventana.enviar("contame algo largo")
+        yield lambda: len(de_tipo(ventana, MensajeDeCece)) == 5
+        yield 0.35
+        ventana._al_tocar_enviar()  # el botón, que ahora es «cortar»  # noqa: SLF001
+        yield lambda: ventana.charla.estado is Estado.LISTA
+        yield 0.2
+        avisos = [a for a in de_tipo(ventana, Aviso)]
+        self.comprobar(bool(avisos), "cortar deja el aviso «Respuesta cortada»")
+        ultimo = de_tipo(ventana, MensajeDeCece)[-1]._texto  # noqa: SLF001
+        self.comprobar(
+            "asistente" not in ultimo, f"lo cortado no siguió escribiéndose ({ultimo!r})"
+        )
+        self.captura(ventana, "6-cortada")
+
+        # Cerrar con cambios sin guardar: pregunta, y se guarda con nombre.
+        ventana.close()
+        yield lambda: isinstance(ventana.get_visible_dialog(), Adw.AlertDialog)
+        pregunta = ventana.get_visible_dialog()
+        self.comprobar(
+            pregunta.get_heading() == "¿Guardar la charla?",
+            "al salir con cambios sin guardar, pregunta si guardar",
+        )
+        yield 0.6  # que termine la animación, para la captura
+        self.captura(ventana, "7-pregunta-al-salir")
+        responder(pregunta, "Guardar")
+        yield lambda: getattr(ventana.get_visible_dialog(), "entrada", None) is not None
+        nombre = ventana.get_visible_dialog()
+        self.comprobar(
+            nombre.entrada.get_text() == "hola",
+            f"sugiere un nombre sacado del primer mensaje ({nombre.entrada.get_text()!r})",
+        )
+        nombre.entrada.set_text("Charla de prueba")
+        responder(nombre, "Guardar")
+        yield lambda: not ventana.get_visible()
+        self.comprobar(True, "después de guardar, la ventana se cerró")
+        guardadas = Historial(self.historial_ruta).listar()
+        self.comprobar(
+            [c.nombre for c in guardadas] == ["Charla de prueba"], "la charla quedó guardada"
+        )
+
+        print("Segunda ventana", flush=True)
+        otra = self.nueva_ventana(
+            ((["Sí, me acuerdo."], None), (["Anotado."], None), (["Dale."], None), (["Ok."], None))
+        )
+        yield 0.8
+        self.comprobar(otra._bienvenida is not None, "arranca con una charla nueva, vacía")  # noqa: SLF001
+        filas = otra.panel.filas()
+        self.comprobar(len(filas) == 1, "el panel muestra la charla guardada")
+        otra._boton_panel.set_active(True)  # noqa: SLF001
+        yield 0.8
+        self.captura(otra, "8-panel")
+        otra.cambiar_de_charla(filas[0].charla.id)
+        yield 0.5
+        self.comprobar(
+            len(de_tipo(otra, MensajeDeCece)) >= 4 and len(de_tipo(otra, LineaDeAccion)) == 1,
+            "al abrirla vuelve la transcripción entera",
+        )
+        self.comprobar(
+            bool(otra.charla._agente.memoria()),  # noqa: SLF001
+            "y vuelve la memoria de Cece",
+        )
+        self.comprobar(otra._titulo.get_title() == "Charla de prueba", "el título es su nombre")  # noqa: SLF001
+
+        # Renombrar desde el menú de la fila.
+        otra._renombrar(filas[0].charla.id)  # noqa: SLF001
+        yield lambda: getattr(otra.get_visible_dialog(), "entrada", None) is not None
+        dialogo = otra.get_visible_dialog()
+        dialogo.entrada.set_text("Tesis")
+        responder(dialogo, "Renombrar")
+        yield 0.3
+        self.comprobar(
+            otra.panel.filas()[0].get_title() == "Tesis" and otra._titulo.get_title() == "Tesis",  # noqa: SLF001
+            "renombrada en el panel y en el título",
+        )
+
+        # Cambiar de charla con cambios sin guardar: pregunta; «No guardar» los tira.
+        otra.enviar("¿te acordás de lo que borramos?")
+        yield lambda: otra.charla.estado is Estado.LISTA and otra.charla.sin_guardar
+        yield 0.2
+        self.comprobar(
+            "sin guardar" in otra._titulo.get_subtitle(), "el subtítulo avisa «sin guardar»"
+        )  # noqa: SLF001
+        otra.cambiar_de_charla(None)
+        yield lambda: isinstance(otra.get_visible_dialog(), Adw.AlertDialog)
+        responder(otra.get_visible_dialog(), "No guardar")
+        yield 0.3
+        self.comprobar(otra._bienvenida is not None, "«No guardar» abre la charla nueva")  # noqa: SLF001
+        tesis = Historial(self.historial_ruta).abrir(filas[0].charla.id)
+        self.comprobar(
+            tesis is not None and not any("acordás" in e.texto for e in tesis.entradas),
+            "y lo no guardado no llegó al disco",
+        )
+
+        # El botón de guardar de la cabecera, con el mouse.
+        otra.enviar("apuntá que el lunes hay que pagar la luz")
+        yield lambda: otra.charla.estado is Estado.LISTA and otra.charla.sin_guardar
+        otra._boton_guardar.emit("clicked")  # noqa: SLF001
+        yield lambda: getattr(otra.get_visible_dialog(), "entrada", None) is not None
+        dialogo = otra.get_visible_dialog()
+        dialogo.entrada.set_text("Apuntes")
+        responder(dialogo, "Guardar")
+        yield lambda: not otra.charla.sin_guardar
+        self.comprobar(len(otra.panel.filas()) == 2, "el botón de guardar de la cabecera guarda")
+
+        # Autoguardado: se guarda sola, y se recuerda en la configuración.
+        otra.cambiar_de_charla(None)
+        yield 0.3
+        otra.panel.interruptor.set_active(True)
+        otra.enviar("anotá que mañana hay reunión")
+        yield lambda: otra.charla.estado is Estado.LISTA and not otra.charla.sin_guardar
+        yield 0.3
+        self.comprobar(
+            len(otra.panel.filas()) == 3, "con autoguardado, la charla nueva se guardó sola"
+        )
+        config = Path(os.environ["XDG_CONFIG_HOME"]) / "ce-ce" / "config.toml"
+        self.comprobar(
+            config.exists() and "autoguardado = true" in config.read_text(),
+            "el autoguardado quedó en la configuración",
+        )
+
+        # Borrar una guardada.
+        otra._borrar(filas[0].charla.id)  # noqa: SLF001
+        yield lambda: isinstance(otra.get_visible_dialog(), Adw.AlertDialog)
+        responder(otra.get_visible_dialog(), "Borrar")
+        yield 0.3
+        self.comprobar(
+            [f.get_title() for f in otra.panel.filas()]
+            == ["anotá que mañana hay reunión", "Apuntes"],
+            "borrada del panel",
+        )
+        todo = Path(self.historial_ruta).read_bytes()
+        self.comprobar(
+            b"2020" not in todo and b"1111" not in todo, "ninguna contraseña quedó guardada"
+        )
+
+        # Con autoguardado, cerrar no pregunta.
+        otra.close()
+        yield 0.5
+        self.comprobar(not otra.get_visible(), "con autoguardado, cerrar no pregunta")
+
+
+def responder(dialogo: Adw.AlertDialog, boton: str) -> None:
+    """Toca de verdad el botón con ese texto.
+
+    No alcanza con emitir «response»: con un clic real, libadwaita avisa
+    «closed» antes que «response», y una versión que dependía de ese orden
+    pasaba esta prueba y no andaba con el mouse.
+    """
+    encontrados = [b for b in _botones(dialogo) if b.get_label() == boton]
+    assert encontrados, f"no hay un botón «{boton}» en el diálogo"
+    encontrados[0].emit("clicked")
+
+
+def _botones(widget: Gtk.Widget) -> list[Gtk.Button]:
+    resultado = []
+    hijo = widget.get_first_child()
+    while hijo is not None:
+        if isinstance(hijo, Gtk.Button):
+            resultado.append(hijo)
+        resultado += _botones(hijo)
+        hijo = hijo.get_next_sibling()
+    return resultado
+
+
+def main() -> int:
+    analizador = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    analizador.add_argument("--capturas", type=Path, default=Path("/tmp/ce-ce-capturas"))
+    analizador.add_argument("--tema", choices=("sistema", "claro", "oscuro"), default="sistema")
+    argumentos = analizador.parse_args()
+    argumentos.capturas.mkdir(parents=True, exist_ok=True)
+
+    prueba = Prueba(argumentos.capturas, argumentos.tema)
+    prueba.app.run([sys.argv[0]])
+    total = prueba.pasos
+    if prueba.fallas:
+        print(f"\n{len(prueba.fallas)} de {total} comprobaciones fallaron:")
+        for falla in prueba.fallas:
+            print(f"  ✗ {falla}")
+        return 1
+    print(f"\n{total} comprobaciones, todas bien.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
