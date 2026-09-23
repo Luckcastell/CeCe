@@ -35,6 +35,20 @@ def a_bateria(carpeta: Path | None = None) -> bool:
     )
 
 
+def nivel_de_bateria(carpeta: Path | None = None) -> int | None:
+    """El porcentaje de carga de la batería, o None si no hay (o no se sabe)."""
+    try:
+        fuentes = sorted((carpeta or _FUENTES).iterdir())
+    except OSError:
+        return None
+    for fuente in fuentes:
+        if _leer(fuente, "type") == "Battery":
+            capacidad = _leer(fuente, "capacity")
+            if capacidad.isdecimal():
+                return int(capacidad)
+    return None
+
+
 def _leer(fuente: Path, archivo: str) -> str:
     try:
         return (fuente / archivo).read_text().strip()

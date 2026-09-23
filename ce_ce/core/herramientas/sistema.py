@@ -16,7 +16,11 @@ from datetime import datetime
 from pathlib import Path
 
 from ce_ce.core.herramientas.base import Herramienta, Parametro
+from ce_ce.core.herramientas.memoria import herramientas_de_memoria
 from ce_ce.core.herramientas.registro import Registro
+from ce_ce.core.herramientas.vigilar import herramientas_de_vigilancia
+from ce_ce.core.memoria import Memoria
+from ce_ce.core.vigilancia import Vigilancias
 from ce_ce.sysint import escritorio
 
 _DIAS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
@@ -148,12 +152,20 @@ def _abrir_aplicacion(nombre: str) -> str:
     return f"Abrí {aplicacion.nombre}."
 
 
-def _mover_a_papelera(ruta: str) -> str:
+def _comprobar_papelera(ruta: str) -> str | None:
     camino = _resolver(ruta)
     if not camino.exists():
         return f"No existe {camino}; no se movió nada."
     if camino == Path.home() or camino == Path(camino.anchor):
         return "Me niego a mandar a la papelera la carpeta personal o la raíz del disco."
+    return None
+
+
+def _mover_a_papelera(ruta: str) -> str:
+    problema = _comprobar_papelera(ruta)
+    if problema:
+        return problema
+    camino = _resolver(ruta)
     escritorio.mover_a_papelera(camino)
     return f"Mandé {camino} a la papelera."
 
@@ -240,10 +252,15 @@ MOVER_A_PAPELERA = Herramienta(
         r"\b(manda|pasa|move|tira)(lo|la|los|las)?\b.*\bpapelera\b",
     ),
     describir=_describir_papelera,
+    comprobar=_comprobar_papelera,
 )
 
 
-def registro_de_fabrica() -> Registro:
+def registro_de_fabrica(
+    memoria: Memoria | None = None, vigilancias: Vigilancias | None = None
+) -> Registro:
+    """Las de fábrica; con una memoria, también recordar y los recordatorios; con
+    vigilancias, «avisame cuando termine»."""
     return Registro(
         [
             FECHA_Y_HORA,
@@ -252,5 +269,7 @@ def registro_de_fabrica() -> Registro:
             CREAR_ARCHIVO,
             LEER_ARCHIVO,
             MOVER_A_PAPELERA,
+            *(herramientas_de_memoria(memoria) if memoria is not None else []),
+            *(herramientas_de_vigilancia(vigilancias) if vigilancias is not None else []),
         ]
     )

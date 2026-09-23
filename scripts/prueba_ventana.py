@@ -20,6 +20,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable, Iterator, Sequence
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -41,8 +42,11 @@ from ce_ce.core.herramientas.base import Herramienta, Parametro  # noqa: E402
 from ce_ce.core.herramientas.registro import Registro  # noqa: E402
 from ce_ce.core.herramientas.sistema import MOVER_A_PAPELERA  # noqa: E402
 from ce_ce.core.historial import Historial  # noqa: E402
+from ce_ce.core.seguridad.guardian import PedidoConfirmacion  # noqa: E402
 from ce_ce.core.voz import AVISO_DE_CONTRASENA, VozDeCece  # noqa: E402
+from ce_ce.sysint import autoarranque  # noqa: E402
 from ce_ce.sysint.eco import MICROFONO_LIMPIO, SALIDA_DE_CECE  # noqa: E402
+from ce_ce.ui import ventana as modulo_ventana  # noqa: E402
 from ce_ce.ui.mensajes import (  # noqa: E402
     Aviso,
     LineaDeAccion,
@@ -51,6 +55,11 @@ from ce_ce.ui.mensajes import (  # noqa: E402
     TarjetaDeConfirmacion,
 )
 from ce_ce.ui.ventana import VentanaDeCharla  # noqa: E402
+
+# Las notificaciones de verdad saldrían en el escritorio de quien corre la
+# prueba: se anotan en vez de mostrarse.
+NOTIFICACIONES: list[str] = []
+modulo_ventana.notificar = lambda titulo, cuerpo, icono="": NOTIFICACIONES.append(cuerpo)  # type: ignore[assignment]
 
 PAUSA_ENTRE_FRAGMENTOS = 0.15
 
@@ -280,6 +289,20 @@ def de_tipo(ventana: VentanaDeCharla, tipo: type) -> list[Any]:
     return [h for h in hijos(ventana) if isinstance(h, tipo)]
 
 
+class AplicacionDePrueba(Aplicacion):
+    """La aplicación sin su ventana de verdad.
+
+    La prueba arma las suyas al activarse; sin esto, `Aplicacion.do_activate`
+    corría igual y abría una ventana real, con dictado real, que precargaba
+    Whisper: como la caché es temporal, lo bajaba de Hugging Face (146 MB) en
+    cada corrida (visto el 23/09/2026 por el aviso «unauthenticated requests to
+    the HF Hub»).
+    """
+
+    def do_activate(self) -> None:
+        pass
+
+
 class Prueba:
     def __init__(self, capturas: Path, tema: str) -> None:
         self.capturas = capturas
@@ -288,7 +311,7 @@ class Prueba:
         self.pasos = 0
         self.papelera = Papelera()
         self.historial_ruta = Path(_TEMPORAL) / "historial.sqlite3"
-        self.app = Aplicacion(unica=False)
+        self.app = AplicacionDePrueba(unica=False)
         self.app.connect("activate", self._arrancar)
         self._recorrido: Iterator[Callable[[], bool] | float | None] | None = None
 
@@ -550,6 +573,24 @@ class Prueba:
             "apagar la lectura en las preferencias se aplica y se guarda",
         )
         preferencias.leer.set_active(True)
+
+        # La página «General» (Fase 6): lo que Cece recuerda y el arranque.
+        ventana.memoria.recordar("La hermana del usuario se llama Ana.")
+        preferencias.mostrar_memoria()
+        yield 0.2
+        self.comprobar(
+            "La hermana del usuario se llama Ana." in _textos(preferencias.grupo_recuerdos),
+            "las preferencias muestran lo que Cece recuerda",
+        )
+        preferencias.al_iniciar.set_active(True)
+        yield 0.2
+        self.comprobar(
+            autoarranque.instalado() and "--segundo-plano" in autoarranque.ruta().read_text(),
+            "«abrirla al iniciar la sesión» deja el arranque en ~/.config/autostart",
+        )
+        preferencias.al_iniciar.set_active(False)
+        yield 0.2
+        self.comprobar(not autoarranque.instalado(), "y apagarlo lo saca")
         preferencias.force_close()
         yield 0.4
 
@@ -609,6 +650,10 @@ class Prueba:
             dictado.dormida and "Esperando" in ventana._titulo.get_subtitle(),  # noqa: SLF001
             f"con la escucha continua, queda esperando ({ventana._titulo.get_subtitle()})",  # noqa: SLF001
         )
+        self.comprobar(
+            not ventana.voz.voz.en_pausa,
+            "con la escucha continua, Cece puede hablar aunque el micrófono esté abierto",
+        )
         ventana.voz.leyendo = True
         callado_antes = ventana.voz.lector.callado
         dictado.oir_una_voz()
@@ -642,7 +687,40 @@ class Prueba:
         ventana.voz.por_auriculares = lambda: True  # type: ignore[method-assign]
         yield 0.2
 
-        # Cerrar con cambios sin guardar: pregunta, y se guarda con nombre.
+        # Fase 6: cerrar la ventana la esconde, y Cece sigue viva.
+        entradas = len(ventana.charla.entradas)
+        ventana.close()
+        yield 0.3
+        self.comprobar(
+            not ventana.get_visible() and len(ventana.charla.entradas) == entradas,
+            "cerrar la esconde, sin preguntar nada, y la charla sigue igual",
+        )
+        self.comprobar(
+            len(NOTIFICACIONES) == 1 and "Ctrl+Q" in NOTIFICACIONES[0],
+            "y avisa una vez, con una notificación, que sigue viva",
+        )
+        ventana.memoria.agendar("Sacar la ropa", datetime.now() - timedelta(seconds=1))
+        ventana.avisos.mirar_recordatorios()
+        yield 0.2
+        self.comprobar(
+            any("Sacar la ropa" in dicho for dicho in ventana.voz.lector.dicho)
+            and "Sacar la ropa" in NOTIFICACIONES[-1],
+            "un recordatorio suena en voz alta y se notifica con la ventana cerrada",
+        )
+        self.comprobar(not ventana.memoria.vencidos(), "y no vuelve a sonar")
+        ventana.pedir_confirmacion(PedidoConfirmacion("olvidar", "Olvidar «algo»", 3))
+        yield 0.3
+        self.comprobar(
+            ventana.get_visible(), "si hace falta la contraseña, la ventana escondida aparece"
+        )
+        self.comprobar(
+            "Sacar la ropa" in _textos(ventana._lista),  # noqa: SLF001
+            "y el recordatorio quedó escrito en la charla",
+        )
+        ventana._quitar_tarjeta()  # noqa: SLF001
+
+        # Cerrar del todo (Ctrl+Q) con cambios sin guardar: pregunta, y se guarda.
+        ventana.saliendo = True
         ventana.close()
         yield lambda: isinstance(ventana.get_visible_dialog(), Adw.AlertDialog)
         pregunta = ventana.get_visible_dialog()
@@ -763,7 +841,8 @@ class Prueba:
             b"2020" not in todo and b"1111" not in todo, "ninguna contraseña quedó guardada"
         )
 
-        # Con autoguardado, cerrar no pregunta.
+        # Con autoguardado, salir no pregunta.
+        otra.saliendo = True
         otra.close()
         yield 0.5
         self.comprobar(not otra.get_visible(), "con autoguardado, cerrar no pregunta")

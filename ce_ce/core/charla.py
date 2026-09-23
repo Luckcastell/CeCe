@@ -73,6 +73,7 @@ class Charla:
         historial: Historial | None = None,
         intentos: int = 3,
         autoguardado: bool = False,
+        recuerdos: Callable[[], str] | None = None,
     ) -> None:
         self._oyente = oyente
         self._historial = historial
@@ -83,7 +84,9 @@ class Charla:
         self.nombre = ""
         self.sin_guardar = False
         self._puente = PuenteDeConfirmacion(self._pedir_confirmacion)
-        self._agente = Agente(motor, registro, Guardian(self._puente, verificar, intentos))
+        self._agente = Agente(
+            motor, registro, Guardian(self._puente, verificar, intentos), recuerdos=recuerdos
+        )
         self._candado = threading.Lock()
         self._cortar = threading.Event()
         self._segmento: list[str] | None = None

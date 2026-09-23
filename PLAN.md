@@ -320,9 +320,23 @@ cambia los nodos: habla por `ce-ce-salida` y graba de
 `ce-ce-microfono-limpio`. Medido en `scripts/medir_eco.py` y
 `scripts/medir_despertar.py`; los números, en REGISTRO.md.
 
-**Fase 6 — Memoria y avisos.** Datos que Cece recuerda entre charlas (SQLite +
-notas que se inyectan en el prompt) y disparadores que la hacen hablar sin que
-le hables: una hora, la batería baja, un proceso que terminó.
+**Fase 6 — Memoria y avisos. HECHA.**
+Decidido por el usuario (22/09/2026): memoria **global** (los datos sobre él
+valen en todas las charlas; cada charla guardada ya tiene su contexto);
+`recordar` no pide contraseña porque se ve en la charla, `olvidar` sí; Cece
+**sigue viva con la ventana cerrada** y puede arrancar con la sesión, las dos
+cosas configurables en Preferencias; primero recordatorios y batería baja, y
+al final «avisame cuando termine».
+- Memoria: `core/memoria.py` (SQLite, tope de 20 datos) y las herramientas
+  `recordar`/`olvidar`. Los datos, con su número, van al final del prompt de
+  sistema en cada pedido.
+- Avisos: `crear_recordatorio` (minutos u hora; la cuenta la hace el código),
+  `ver_recordatorios`, `cancelar_recordatorio`, batería baja con umbral
+  configurable, y `avisar_cuando_termine` (un programa o las descargas del
+  navegador). Suenan por voz, quedan escritos en la charla y, si la ventana no
+  está a la vista, llegan como notificación.
+- Segundo plano: cerrar la ventana la esconde; Ctrl+Q sale del todo;
+  `--segundo-plano` arranca sin ventana (lo usa `~/.config/autostart`).
 
 **Fase 7 — Empaquetado.** Flatpak, con las lecciones de MHL y Cece
 Personalizada. Ollama queda **afuera**, como servicio del sistema: el paquete

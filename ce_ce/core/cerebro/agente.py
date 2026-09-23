@@ -149,13 +149,23 @@ class Agente:
         registro: Registro,
         guardian: Guardian,
         prompt_de_sistema: str = PROMPT_DE_SISTEMA,
+        recuerdos: Callable[[], str] | None = None,
     ) -> None:
         self._motor = motor
         self._registro = registro
         self._guardian = guardian
-        self._sistema = Mensaje("system", prompt_de_sistema)
+        self._prompt = prompt_de_sistema
+        # Lo que Cece recuerda entre charlas (Fase 6): se lee en cada pedido,
+        # así un dato recién guardado ya cuenta en el siguiente.
+        self._recuerdos = recuerdos
         self._historial: list[Mensaje] = []
         self._inicio_del_turno = 0
+
+    @property
+    def _sistema(self) -> Mensaje:
+        if self._recuerdos is None:
+            return Mensaje("system", self._prompt)
+        return Mensaje("system", f"{self._prompt}\n\n{self._recuerdos()}")
 
     @property
     def historial(self) -> tuple[Mensaje, ...]:
@@ -255,6 +265,16 @@ class Agente:
             argumentos = herramienta.validar(llamada.argumentos)
         except ArgumentosInvalidos as error:
             return f"Error en los argumentos de {llamada.nombre}: {error}."
+
+        if herramienta.comprobar is not None:
+            try:
+                problema = herramienta.comprobar(**argumentos)
+            except Exception as falla:
+                log.exception("Falló la comprobación de %s", llamada.nombre)
+                problema = f"No se pudo comprobar {llamada.nombre}: {falla}"
+            if problema:
+                # Imposible de hacer: ni se pide la contraseña ni se ejecuta.
+                return problema
 
         autorizacion = self._guardian.autorizar(herramienta, argumentos)
         accion = _describir(herramienta.describir_accion, argumentos, llamada.nombre)

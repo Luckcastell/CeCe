@@ -21,8 +21,10 @@ from ce_ce.core.cerebro.factory import crear_motor
 from ce_ce.core.cerebro.motor import MotorNoDisponible
 from ce_ce.core.herramientas.sistema import registro_de_fabrica
 from ce_ce.core.logging_setup import setup_logging
+from ce_ce.core.memoria import Memoria, para_el_prompt
 from ce_ce.core.seguridad import pin
 from ce_ce.core.seguridad.guardian import Autorizacion, Guardian, PedidoConfirmacion
+from ce_ce.sysint.comando import este_comando
 from ce_ce.sysint.secreto import leer_secreto
 
 _SALIR = {"salir", "chau", "/salir", "/q"}
@@ -98,7 +100,15 @@ def consola(cfg: configuracion.Config) -> int:
         verificar=lambda escrito: pin.verificar(escrito, cfg.seguridad.pin_hash),
         intentos=cfg.seguridad.intentos,
     )
-    agente = Agente(crear_motor(cfg.cerebro), registro_de_fabrica(), guardian)
+    # La consola también recuerda; los recordatorios se agendan, pero los avisa
+    # la ventana (la consola no tiene reloj propio).
+    memoria = Memoria()
+    agente = Agente(
+        crear_motor(cfg.cerebro),
+        registro_de_fabrica(memoria),
+        guardian,
+        recuerdos=lambda: para_el_prompt(memoria.recuerdos()),
+    )
     print(f"{APP_TITULO} {VERSION} — modelo {cfg.cerebro.modelo}. «salir» para terminar.\n")
 
     while True:
@@ -159,24 +169,13 @@ def atajo(instalar: bool) -> int:
         if otro:
             print(f"Super+C ya lo usa «{otro}». Cambialo en Configuración → Teclado.")
             return 1
-        atajo_gnome.instalar(f"{_este_comando()} --dictar")
+        atajo_gnome.instalar(f"{este_comando()} --dictar")
     except atajo_gnome.SinAtajosDeGnome as error:
         print(error, file=sys.stderr)
         return 1
     print("Listo: Super+C le habla a Cece desde cualquier ventana.")
     print("Se quita con: ce-ce --quitar-atajo")
     return 0
-
-
-def _este_comando() -> str:
-    """La ruta absoluta de `ce-ce`, para que el atajo funcione desde cualquier carpeta."""
-    import shlex
-    from pathlib import Path
-
-    propio = Path(sys.argv[0]).resolve()
-    if propio.name == "ce-ce" and propio.exists():
-        return shlex.quote(str(propio))
-    return f"{shlex.quote(sys.executable)} -m ce_ce"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -191,6 +190,11 @@ def main(argv: list[str] | None = None) -> int:
         "--instalar-atajo", action="store_true", help="Super+C para hablarle a Cece (GNOME)"
     )
     analizador.add_argument("--quitar-atajo", action="store_true", help="quitar Super+C")
+    analizador.add_argument(
+        "--segundo-plano",
+        action="store_true",
+        help="arrancar sin mostrar la ventana (lo usa el inicio de sesión)",
+    )
     argumentos = analizador.parse_args(argv)
 
     paths.ensure_dirs()
@@ -218,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
 
     from ce_ce.app import correr
 
-    return correr([sys.argv[0]])
+    return correr([sys.argv[0]], segundo_plano=argumentos.segundo_plano)
 
 
 if __name__ == "__main__":

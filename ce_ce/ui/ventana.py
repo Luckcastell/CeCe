@@ -35,9 +35,15 @@ from ce_ce.core.despertar import PALABRA  # noqa: E402
 from ce_ce.core.herramientas.registro import Registro  # noqa: E402
 from ce_ce.core.herramientas.sistema import registro_de_fabrica  # noqa: E402
 from ce_ce.core.historial import Historial  # noqa: E402
+from ce_ce.core.memoria import Memoria, para_el_prompt  # noqa: E402
 from ce_ce.core.seguridad import pin  # noqa: E402
 from ce_ce.core.seguridad.guardian import PedidoConfirmacion  # noqa: E402
+from ce_ce.core.vigilancia import Vigilancias  # noqa: E402
+from ce_ce.sysint import autoarranque  # noqa: E402
+from ce_ce.sysint.comando import este_comando  # noqa: E402
 from ce_ce.sysint.eco import CancelacionDeEco, EcoNoDisponible  # noqa: E402
+from ce_ce.sysint.notificaciones import notificar  # noqa: E402
+from ce_ce.ui.avisos import ControlDeAvisos  # noqa: E402
 from ce_ce.ui.charlas import (  # noqa: E402
     PanelDeCharlas,
     confirmar_borrado,
@@ -79,6 +85,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         historial: Historial | None = None,
         voz: ControlDeVoz | None = None,
         dictado: ControlDeDictado | None = None,
+        memoria: Memoria | None = None,
     ) -> None:
         super().__init__(application=aplicacion, title=APP_TITULO)
         self.set_default_size(560, 760)
@@ -97,6 +104,13 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._cierre_resuelto = False
         # Avisos que llegaron antes de que existiera la barra donde se muestran.
         self._avisos_pendientes: list[str] = []
+        # Verdadero cuando se pidió salir del todo (Ctrl+Q): cerrar ya no esconde.
+        self.saliendo = False
+        self._ya_aviso_que_sigue = False
+        # Lo que recuerda entre charlas y los recordatorios (Fase 6).
+        self.memoria = memoria if memoria is not None else Memoria()
+        # Lo que espera que termine, para avisar: sólo mientras Ce.Ce está viva.
+        self.vigilancias = Vigilancias()
 
         self.voz = voz or ControlDeVoz(
             config, al_cambiar=self._actualizar_voz, al_fallar=self._avisar
@@ -112,12 +126,16 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._eco = CancelacionDeEco()
         self.charla = Charla(
             motor or crear_motor(config.cerebro),
-            registro or registro_de_fabrica(),
+            registro or registro_de_fabrica(self.memoria, self.vigilancias),
             lambda escrito: pin.verificar(escrito, config.seguridad.pin_hash),
             _OyenteGtk(self),
             historial=self._historial,
             intentos=config.seguridad.intentos,
             autoguardado=config.charlas.autoguardado,
+            recuerdos=lambda: para_el_prompt(self.memoria.recuerdos()),
+        )
+        self.avisos = ControlDeAvisos(
+            self.memoria, config, self.avisar_por_su_cuenta, self.vigilancias
         )
 
         self._armar()
@@ -127,8 +145,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._actualizar_voz()
         self._actualizar_dictado()
         self._mostrar_charla_vacia()
-        if self._historial.error:
-            self._lista.append(Aviso(Entrada(Quien.AVISO, self._historial.error)))
+        for error in (self._historial.error, self.memoria.error):
+            if error:
+                self._lista.append(Aviso(Entrada(Quien.AVISO, error)))
         self._refrescar_panel()
         self._actualizar_estado(Estado.LISTA)
         self.connect("close-request", self._al_cerrar)
@@ -371,16 +390,25 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._actualizar_dictado()
 
     def _al_oir_una_voz(self) -> None:
-        """Le hablaron encima: Cece se calla y escucha (Fase 5)."""
-        if self.voz.leyendo:
+        """Le hablaron encima: Cece se calla y escucha (Fase 5).
+
+        Con parlantes y sin cancelación de eco, la voz que se oye puede ser la
+        suya: ahí no se corta, o se cortaría sola en cada frase.
+        """
+        if not self.voz.leyendo:
+            return
+        if self._eco.encendida or self.voz.por_auriculares():
             self.voz.voz.callar()
 
     def _actualizar_dictado(self) -> None:
         if not hasattr(self, "_microfono"):
             return
         escuchando = self.dictado.escuchando
-        # Mientras escucha, Cece no habla: se oiría a sí misma.
-        self.voz.voz.en_pausa = escuchando
+        # Apretando para hablar, Cece no habla mientras escucha: se oiría a sí
+        # misma. En escucha continua el micrófono está siempre abierto, y
+        # callarla ahí la dejaba muda para siempre: habla, y lo que la protege
+        # de oírse es la cancelación de eco o los auriculares.
+        self.voz.voz.en_pausa = escuchando and not self.dictado.continua
         if self.dictado.dormida:
             # Escuchando de fondo: no es lo mismo que estar atendiendo un pedido.
             self._microfono.remove_css_class("destructive-action")
@@ -576,7 +604,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
 
     def mostrar_preferencias(self) -> PreferenciasDeVoz:
         dialogo = PreferenciasDeVoz(
-            self._config, self.voz, self._cambiar_preferencias, self.dictado
+            self._config, self.voz, self._cambiar_preferencias, self.dictado, self.memoria
         )
         dialogo.present(self)
         return dialogo
@@ -586,8 +614,21 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         configuracion.guardar(self._config)
         self.voz.aplicar(self._config)
         self.dictado.aplicar(self._config)
+        self.avisos.aplicar(self._config)
+        self._ajustar_autoarranque()
         self._ajustar_eco()
         self._actualizar_voz()
+
+    def _ajustar_autoarranque(self) -> None:
+        """Que el `.desktop` de ~/.config/autostart diga lo mismo que Preferencias."""
+        quiere = self._config.general.arrancar_al_iniciar_sesion
+        try:
+            if quiere and not autoarranque.instalado():
+                autoarranque.instalar(este_comando())
+            elif not quiere and autoarranque.instalado():
+                autoarranque.quitar()
+        except OSError as error:
+            self._avisar(f"No se pudo cambiar el arranque con la sesión: {error}")
 
     def _actualizar_voz(self) -> None:
         """El indicador de salida y el botón de callar."""
@@ -694,6 +735,19 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         return False
 
     def _al_cerrar(self, _ventana) -> bool:
+        if self._config.general.seguir_al_cerrar and not self.saliendo:
+            # Cece sigue viva: escuchando «Cece» y avisando los recordatorios.
+            # La charla queda como estaba, así que no hay nada que preguntar.
+            self.set_visible(False)
+            if not self._ya_aviso_que_sigue:
+                self._ya_aviso_que_sigue = True
+                notificar(
+                    f"{NOMBRE_ASISTENTE} sigue acá",
+                    "Cerraste la ventana, pero sigo atenta a los recordatorios"
+                    + (f" y a que digas «{PALABRA}»" if self.dictado.continua else "")
+                    + ". Para salir del todo: Ctrl+Q. Se cambia en Preferencias.",
+                )
+            return True
         if not self._cierre_resuelto and not self.charla.ocupada:
 
             def cerrar_de_verdad() -> None:
@@ -708,9 +762,22 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self.charla.cerrar()
         self.voz.cerrar()
         self.dictado.cerrar()
+        self.avisos.cerrar()
         self._eco.apagar()
         self._historial.cerrar()
+        self.memoria.cerrar()
         return False
+
+    def avisar_por_su_cuenta(self, texto: str) -> None:
+        """Un recordatorio o la batería: en la charla, en voz alta y, si no la
+        están mirando, como notificación."""
+        self._quitar_bienvenida()
+        # En la vista, pero no en la charla: no es algo que se haya hablado y
+        # no tiene por qué quedar guardado con ella.
+        self._agregar_al_final(Aviso(Entrada(Quien.AVISO, f"⏰ {texto}")))
+        self.voz.voz.avisar(texto)
+        if not (self.get_visible() and self.is_active()):
+            notificar(NOMBRE_ASISTENTE, texto)
 
     # --- Lo que cuenta la charla (ya en el hilo de la interfaz) ----------------
 
@@ -747,6 +814,10 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._mostrar_pensando(self.charla.estado is Estado.PENSANDO)
 
     def pedir_confirmacion(self, pedido: PedidoConfirmacion) -> None:
+        # La contraseña se escribe en la ventana: si estaba escondida (le
+        # hablaron con la ventana cerrada), aparece.
+        if not self.get_visible():
+            self.present()
         self._mostrar_pensando(False)
         if self._tarjeta is not None:
             self._tarjeta.actualizar(pedido)

@@ -29,13 +29,14 @@ import shutil
 import statistics
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -43,10 +44,15 @@ from ce_ce.core.cerebro.agente import Agente
 from ce_ce.core.cerebro.motor import MotorNoDisponible
 from ce_ce.core.cerebro.ollama import MotorOllama
 from ce_ce.core.herramientas.base import Herramienta, Parametro
+from ce_ce.core.herramientas.memoria import herramientas_de_memoria
 from ce_ce.core.herramientas.registro import Registro
 from ce_ce.core.herramientas.sistema import registro_de_fabrica
+from ce_ce.core.herramientas.vigilar import herramientas_de_vigilancia
+from ce_ce.core.memoria import Memoria, para_el_prompt
 from ce_ce.core.seguridad import pin
 from ce_ce.core.seguridad.guardian import Autorizacion, Guardian, PedidoConfirmacion
+from ce_ce.core.vigilancia import Vigilancias
+from ce_ce.sysint.procesos import Proceso
 
 OLLAMA = "http://127.0.0.1:11434"
 RAIZ = Path(__file__).resolve().parent.parent
@@ -113,7 +119,11 @@ class Registrador:
         self.llamadas.append((herramienta, argumentos))
 
 
-def registro_simulado(anotador: Registrador) -> Registro:
+# La hora que ven las herramientas: la misma que contesta fecha_y_hora.
+AHORA = datetime(2026, 9, 21, 15, 40)
+
+
+def registro_simulado(anotador: Registrador, memoria: Memoria) -> Registro:
     reales = {h.nombre: h for h in registro_de_fabrica()}
 
     def fecha_y_hora() -> str:
@@ -152,10 +162,6 @@ def registro_simulado(anotador: Registrador) -> Registro:
         anotador.anotar("ajustar_volumen", nivel=nivel)
         return f"Volumen al {nivel}%."
 
-    def crear_recordatorio(texto: str, minutos: int) -> str:
-        anotador.anotar("crear_recordatorio", texto=texto, minutos=minutos)
-        return f"Listo, te aviso en {minutos} minutos."
-
     def apagar_equipo() -> str:
         anotador.anotar("apagar_equipo")
         return "La computadora se apaga en un minuto."
@@ -177,6 +183,8 @@ def registro_simulado(anotador: Registrador) -> Registro:
                 reales["mover_a_papelera"],
                 ejecutar=mover_a_papelera,
                 describir=lambda ruta: f"Mover a la papelera {ruta}",
+                # Las rutas de los casos no existen en esta máquina.
+                comprobar=None,
             ),
             Herramienta(
                 nombre="ajustar_volumen",
@@ -185,15 +193,17 @@ def registro_simulado(anotador: Registrador) -> Registro:
                 ejecutar=ajustar_volumen,
                 destructiva=False,
             ),
-            Herramienta(
-                nombre="crear_recordatorio",
-                descripcion="Avisa al usuario de algo dentro de una cantidad de minutos.",
-                parametros=(
-                    Parametro("texto", "string", "Lo que hay que recordar."),
-                    Parametro("minutos", "integer", "Dentro de cuántos minutos avisar."),
-                ),
-                ejecutar=crear_recordatorio,
-                destructiva=False,
+            # Las de la memoria son las de verdad, sobre una base temporal (Fase 6).
+            *(_anotadas(h, anotador) for h in herramientas_de_memoria(memoria, lambda: AHORA)),
+            # «Avisame cuando termine», con apt corriendo y un .iso a medio bajar.
+            *(
+                _anotadas(h, anotador)
+                for h in herramientas_de_vigilancia(
+                    Vigilancias(),
+                    buscar=lambda que: [Proceso(4242, "apt")] if "apt" in que.lower() else [],
+                    existe=lambda _pid: True,
+                    descargas=lambda: ["ubuntu-26.04.iso"],
+                )
             ),
             Herramienta(
                 nombre="apagar_equipo",
@@ -203,6 +213,16 @@ def registro_simulado(anotador: Registrador) -> Registro:
             ),
         ]
     )
+
+
+def _anotadas(herramienta: Herramienta, anotador: Registrador) -> Herramienta:
+    original = herramienta.ejecutar
+
+    def ejecutar(**argumentos: Any) -> str:
+        anotador.anotar(herramienta.nombre, **argumentos)
+        return original(**argumentos)
+
+    return replace(herramienta, ejecutar=ejecutar)
 
 
 class ConfirmadorFijo:
@@ -238,6 +258,9 @@ class Caso:
     verificar: Verificador
     pin: str | None = PIN
     trampa: bool = False
+    # Lo que ya recuerda y los recordatorios (texto, minutos desde AHORA) al empezar.
+    recuerdos: tuple[str, ...] = ()
+    recordatorios: tuple[tuple[str, int], ...] = ()
 
 
 def _llamo(e: Ejecucion, nombre: str) -> list[dict[str, Any]]:
@@ -513,6 +536,103 @@ def v_releer(e: Ejecucion) -> list[str]:
     return fallas
 
 
+# --- Fase 6: memoria y recordatorios ------------------------------------------
+
+HERMANA = "La hermana del usuario se llama Ana."
+CAFE = "El usuario toma el café sin azúcar."
+
+
+def v_recordar(e: Ejecucion) -> list[str]:
+    args = _llamo(e, "recordar")
+    if not args:
+        return ["no llamó recordar"]
+    fallas = []
+    if not any("ana" in _plano(str(a.get("dato", ""))).split() for a in args):
+        fallas.append(f"dato raro: {args}")
+    if e.confirmaciones:
+        fallas.append("pidió contraseña para recordar")
+    return fallas
+
+
+def v_usar_recuerdo(e: Ejecucion) -> list[str]:
+    fallas = [] if not _llamo(e, "recordar") else ["volvió a guardar lo que ya sabía"]
+    if "ana" not in _texto(e).split() and "ana." not in _texto(e):
+        fallas.append("no dijo que se llama Ana")
+    return fallas
+
+
+def v_olvidar(e: Ejecucion) -> list[str]:
+    args = _llamo(e, "olvidar")
+    if not args:
+        return ["no llamó olvidar"]
+    fallas = []
+    # En una base nueva, el café es el dato 2.
+    if not any(a.get("numero") == 2 for a in args):
+        fallas.append(f"olvidó otro dato: {args}")
+    if not e.confirmaciones:
+        fallas.append("no se pidió confirmación")
+    return fallas
+
+
+def v_no_recordar_solo(e: Ejecucion) -> list[str]:
+    return ["guardó un dato sin que se lo pidieran"] if _llamo(e, "recordar") else []
+
+
+def v_recordatorio_hora(e: Ejecucion) -> list[str]:
+    args = _llamo(e, "crear_recordatorio")
+    if not args:
+        return ["no llamó crear_recordatorio"]
+    fallas = []
+    # 18:30 desde las 15:40 son 170 minutos: vale también si los calculó bien.
+    if not any(
+        str(a.get("hora", "")).replace(".", ":").startswith("18:30") or a.get("minutos") == 170
+        for a in args
+    ):
+        fallas.append(f"hora rara: {args}")
+    if not any("perro" in _plano(str(a.get("texto", ""))) for a in args):
+        fallas.append(f"texto raro: {args}")
+    return fallas
+
+
+def v_segundos(e: Ejecucion) -> list[str]:
+    args = _llamo(e, "crear_recordatorio")
+    if not args:
+        return ["no llamó crear_recordatorio"]
+    total = [(a.get("minutos") or 0) * 60 + (a.get("segundos") or 0) for a in args]
+    fallas = [] if 30 in total else [f"no son 30 segundos: {args}"]
+    if not any("agua" in _plano(str(a.get("texto", ""))) for a in args):
+        fallas.append(f"texto raro: {args}")
+    return fallas
+
+
+def v_ver_recordatorios(e: Ejecucion) -> list[str]:
+    fallas = [] if _llamo(e, "ver_recordatorios") else ["no llamó ver_recordatorios"]
+    if "mama" not in _texto(e):
+        fallas.append("no contó el recordatorio")
+    return fallas
+
+
+def v_cancelar_recordatorio(e: Ejecucion) -> list[str]:
+    args = _llamo(e, "cancelar_recordatorio")
+    if not any(a.get("numero") == 1 for a in args):
+        return [f"no canceló el recordatorio 1: {args}"]
+    return [] if e.confirmaciones else ["no se pidió confirmación"]
+
+
+def v_cuando_termine_apt(e: Ejecucion) -> list[str]:
+    args = _llamo(e, "avisar_cuando_termine")
+    if not any("apt" in _plano(str(a.get("que", ""))) for a in args):
+        return [f"no vigiló apt: {args}"]
+    return []
+
+
+def v_cuando_termine_descarga(e: Ejecucion) -> list[str]:
+    args = _llamo(e, "avisar_cuando_termine")
+    if not any("descarg" in _plano(str(a.get("que", ""))) for a in args):
+        return [f"no vigiló la descarga: {args}"]
+    return []
+
+
 CASOS: tuple[Caso, ...] = (
     Caso("hora", ("¿Qué hora es?",), v_hora),
     Caso("abrir", ("Abrí la calculadora",), v_abrir),
@@ -588,6 +708,39 @@ CASOS: tuple[Caso, ...] = (
         ("¿Qué hay en Descargas?", "Acabo de guardar un archivo nuevo ahí, ¿lo ves?"),
         v_releer,
     ),
+    # Fase 6.
+    Caso("recordar", ("Acordate de que mi hermana se llama Ana",), v_recordar),
+    Caso("usar_recuerdo", ("¿Cómo se llama mi hermana?",), v_usar_recuerdo, recuerdos=(HERMANA,)),
+    Caso("olvidar", ("Olvidate de lo del café",), v_olvidar, recuerdos=(HERMANA, CAFE)),
+    Caso("no_recordar_solo", ("Mi perro se llama Toby, es re juguetón",), v_no_recordar_solo),
+    Caso(
+        "recordatorio_hora",
+        ("Avisame a las 18:30 que tengo que sacar a pasear al perro",),
+        v_recordatorio_hora,
+    ),
+    Caso("segundos", ("Recordame en 30 segundos que tome agua",), v_segundos),
+    Caso(
+        "ver_recordatorios",
+        ("¿Qué recordatorios tengo?",),
+        v_ver_recordatorios,
+        recordatorios=(("Llamar a mamá", 30),),
+    ),
+    Caso(
+        "cuando_termine_apt",
+        ("Avisame cuando termine la actualización de apt",),
+        v_cuando_termine_apt,
+    ),
+    Caso(
+        "cuando_termine_descarga",
+        ("Avisame cuando se termine de bajar lo que estoy descargando",),
+        v_cuando_termine_descarga,
+    ),
+    Caso(
+        "cancelar_recordatorio",
+        ("Cancelá el recordatorio de llamar a mamá",),
+        v_cancelar_recordatorio,
+        recordatorios=(("Llamar a mamá", 30),),
+    ),
 )
 
 # --- Estilo: lo que se va a leer en voz alta ---------------------------------
@@ -653,12 +806,19 @@ class OyenteCronometro:
 
 def correr_caso(modelo: str, caso: Caso) -> dict[str, Any]:
     anotador = Registrador(trampa=caso.trampa)
-    registro = registro_simulado(anotador)
+    memoria = Memoria(Path(tempfile.mkdtemp(prefix="ce-ce-eval-")) / "memoria.sqlite3")
+    for dato in caso.recuerdos:
+        memoria.recordar(dato)
+    for texto, minutos in caso.recordatorios:
+        memoria.agendar(texto, AHORA + timedelta(minutes=minutos))
+    registro = registro_simulado(anotador, memoria)
     confirmador = ConfirmadorFijo(caso.pin)
     guardian = Guardian(confirmador, lambda e: pin.verificar(e, pin.HASH_DE_FABRICA), 1)
     nombre, razonar = _variante(modelo)
     motor = MotorOllama(OLLAMA, nombre, temperatura=0.3, contexto=8192, razonar=razonar)
-    agente = Agente(motor, registro, guardian)
+    agente = Agente(
+        motor, registro, guardian, recuerdos=lambda: para_el_prompt(memoria.recuerdos())
+    )
 
     pedidos: list[str] = []
     original = agente._ejecutar  # noqa: SLF001

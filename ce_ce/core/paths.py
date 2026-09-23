@@ -68,6 +68,11 @@ def historial_db() -> Path:
     return data_dir() / "historial.sqlite3"
 
 
+def memoria_db() -> Path:
+    """Lo que Cece recuerda entre charlas y los recordatorios (Fase 6)."""
+    return data_dir() / "memoria.sqlite3"
+
+
 def ensure_dirs() -> None:
     """Crea los directorios necesarios. Idempotente; se llama una vez al arrancar."""
     for directorio in (config_dir(), data_dir(), state_dir(), cache_dir()):

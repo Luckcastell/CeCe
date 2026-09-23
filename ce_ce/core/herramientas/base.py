@@ -8,6 +8,9 @@ llama. Todo lo que hace falta para decidir vive acá, en código:
   olvide de declararlo pide contraseña; olvidarse al revés es el error caro.
 - `describir` arma la frase que se muestra al confirmar, con los argumentos
   reales ya resueltos (una ruta absoluta, no «el archivo ese»).
+- `comprobar` corre **antes** de pedir la contraseña y dice por qué no se puede
+  (el archivo no existe, no hay un dato con ese número). Sin esto, se pedía la
+  clave para una acción que igual iba a fallar.
 """
 
 from __future__ import annotations
@@ -51,6 +54,9 @@ class Herramienta:
     # minúsculas y sin tildes. Si el usuario lo pidió así y el modelo cerró el
     # turno sin llamarla, el agente le insiste una vez (agente.py).
     disparadores: tuple[str, ...] = ()
+    # Devuelve un texto para el modelo si la acción no se puede hacer, o None.
+    # Corre antes del guardián: sólo lee, nunca cambia nada.
+    comprobar: Callable[..., str | None] | None = field(default=None)
 
     def la_piden(self, texto_plano: str) -> bool:
         return any(re.search(patron, texto_plano) for patron in self.disparadores)

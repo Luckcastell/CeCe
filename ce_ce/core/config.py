@@ -117,6 +117,23 @@ class ConfigCharlas:
 
 
 @dataclass(frozen=True)
+class ConfigGeneral:
+    # Cerrar la ventana la esconde y Cece sigue viva: escuchando «Cece» y
+    # avisando los recordatorios. Salir del todo es Ctrl+Q. Apagado, cerrar la
+    # ventana la termina, como antes de la Fase 6.
+    seguir_al_cerrar: bool = True
+    # Abrir Cece sola al iniciar la sesión, sin ventana. Se refleja en
+    # ~/.config/autostart/ce-ce.desktop (sysint/autoarranque.py).
+    arrancar_al_iniciar_sesion: bool = False
+
+
+@dataclass(frozen=True)
+class ConfigAvisos:
+    # Avisar cuando la batería baja de este porcentaje. 0 no avisa.
+    bateria_baja: int = 15
+
+
+@dataclass(frozen=True)
 class Config:
     cerebro: ConfigCerebro = ConfigCerebro()
     voz: ConfigVoz = ConfigVoz()
@@ -124,6 +141,8 @@ class Config:
     audio: ConfigAudio = ConfigAudio()
     seguridad: ConfigSeguridad = ConfigSeguridad()
     charlas: ConfigCharlas = ConfigCharlas()
+    general: ConfigGeneral = ConfigGeneral()
+    avisos: ConfigAvisos = ConfigAvisos()
 
 
 RESPALDOS_DE_SALIDA = frozenset({"callar", "predeterminada"})
@@ -175,6 +194,8 @@ def _combinar(crudo: dict[str, Any]) -> Config:
             audio=_seccion(ConfigAudio(), crudo.get("audio"), "audio"),
             seguridad=_seccion(ConfigSeguridad(), crudo.get("seguridad"), "seguridad"),
             charlas=_seccion(ConfigCharlas(), crudo.get("charlas"), "charlas"),
+            general=_seccion(ConfigGeneral(), crudo.get("general"), "general"),
+            avisos=_seccion(ConfigAvisos(), crudo.get("avisos"), "avisos"),
         )
     )
 
@@ -275,6 +296,11 @@ def _validar(config: Config) -> Config:
         seguridad, intentos=int(_acotar(seguridad.intentos, 1, 5, "seguridad.intentos"))
     )
 
+    avisos = replace(
+        config.avisos,
+        bateria_baja=int(_acotar(config.avisos.bateria_baja, 0, 50, "avisos.bateria_baja")),
+    )
+
     return Config(
         cerebro=cerebro,
         voz=voz,
@@ -282,6 +308,8 @@ def _validar(config: Config) -> Config:
         audio=audio,
         seguridad=seguridad,
         charlas=config.charlas,
+        general=config.general,
+        avisos=avisos,
     )
 
 

@@ -67,6 +67,7 @@ error lo dice y explica dónde copiarla; las voces del catálogo de Piper
 uv run python scripts/anunciar_fin.py qwen3:4b-instruct   # el aviso de fin, con la voz de Ce.Ce
 uv run ce-ce --instalar-atajo    # Super+C para hablarle a Cece desde cualquier ventana
 uv run ce-ce --dictar            # lo que ejecuta Super+C
+uv run ce-ce --segundo-plano     # arrancar sin ventana (lo usa el inicio de sesión)
 ```
 
 ### Ollama, el cerebro
@@ -128,6 +129,21 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   Super+C es un atajo de GNOME (`sysint/atajo_gnome.py`, `ce-ce
   --instalar-atajo`) que ejecuta `ce-ce --dictar`; ese comando le avisa a la
   ventana abierta por D-Bus (acción `app.dictar`) o la abre y escucha.
+- `core/memoria.py`: lo que Cece recuerda entre charlas (global, tope de 20) y
+  los recordatorios, en `memoria.sqlite3`. Sus herramientas están en
+  `core/herramientas/memoria.py`; los datos, con su número, se suman al final
+  del prompt de sistema en cada pedido (`Agente(recuerdos=…)`).
+- Avisos (Fase 6): `core/avisos.py` decide qué decir (recordatorio a tiempo o
+  pasado, batería baja una vez por bajada) y `ui/avisos.py` tiene el reloj.
+  `core/vigilancia.py` + `core/herramientas/vigilar.py`: «avisame cuando
+  termine» un programa o una descarga (`sysint/procesos.py`). La ventana los
+  muestra, los dice y, si no está a la vista, los notifica
+  (`sysint/notificaciones.py`).
+- Segundo plano: con `general.seguir_al_cerrar`, cerrar la ventana la esconde
+  y `app.salir` (Ctrl+Q) pone `ventana.saliendo` antes de cerrarla de verdad.
+  Si hace falta la contraseña con la ventana escondida, aparece.
+  `sysint/autoarranque.py` escribe o borra `~/.config/autostart/<APP_ID>.desktop`
+  según Preferencias.
 - `core/despertar.py`: quién despierta a Cece. Reconoce el nombre al principio
   de la frase, con tolerancia, y devuelve lo que sigue. También guarda
   `PISTA_PARA_WHISPER`, que es lo que hace que el nombre se escriba.
@@ -150,7 +166,11 @@ Invariantes que se rompen con facilidad:
   cierra nada, no manda nada y no cambia la configuración del sistema.
 - **Toda herramienta destructiva lleva `describir`**, que arma la frase de la
   confirmación con los argumentos ya resueltos (rutas absolutas). Nunca usar
-  texto del modelo para esa frase.
+  texto del modelo para esa frase: `olvidar` y `cancelar_recordatorio` reciben
+  un número y describen el texto guardado.
+- **Si una acción destructiva puede ser imposible, lleva `comprobar`**: corre
+  antes del guardián, así no se pide la contraseña para algo que igual va a
+  fallar (un archivo que no existe, un dato que no está). Sólo lee.
 - **La contraseña no entra al historial del modelo, y la voz nunca confirma.** El
   `Confirmador` sale de un campo de texto tecleado. Si se agrega un camino
   nuevo hacia el guardián, tiene que cumplir las dos cosas.
@@ -165,6 +185,21 @@ Invariantes que se rompen con facilidad:
   de fábrica sino que bloquea lo destructivo.
 
 ## Trampas encontradas
+
+- **Con la escucha continua, la voz quedaba en pausa para siempre.** La
+  ventana pausa la voz mientras escucha (apretando para hablar, se oiría a sí
+  misma), y en escucha continua el micrófono no se cierra nunca: Cece no decía
+  nada. En continua habla, y la protegen la cancelación de eco o los
+  auriculares; con parlantes y sin cancelación, no se deja cortar hablándole
+  encima (se cortaría sola).
+- **Las notificaciones van por `org.freedesktop.Notifications`, no por
+  `Gio.Notification`.** La de GIO le deja a GNOME resolver la aplicación por
+  su `.desktop`, y Ce.Ce sin empaquetar no tiene uno instalado: para no
+  depender de eso se habla directo con el servicio de notificaciones
+  (`sysint/notificaciones.py`). No se comprobó que la de GIO falle; se eligió
+  el camino que no lo necesita. Al empaquetar (Fase 7) se puede revisar.
+- **Con la ventana escondida, `active_window` puede no devolverla**: la app la
+  busca en `get_windows()` (`Aplicacion._ventana`).
 
 - **`/sys/class/power_supply` no son sólo el cargador y la batería.** Los
   puertos USB-C aparecen ahí, y uno vacío dice «Discharging» para siempre:
@@ -191,6 +226,12 @@ Invariantes que se rompen con facilidad:
   verlos en `pw-dump` antes de devolver: hablar por un nodo que todavía no
   existe suena por la salida predeterminada (ver la trampa de `pipewiresink`).
 
+- **`Aplicacion.do_activate` corre aunque la prueba tenga su propio
+  «activate»**: abría una ventana de verdad, con dictado de verdad, que en la
+  caché temporal de la prueba bajaba Whisper de Hugging Face (146 MB por
+  corrida). `prueba_ventana.py` usa `AplicacionDePrueba`, sin ventana propia.
+  Si aparece «unauthenticated requests to the HF Hub» en una prueba, algo está
+  saliendo a internet: buscarlo.
 - **faster-whisper consulta a Hugging Face en cada carga**, aunque tenga el
   modelo en disco («You are sending unauthenticated requests to the HF
   Hub»). Se carga con `local_files_only` cuando el modelo está: privado y sin

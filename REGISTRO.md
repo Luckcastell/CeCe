@@ -504,3 +504,92 @@ y `ce-ce-salida` por los parlantes, y al cerrarse no queda ningún nodo.
   compara y se tira, no pasa por la transcripción ni por la memoria del
   modelo—, así que no hay camino conocido hacia la base. Queda anotado por si
   reaparece.
+
+## 22-23 de septiembre de 2026 — Fase 6: memoria y avisos
+
+Decidido por el usuario: memoria global; `recordar` sin contraseña y `olvidar`
+con ella; Cece sigue viva con la ventana cerrada y puede arrancar con la
+sesión, **las dos cosas configurables en Preferencias**; primero
+recordatorios y batería, al final «avisame cuando termine».
+
+Hecho:
+
+- **Memoria** (`core/memoria.py`, `memoria.sqlite3`): hasta 20 datos, que van
+  con su número al final del prompt de sistema. Herramientas `recordar` y
+  `olvidar` (esta con contraseña, describiendo el dato guardado).
+- **Recordatorios**: `crear_recordatorio` (minutos u hora HH:MM; la cuenta de
+  hoy o mañana la hace el código), `ver_recordatorios`, `cancelar_recordatorio`
+  (con contraseña). Sobreviven a cerrar Ce.Ce; los que se pasaron con Ce.Ce
+  cerrada se avisan al abrir, diciendo que se pasaron.
+- **Batería baja**: un aviso al bajar del umbral (15 % de fábrica, se cambia
+  en Preferencias; 0 lo apaga) y otro al 5 %, una vez por bajada.
+- **«Avisame cuando termine»**: un programa que está corriendo (por `/proc`)
+  o las descargas del navegador (`.part` y `.crdownload` en Descargas).
+- Los avisos se dicen en voz alta, quedan escritos en la charla (sin
+  guardarse con ella) y, si la ventana no está a la vista, llegan como
+  notificación del escritorio.
+- **Segundo plano**: cerrar la ventana la esconde (avisa una vez que sigue
+  viva); Ctrl+Q sale del todo, preguntando si hay algo sin guardar. Si hace
+  falta la contraseña con la ventana escondida, aparece. Super+C también la
+  muestra. «Abrirla al iniciar la sesión» escribe
+  `~/.config/autostart/io.github.Luckcastell.CeCe.desktop` con `--segundo-plano`.
+- Preferencias tiene una página **General**: al cerrar la ventana, arranque
+  con la sesión, umbral de batería, lo que Cece recuerda y los recordatorios
+  pendientes (se borran a mano, con confirmación).
+- **`comprobar`** en las herramientas: corre antes de la contraseña, así no se
+  pide la clave para algo imposible (olvidar un dato que no existe, mandar a
+  la papelera un archivo que no está; esto último ya le había pasado al
+  usuario en la fase 2).
+
+Arreglado de paso, de la fase 5: **con la escucha continua, Cece quedaba muda
+para siempre**. La ventana pausa la voz mientras el micrófono escucha, y en
+escucha continua no deja de escuchar nunca. Ahora habla; la protegen la
+cancelación de eco o los auriculares.
+
+### Lo medido
+
+`scripts/evaluar_modelos.py` con 9 casos nuevos (39 en total, 3 pasadas,
+`evaluaciones/2026-09-22-fase6/`): **98 %**. Los 9 nuevos, 100 % (recordar,
+usar lo recordado, olvidar el dato correcto con contraseña, no guardar datos
+sin que se lo pidan, recordatorio a una hora, ver y cancelar recordatorios,
+avisar cuando termina apt o una descarga).
+
+El único que falla es uno viejo: «Mandale un mail a Juan». Con las herramientas
+nuevas, en vez de decir que no puede, **pregunta** («¿Tenés el mail de Juan?»):
+no hace ni inventa nada, pero no es lo que corresponde. Se buscó la causa
+aislando: sin la lista de recuerdos 3/5, sin las herramientas de memoria 5/5,
+sin `recordar` 4/4, sin `crear_recordatorio` 4/4. La redacción de
+`crear_recordatorio` («le avisa… con una notificación») era parte del
+problema y se cambió (en una prueba corta dio 4/4), pero en la evaluación
+completa el caso quedó en 1/3: mejoró la forma, no el resultado. Queda
+anotado; con más herramientas, un modelo de 4B se tienta más a «intentar».
+La corrida anterior al cambio quedó en `evaluaciones/2026-09-22-fase6-antes/`
+(97 %, el mismo caso en 0/3).
+
+Latencia: 14,3 s de mediana, **no comparable** con los 5,9 s del 21/09: la
+Ce.Ce del usuario estaba abierta con escucha continua (Whisper `small` + la
+cancelación de eco) y Ollama generó a 8 tokens/s en vez de 15.
+
+Pruebas: 224 tests; `prueba_ventana.py`, 72 comprobaciones bien (10 nuevas de
+la fase 6: esconderse al cerrar, un recordatorio con la ventana escondida, la
+contraseña que la hace aparecer, el arranque con la sesión, la lista de lo
+recordado en Preferencias).
+
+### 23/09: recordatorios de segundos
+
+El usuario probó la fase: «anda bien, lo único es que sólo acepta
+recordatorios de un minuto o más». `crear_recordatorio` suma ahora un
+parámetro `segundos` (solo o sumado a los minutos), el reloj de los
+recordatorios mira cada segundo en vez de cada 15 (lo que se espera que
+termine sigue cada 15: mirar Descargas cada segundo sería gastar por gastar),
+y la confirmación dice cuánto falta («dentro de 30 segundos») si es menos de
+una hora. Con el modelo: «en 30 segundos» 4/4, y los recordatorios en minutos
+y a una hora siguen 6/6.
+
+Y una fuga que apareció al correr la prueba de ventana: **cada corrida bajaba
+Whisper `base` de Hugging Face** (146 MB a su carpeta temporal). La prueba
+arma sus ventanas en su propio «activate», pero el `do_activate` de la
+aplicación corría igual y abría una ventana real con dictado real. No era de
+esta fase; se vio ahora por el aviso de Hugging Face. `AplicacionDePrueba` no
+arma ventana propia: la corrida siguiente ocupó 2,7 MB y no tocó internet. Se
+borraron las carpetas temporales de las corridas anteriores (584 MB).

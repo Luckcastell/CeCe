@@ -152,6 +152,20 @@ class VozDeCece:
         if not pedido.hubo_error:
             self._decir(AVISO_DE_CONTRASENA)
 
+    # --- Lo que dice por su cuenta (Fase 6) --------------------------------------
+
+    def avisar(self, frase: str) -> None:
+        """Un recordatorio o la batería: no hay turno, así que se pregunta en el acto
+        si la salida está."""
+        texto = para_leer(frase)
+        if not texto or not self.activa or self.en_pausa:
+            return
+        if not self._salida_disponible():
+            self._al_faltar_la_salida()
+            if self.callar_si_falta:
+                return
+        self._lector.encolar(texto)
+
     # --- Internos -------------------------------------------------------------
 
     def _decir(self, frase: str) -> None:

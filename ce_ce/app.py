@@ -19,7 +19,9 @@ log = logging.getLogger(__name__)
 
 
 class Aplicacion(Adw.Application):
-    def __init__(self, unica: bool = True, dictar_al_abrir: bool = False) -> None:
+    def __init__(
+        self, unica: bool = True, dictar_al_abrir: bool = False, segundo_plano: bool = False
+    ) -> None:
         # Única: abrir `ce-ce` con la ventana ya abierta la trae al frente. Las
         # pruebas corren aparte (`unica=False`): si no, con Ce.Ce abierto le
         # pasaban el control a esa ventana y se quedaban esperando.
@@ -29,6 +31,8 @@ class Aplicacion(Adw.Application):
         super().__init__(application_id=APP_ID, flags=banderas)
         # `ce-ce --dictar` sin ninguna ventana abierta: se abre y se escucha.
         self._dictar_al_abrir = dictar_al_abrir
+        # Arrancar sin mostrar la ventana: lo que hace el inicio de sesión (Fase 6).
+        self._segundo_plano = segundo_plano
         self._config = configuracion.Config()
         self._aviso_de_configuracion = ""
 
@@ -58,11 +62,20 @@ class Aplicacion(Adw.Application):
     def do_activate(self) -> None:
         # Una sola ventana: dos charlas a la vez con el mismo modelo local sólo
         # se harían esperar entre sí.
-        ventana = self.props.active_window or VentanaDeCharla(self, self._config)
-        ventana.present()
+        ventana = self._ventana() or VentanaDeCharla(self, self._config)
+        if self._segundo_plano:
+            # Viva pero escondida; abrir `ce-ce` otra vez la muestra.
+            self._segundo_plano = False
+        else:
+            ventana.present()
         if self._dictar_al_abrir:
             self._dictar_al_abrir = False
-            GLib.timeout_add(800, lambda: ventana.dictado.empezar() or False)
+
+            def empezar() -> bool:
+                ventana.dictado.empezar()
+                return False
+
+            GLib.timeout_add(800, empezar)
         if self._aviso_de_configuracion:
             dialogo = Adw.AlertDialog(
                 heading="No se pudo leer la configuración",
@@ -72,20 +85,35 @@ class Aplicacion(Adw.Application):
             dialogo.present(ventana)
             self._aviso_de_configuracion = ""
 
+    def _ventana(self) -> VentanaDeCharla | None:
+        """La de charla, esté a la vista o escondida (con la ventana cerrada,
+        `active_window` no siempre la devuelve)."""
+        for ventana in self.get_windows():
+            if isinstance(ventana, VentanaDeCharla):
+                return ventana
+        return None
+
     def _dictar(self) -> None:
-        ventana = self.props.active_window
+        ventana = self._ventana()
         if ventana is None:
             self._dictar_al_abrir = True
             self.activate()
             return
+        # Super+C con la ventana escondida: aparece, así se ve qué se dictó.
+        if not ventana.get_visible():
+            ventana.present()
         ventana.dictado.alternar()
 
     def _salir(self) -> None:
-        ventana = self.props.active_window
-        if ventana is not None:
-            ventana.close()
-        else:
+        ventana = self._ventana()
+        if ventana is None:
             self.quit()
+            return
+        # Salir del todo: si hay algo sin guardar, la pregunta tiene que verse.
+        ventana.saliendo = True
+        if not ventana.get_visible():
+            ventana.present()
+        ventana.close()
 
     def _leer_la_configuracion(self) -> None:
         """Un TOML roto no impide arrancar: se avisa y se usan los valores de fábrica."""
@@ -108,8 +136,8 @@ class Aplicacion(Adw.Application):
         ).present(self.props.active_window)
 
 
-def correr(argv: list[str], dictar: bool = False) -> int:
-    return int(Aplicacion(dictar_al_abrir=dictar).run(argv))
+def correr(argv: list[str], dictar: bool = False, segundo_plano: bool = False) -> int:
+    return int(Aplicacion(dictar_al_abrir=dictar, segundo_plano=segundo_plano).run(argv))
 
 
 def dictar_en_la_abierta() -> bool:

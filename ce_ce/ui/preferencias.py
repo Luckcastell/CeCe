@@ -1,4 +1,8 @@
-"""Las preferencias de la voz: si lee, con qué voz, a qué velocidad y por dónde.
+"""Las preferencias: la voz, el oído y, desde la Fase 6, lo general.
+
+«Voz» dice si lee, con qué voz, a qué velocidad y por dónde, y cómo escucha.
+«General» dice qué pasa al cerrar la ventana, los avisos, y muestra lo que Cece
+recuerda y los recordatorios pendientes, para borrarlos a mano.
 
 Cada cambio se aplica en el acto y se guarda en `config.toml`: no hay botón de
 aceptar. Quien abre el diálogo le pasa `al_cambiar`, que recibe la
@@ -9,6 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import replace
+from datetime import datetime
 
 import gi
 
@@ -16,16 +21,19 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
+from ce_ce import NOMBRE_ASISTENTE  # noqa: E402
 from ce_ce.core.audio.devices import AudioDevice, DeviceKind  # noqa: E402
 from ce_ce.core.config import Config  # noqa: E402
 from ce_ce.core.despertar import PALABRA  # noqa: E402
 from ce_ce.core.dictation.capture import MicrophoneStream  # noqa: E402
 from ce_ce.core.dictation.modelos import MODELOS  # noqa: E402
+from ce_ce.core.herramientas.memoria import decir_cuando  # noqa: E402
 from ce_ce.core.lectura.velocidad import (  # noqa: E402
     PASO_DE_VELOCIDAD,
     VELOCIDAD_MAXIMA,
     VELOCIDAD_MINIMA,
 )
+from ce_ce.core.memoria import Memoria  # noqa: E402
 from ce_ce.core.speech.voices import SPANISH_VOICES  # noqa: E402
 from ce_ce.ui.dictado import ControlDeDictado  # noqa: E402
 from ce_ce.ui.voz import ControlDeVoz  # noqa: E402
@@ -46,11 +54,13 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         voz: ControlDeVoz,
         al_cambiar: Callable[[Config], None],
         dictado: ControlDeDictado | None = None,
+        memoria: Memoria | None = None,
     ) -> None:
         super().__init__(title="Preferencias", search_enabled=False)
         self._config = config
         self._al_cambiar = al_cambiar
         self._voz = voz
+        self._memoria = memoria
         pagina = Adw.PreferencesPage(title="Voz", icon_name="audio-speakers-symbolic")
         self.add(pagina)
 
@@ -215,6 +225,151 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         prueba.add_suffix(self.medidor)
         prueba.add_suffix(self._boton_prueba)
         grupo.add(prueba)
+        self._armar_general()
+
+    # --- La página «General» (Fase 6) -------------------------------------------
+
+    def _armar_general(self) -> None:
+        pagina = Adw.PreferencesPage(title="General", icon_name="preferences-system-symbolic")
+        self.add(pagina)
+
+        cierre = Adw.PreferencesGroup(title="Al cerrar la ventana")
+        pagina.add(cierre)
+        self.seguir = Adw.SwitchRow(
+            title="Seguir con la ventana cerrada",
+            subtitle=(
+                f"{NOMBRE_ASISTENTE} sigue escuchando y avisando los recordatorios. "
+                "Para salir del todo: Ctrl+Q"
+            ),
+            active=self._config.general.seguir_al_cerrar,
+        )
+        self.seguir.connect(
+            "notify::active", lambda f, _p: self._general_cambia(seguir_al_cerrar=f.get_active())
+        )
+        cierre.add(self.seguir)
+        self.al_iniciar = Adw.SwitchRow(
+            title="Abrirla al iniciar la sesión",
+            subtitle="Arranca sin ventana; se muestra abriendo Ce.Ce o con Super+C",
+            active=self._config.general.arrancar_al_iniciar_sesion,
+        )
+        self.al_iniciar.connect(
+            "notify::active",
+            lambda f, _p: self._general_cambia(arrancar_al_iniciar_sesion=f.get_active()),
+        )
+        cierre.add(self.al_iniciar)
+
+        avisos = Adw.PreferencesGroup(title="Avisos")
+        pagina.add(avisos)
+        self.bateria = Adw.SpinRow.new_with_range(0, 50, 5)
+        self.bateria.set_title("Avisar con la batería baja")
+        self.bateria.set_subtitle("Por debajo de este porcentaje. En 0 no avisa")
+        self.bateria.set_value(self._config.avisos.bateria_baja)
+        self.bateria.connect(
+            "notify::value",
+            lambda f, _p: self._avisos_cambia(bateria_baja=int(f.get_value())),
+        )
+        avisos.add(self.bateria)
+
+        self.grupo_recuerdos = Adw.PreferencesGroup(
+            title=f"Lo que {NOMBRE_ASISTENTE} recuerda",
+            description=(
+                "Lo que le pediste que recuerde, en todas las charlas. Pedíselo "
+                "diciendo «acordate de que…»."
+            ),
+        )
+        pagina.add(self.grupo_recuerdos)
+        self.grupo_recordatorios = Adw.PreferencesGroup(title="Recordatorios pendientes")
+        pagina.add(self.grupo_recordatorios)
+        self._filas: list[tuple[Adw.PreferencesGroup, Gtk.Widget]] = []
+        self.mostrar_memoria()
+
+    def mostrar_memoria(self) -> None:
+        """Rearma las dos listas desde la memoria (al abrir y después de borrar)."""
+        for grupo, fila in self._filas:
+            grupo.remove(fila)
+        self._filas = []
+        memoria = self._memoria
+        if memoria is None:
+            return
+        for recuerdo in memoria.recuerdos():
+            self._fila(
+                self.grupo_recuerdos,
+                recuerdo.texto,
+                "",
+                f"¿Olvidar «{recuerdo.texto}»?",
+                "Olvidar",
+                _con(memoria.olvidar, recuerdo.numero),
+            )
+        if not memoria.recuerdos():
+            self._fila(self.grupo_recuerdos, "Todavía no le pediste que recuerde nada.")
+        ahora = datetime.now()
+        for recordatorio in memoria.pendientes():
+            cuando = decir_cuando(recordatorio.cuando, ahora)
+            self._fila(
+                self.grupo_recordatorios,
+                recordatorio.texto,
+                cuando.capitalize(),
+                f"¿Cancelar el recordatorio «{recordatorio.texto}» de {cuando}?",
+                "Cancelar el recordatorio",
+                _con(memoria.cancelar, recordatorio.numero),
+            )
+        if not memoria.pendientes():
+            self._fila(self.grupo_recordatorios, "No hay recordatorios pendientes.")
+
+    def _fila(
+        self,
+        grupo: Adw.PreferencesGroup,
+        titulo: str,
+        subtitulo: str = "",
+        pregunta: str = "",
+        verbo: str = "",
+        borrar: Callable[[], object] | None = None,
+    ) -> None:
+        fila = Adw.ActionRow(title=GLib.markup_escape_text(titulo), subtitle=subtitulo)
+        if borrar is not None:
+            boton = Gtk.Button(
+                icon_name="user-trash-symbolic",
+                valign=Gtk.Align.CENTER,
+                tooltip_text=verbo,
+                css_classes=["flat"],
+            )
+            boton.connect("clicked", lambda _b: self._confirmar(pregunta, verbo, borrar))
+            fila.add_suffix(boton)
+        grupo.add(fila)
+        self._filas.append((grupo, fila))
+
+    def _confirmar(self, pregunta: str, verbo: str, borrar: Callable[[], object]) -> None:
+        """Borrar a mano pregunta antes, como borrar una charla guardada."""
+        dialogo = Adw.AlertDialog(heading=pregunta, body="No se puede deshacer.")
+        dialogo.add_response("no", "No")
+        dialogo.add_response("si", verbo)
+        dialogo.set_response_appearance("si", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialogo.set_default_response("no")
+        dialogo.set_close_response("no")
+
+        def al_responder(_d: Adw.AlertDialog, respuesta: str) -> None:
+            if respuesta != "si":
+                return
+
+            # Un instante después de «response», como todos los diálogos de
+            # Ce.Ce (CLAUDE.md: con un clic real, «closed» llega antes).
+            def hacer() -> bool:
+                borrar()
+                self.mostrar_memoria()
+                return False
+
+            GLib.idle_add(hacer)
+
+        dialogo.connect("response", al_responder)
+        dialogo.present(self)
+
+    def _general_cambia(self, **cambios: object) -> None:
+        self._config = replace(self._config, general=replace(self._config.general, **cambios))  # type: ignore[arg-type]
+        self._al_cambiar(self._config)
+
+    def _avisos_cambia(self, **cambios: object) -> None:
+        self._config = replace(self._config, avisos=replace(self._config.avisos, **cambios))  # type: ignore[arg-type]
+        self._al_cambiar(self._config)
 
     def _probar_microfono(self) -> None:
         if self._prueba is not None:
@@ -273,3 +428,8 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
     def _audio_cambia(self, **cambios: object) -> None:
         self._config = replace(self._config, audio=replace(self._config.audio, **cambios))  # type: ignore[arg-type]
         self._al_cambiar(self._config)
+
+
+def _con(borrar: Callable[[int], bool], numero: int) -> Callable[[], object]:
+    """Fija el número ahora: una lambda en el bucle tomaría el del último."""
+    return lambda: borrar(numero)
