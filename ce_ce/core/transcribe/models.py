@@ -62,3 +62,7 @@ class TranscriptionOptions:
     language: str = ""
     beam_size: int = 5
     cpu_threads: int = 0
+    # Texto que se le pone delante al modelo como si ya lo hubiera escrito, para
+    # que conozca palabras que no están en su vocabulario. Propio de Ce.Ce:
+    # sin esto, «Cece» sale «sese», «César» o «sí, sí» (ver core/despertar.py).
+    initial_prompt: str = ""

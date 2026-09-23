@@ -20,17 +20,31 @@ log = logging.getLogger(__name__)
 
 def puertos_activos() -> dict[str, str]:
     """`node.name` de cada salida o micrófono → su puerto activo. Vacío si no se sabe."""
+    return puertos_desde(_volcado())
+
+
+def _volcado() -> list[dict[str, Any]]:
     if shutil.which("pw-dump") is None:
-        return {}
+        return []
     try:
         crudo = subprocess.run(
             ["pw-dump"], capture_output=True, text=True, timeout=5, check=True
         ).stdout
-        objetos = json.loads(crudo)
+        objetos: list[dict[str, Any]] = json.loads(crudo)
     except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as error:
         log.debug("No se pudo leer pw-dump: %s", error)
-        return {}
-    return puertos_desde(objetos)
+        return []
+    return objetos
+
+
+def nodos() -> set[str]:
+    """Los `node.name` que hay ahora mismo. Vacío si no se puede preguntar."""
+    objetos = _volcado()
+    return {
+        str(o.get("info", {}).get("props", {}).get("node.name", ""))
+        for o in objetos
+        if o.get("type") == "PipeWire:Interface:Node"
+    } - {""}
 
 
 def puertos_desde(objetos: list[dict[str, Any]]) -> dict[str, str]:

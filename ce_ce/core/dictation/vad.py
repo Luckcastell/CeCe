@@ -99,6 +99,11 @@ class SpeechSegmenter:
 
     # ---- segmentación ---------------------------------------------------
 
+    @property
+    def en_voz(self) -> bool:
+        """Si ahora mismo se está hablando (propio de Ce.Ce: para interrumpir)."""
+        return self._in_speech
+
     def feed(self, audio: np.ndarray) -> list[SpeechChunk]:
         """Procesa audio nuevo y devuelve las frases que se hayan cerrado."""
         self._buffer = np.concatenate([self._buffer, audio.astype(np.float32)])

@@ -42,6 +42,9 @@ class _Callbacks:
     on_segment: Callable[[DictatedSegment], None] | None = None
     on_level: Callable[[float], None] | None = None
     on_error: Callable[[str], None] | None = None
+    # Propio de Ce.Ce: avisa apenas alguien empieza a hablar, sin esperar a que
+    # termine la frase. Es lo que permite cortar a Cece mientras habla.
+    on_speech: Callable[[], None] | None = None
 
 
 class DictationService:
@@ -71,8 +74,9 @@ class DictationService:
         on_segment: Callable[[DictatedSegment], None] | None = None,
         on_level: Callable[[float], None] | None = None,
         on_error: Callable[[str], None] | None = None,
+        on_speech: Callable[[], None] | None = None,
     ) -> None:
-        self._callbacks = _Callbacks(on_state, on_segment, on_level, on_error)
+        self._callbacks = _Callbacks(on_state, on_segment, on_level, on_error, on_speech)
 
     @property
     def state(self) -> DictationState:
@@ -154,8 +158,11 @@ class DictationService:
         if segmentador is None:
             return
         try:
+            hablaba = segmentador.en_voz
             for chunk in segmentador.feed(block):
                 self._queue.put(chunk)
+            if segmentador.en_voz and not hablaba and self._callbacks.on_speech is not None:
+                self._callbacks.on_speech()
         except Exception as exc:
             log.exception("Fallo en la detección de voz")
             self._emit_error(str(exc))
@@ -194,6 +201,7 @@ class DictationService:
                     # Con un fragmento de segundos, un beam ancho no compensa:
                     # multiplica el tiempo de espera sin mejorar casi nada.
                     beam_size=1,
+                    initial_prompt=self._options.initial_prompt,
                 ),
             )
             segmento = DictatedSegment(text=resultado.text, duration_ms=chunk.duration_ms)

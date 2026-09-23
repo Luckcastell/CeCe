@@ -178,6 +178,7 @@ class FasterWhisperEngine(TranscriptionEngine):
                 str(audio_path),
                 language=options.language or None,
                 beam_size=options.beam_size,
+                initial_prompt=options.initial_prompt or None,
                 vad_filter=True,
             )
         except Exception as exc:
@@ -215,6 +216,7 @@ class FasterWhisperEngine(TranscriptionEngine):
                         language=options.language,
                         beam_size=options.beam_size,
                         cpu_threads=options.cpu_threads,
+                        initial_prompt=options.initial_prompt,
                     ),
                     on_progress,
                     should_cancel,

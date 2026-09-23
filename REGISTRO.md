@@ -406,3 +406,101 @@ script.
 
 El usuario probó el dictado, Super+C y la barra del micrófono: anda todo.
 **Fase 4 cerrada.**
+
+## 22 de septiembre de 2026 (tarde) — Fase 5: escucha continua
+
+Pedido del usuario: primero el camino simple, la palabra es sólo «Cece»,
+intentar la cancelación de eco y medirla, y apagar la escucha al pasar a
+batería.
+
+Hecho:
+
+- `core/despertar.py`: reconoce «Cece» al principio de la frase, con tolerancia
+  (Whisper no conoce la palabra) y admitiendo un saludo antes («hola Cece»).
+  Llamarla sin pedir nada la deja esperando la frase siguiente.
+- `ui/dictado.py`: con la escucha continua el micrófono queda abierto; cada
+  frase pasa por el despertador y lo que no la nombra se descarta sin molestar.
+- **Interrupción**: el VAD avisa apenas oye una voz (`on_speech`), y la ventana
+  la calla. Antes había que esperar a que terminara la frase.
+- `sysint/energia.py` + vigilancia cada 30 s: al desenchufar, la escucha
+  continua se apaga sola y lo avisa (se puede desactivar en Preferencias).
+- `sysint/eco.py`: la cancelación de eco de PipeWire en un proceso aparte, que
+  se lleva sus nodos al terminar. No toca la configuración del sistema.
+- Preferencias: los tres interruptores nuevos (escucha continua, apagarla al
+  desenchufar, cancelar el eco).
+
+### Lo medido
+
+**La cancelación de eco sirve** (`scripts/medir_eco.py`, parlantes al máximo,
+la misma frase dos veces):
+
+| Vuelta | Su voz en el micrófono | Fondo | ¿La oyó el VAD? |
+|---|---|---|---|
+| sin cancelación | −36,7 dBFS | −53,7 dBFS | **sí** (se cortaría sola) |
+| con cancelación | −62,2 dBFS | −84,2 dBFS | no |
+
+Se lleva 25,5 dB de su propia voz. Y **sólo la suya**: una voz ajena que entra
+por el mismo micrófono pasa igual de fuerte (−37,7 dBFS contra −37,4 sin
+cancelar), así que interrumpirla sigue funcionando. Por eso se levanta sólo con
+parlantes: con auriculares no hace falta y no se toca nada.
+
+**La palabra de activación** (`scripts/medir_despertar.py`, 16 llamadas y 18
+frases ajenas, dos voces sintéticas, modelo `base`):
+
+| | Despierta cuando la llaman | Despierta de más |
+|---|---|---|
+| como estaba | 11/16 (69 %) | 2/18 |
+| **con la pista a Whisper** | **15/16 (94 %)** | **0/18** |
+
+El salto no fue del reconocedor sino de avisarle a Whisper que la palabra
+existe (`initial_prompt`, `PISTA_PARA_WHISPER`): sin eso escribía «sese»,
+«César» o «sí, sí», y no había con qué despertar. La pista **no ensucia el
+dictado normal**: medida sobre las 12 frases de la comparación de modelos, el
+error baja de 38 % a 32 % y nunca metió «Cece» donde no iba. La única llamada
+que se pierde es una donde Whisper se come el nombre entero («Cece, abrí la
+calculadora» → «Abría calculadora»): ahí no hay nada que reconocer.
+
+También se endureció la comparación: por debajo de cuatro letras sólo vale la
+igualdad, porque «ese» se parece un 86 % a «cese» y «ese queso se ve bastante
+seco» la despertaba.
+
+**Lo que cuesta escuchar todo el tiempo**: 6,3 % de un núcleo con el micrófono
+abierto y nadie hablando (VAD Silero, sin transcribir). Por eso, y porque a
+batería la máquina va tres veces más lenta, se apaga sola al desenchufar.
+
+### Lo que falló en la primera prueba del usuario (y se arregló)
+
+El usuario prendió la escucha continua, cerró Ce.Ce, dijo «Cece, decime qué
+hora es» y no pasó nada; y al volver a abrirla, **Ce.Ce ya no abría**.
+
+- **Se creía a batería estando enchufada.** `a_bateria()` buscaba
+  «Discharging» en cualquier fuente de `/sys/class/power_supply`, y el puerto
+  USB-C vacío (`ucsi-source-psy-USBC000:002`) lo dice siempre. Ahora manda el
+  cargador: si hay un `Mains` con `online=1`, no está a batería. Cuatro tests
+  nuevos, con el caso exacto de esta máquina.
+- **Ese aviso rompía el arranque.** Llegaba desde el constructor del dictado,
+  dentro del de la ventana, cuando todavía no existe la barra de avisos:
+  `AttributeError: 'VentanaDeCharla' object has no attribute '_avisos'`. Ahora
+  los avisos tempranos esperan a que la ventana esté armada, y la escucha
+  continua se enciende en el primer respiro del bucle de la interfaz.
+- **Con Ce.Ce cerrada no escucha nadie**, y eso es así a propósito: la escucha
+  continua vive mientras la ventana está abierta (puede estar minimizada). Con
+  la ventana cerrada queda Super+C, que la abre y escucha. Que Cece siga
+  escuchando sin ventana es material de la Fase 6 o 7 (un servicio), no un
+  error de esta.
+- De paso, el cancelador de eco ahora muere con Ce.Ce (`PR_SET_PDEATHSIG`): un
+  cierre a lo bruto ya no puede dejar los nodos colgados.
+
+Comprobado abriendo Ce.Ce de verdad: arranca, levanta `ce-ce-microfono-limpio`
+y `ce-ce-salida` por los parlantes, y al cerrarse no queda ningún nodo.
+
+### Pendiente de la próxima vez que abra la ventana
+
+- Probar la interrupción hablando de verdad: lo medido con voz sintética por
+  los parlantes no reemplaza una voz humana en el cuarto.
+- Una rareza sin explicar: `test_la_contrasena_no_se_guarda_en_ningun_lado`
+  falló **una vez** y no volvió a fallar en 160 corridas (120 sueltas y 40 de
+  la batería entera). Lo tecleado en la confirmación no sale del guardián —se
+  compara y se tira, no pasa por la transcripción ni por la memoria del
+  modelo—, así que no hay camino conocido hacia la base. Queda anotado por si
+  reaparece.

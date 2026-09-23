@@ -31,11 +31,13 @@ from ce_ce.core.conversacion import (  # noqa: E402
     Origen,  # noqa: E402
     Quien,
 )
+from ce_ce.core.despertar import PALABRA  # noqa: E402
 from ce_ce.core.herramientas.registro import Registro  # noqa: E402
 from ce_ce.core.herramientas.sistema import registro_de_fabrica  # noqa: E402
 from ce_ce.core.historial import Historial  # noqa: E402
 from ce_ce.core.seguridad import pin  # noqa: E402
 from ce_ce.core.seguridad.guardian import PedidoConfirmacion  # noqa: E402
+from ce_ce.sysint.eco import CancelacionDeEco, EcoNoDisponible  # noqa: E402
 from ce_ce.ui.charlas import (  # noqa: E402
     PanelDeCharlas,
     confirmar_borrado,
@@ -93,6 +95,8 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._ajuste_pendiente = False
         # Verdadero una vez resuelto qué hacer con lo no guardado: el cierre sigue.
         self._cierre_resuelto = False
+        # Avisos que llegaron antes de que existiera la barra donde se muestran.
+        self._avisos_pendientes: list[str] = []
 
         self.voz = voz or ControlDeVoz(
             config, al_cambiar=self._actualizar_voz, al_fallar=self._avisar
@@ -102,7 +106,10 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             al_texto=self.recibir_dictado,
             al_cambiar=self._actualizar_dictado,
             al_fallar=self._avisar,
+            al_oir_una_voz=self._al_oir_una_voz,
         )
+        # Con parlantes, para poder cortarla hablándole encima (Fase 5).
+        self._eco = CancelacionDeEco()
         self.charla = Charla(
             motor or crear_motor(config.cerebro),
             registro or registro_de_fabrica(),
@@ -114,6 +121,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         )
 
         self._armar()
+        for pendiente in self._avisos_pendientes:
+            self._avisar(pendiente)
+        self._avisos_pendientes.clear()
         self._actualizar_voz()
         self._actualizar_dictado()
         self._mostrar_charla_vacia()
@@ -360,13 +370,25 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             configuracion.guardar(self._config)
         self._actualizar_dictado()
 
+    def _al_oir_una_voz(self) -> None:
+        """Le hablaron encima: Cece se calla y escucha (Fase 5)."""
+        if self.voz.leyendo:
+            self.voz.voz.callar()
+
     def _actualizar_dictado(self) -> None:
         if not hasattr(self, "_microfono"):
             return
         escuchando = self.dictado.escuchando
         # Mientras escucha, Cece no habla: se oiría a sí misma.
         self.voz.voz.en_pausa = escuchando
-        if escuchando:
+        if self.dictado.dormida:
+            # Escuchando de fondo: no es lo mismo que estar atendiendo un pedido.
+            self._microfono.remove_css_class("destructive-action")
+            self._microfono.set_tooltip_text(
+                f"Escuchando por si la llamás. Decí «{PALABRA}…» o tocá para hablarle ya "
+                "(Ctrl+Shift+D)"
+            )
+        elif escuchando:
             self.voz.voz.callar()
             self._microfono.add_css_class("destructive-action")
             self._microfono.set_tooltip_text(
@@ -391,7 +413,40 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             if enviar_solo
             else "Lo dictado queda en la caja para revisar. Tocá para que se envíe solo."
         )
+        self._ajustar_eco()
         self._actualizar_titulo()
+
+    def _ajustar_eco(self) -> None:
+        """Prende o apaga la cancelación de eco según haga falta.
+
+        Hace falta sólo con la escucha continua y los parlantes: con auriculares
+        la voz de Cece no vuelve al micrófono. Mientras está prendida, Cece habla
+        por la salida del cancelador y el dictado graba del micrófono limpio.
+        """
+        hace_falta = (
+            self.dictado.continua
+            and self._config.audio.cancelar_eco
+            and not self.voz.por_auriculares()
+        )
+        if hace_falta == self._eco.encendida:
+            return
+        if hace_falta:
+            try:
+                microfono, salida = self._eco.encender(
+                    self._config.audio.microfono, self._config.audio.salida
+                )
+            except EcoNoDisponible as error:
+                log.warning("Sin cancelación de eco: %s", error)
+                self._avisar(f"{error} Cece se va a cortar sola si le hablás encima.")
+                return
+            self.voz.forzar_salida(salida)
+            self.dictado.forzar_microfono(microfono)
+            return
+        # Primero se vuelve a los dispositivos de verdad, y recién ahí se
+        # bajan los nodos: al revés, quedarían apuntando a lo que ya no está.
+        self.voz.forzar_salida("")
+        self.dictado.forzar_microfono("")
+        self._eco.apagar()
 
     # --- Las charlas guardadas -------------------------------------------------------
 
@@ -531,6 +586,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         configuracion.guardar(self._config)
         self.voz.aplicar(self._config)
         self.dictado.aplicar(self._config)
+        self._ajustar_eco()
         self._actualizar_voz()
 
     def _actualizar_voz(self) -> None:
@@ -556,6 +612,13 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self.panel.mostrar(self.charla.listar(), self.charla.id)
 
     def _avisar(self, texto: str) -> None:
+        # Un aviso puede llegar antes de que exista la barra: el dictado avisa
+        # mientras la ventana se está armando. Se guarda y se muestra después;
+        # perder el aviso es feo, pero no abrir la ventana es peor (pasó el
+        # 22/09/2026: la escucha continua a batería dejaba a Ce.Ce sin abrir).
+        if not hasattr(self, "_avisos"):
+            self._avisos_pendientes.append(texto)
+            return
         self._avisos.add_toast(Adw.Toast(title=texto))
 
     def _al_tocar_enviar(self) -> None:
@@ -645,6 +708,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self.charla.cerrar()
         self.voz.cerrar()
         self.dictado.cerrar()
+        self._eco.apagar()
         self._historial.cerrar()
         return False
 
@@ -710,12 +774,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         partes = [self.charla.estado.value]
         if self.charla.estado is Estado.LISTA and self._preparando:
             partes = ["Preparando el modelo…"]
-        if (
-            self.charla.estado is Estado.LISTA
-            and getattr(self, "dictado", None)
-            and self.dictado.escuchando
-        ):
-            partes = ["Escuchando…"]
+        dictado = getattr(self, "dictado", None)
+        if self.charla.estado is Estado.LISTA and dictado is not None and dictado.escuchando:
+            partes = [f"Esperando «{PALABRA}»…" if dictado.dormida else "Escuchando…"]
         partes.append(self._config.cerebro.modelo)
         if self.charla.sin_guardar and self.charla.entradas and not self.charla.autoguardado:
             partes.append("sin guardar")
@@ -738,7 +799,14 @@ class VentanaDeCharla(Adw.ApplicationWindow):
                 accion.set_enabled(not ocupada)
         # Con Cece ocupada no se dicta: lo dictado no tendría adónde ir, y con la
         # tarjeta de contraseña abierta la voz no puede confirmar nada.
-        if ocupada and getattr(self, "dictado", None) and self.dictado.escuchando:
+        # Con la escucha continua prendida el micrófono sigue abierto, aunque
+        # esté ocupada: es lo que permite cortarla hablándole encima.
+        if (
+            ocupada
+            and getattr(self, "dictado", None)
+            and self.dictado.escuchando
+            and not self.dictado.continua
+        ):
             self.dictado.detener()
         if ocupada:
             self._enviar.set_icon_name("media-playback-stop-symbolic")

@@ -1,0 +1,46 @@
+Modelo de dictado: base
+
+## Cuando la llaman (tiene que despertar)
+
+  ✓ [es_AR-cece] 'Cece, ¿qué hora es?' → 'Cece que eres.' → 'que eres'
+  ✗ [es_AR-cece] 'Cece, abrí la calculadora.' → 'Abría calculadora.' → None
+  ✓ [es_AR-cece] 'Cece, ¿qué hay en la carpeta de Descargas?' → 'Cece, ¿Qué hay la capita de descargas?' → '¿Qué hay la capita de descargas?'
+  ✓ [es_AR-cece] 'Hola Cece, creá un archivo que diga hola.' → 'Hola Cece, creo un archivo que dio a hola.' → 'creo un archivo que dio a hola'
+  ✓ [es_AR-cece] 'Che Cece, leé el archivo notas punto txt.' → 'Cece, le el archivo notas punto tequista.' → 'le el archivo notas punto tequista'
+  ✓ [es_AR-cece] 'Cece, mandá a la papelera el archivo prueba punto txt.' → 'Cece, manda la papelera del archivo pro a punto de quiste.' → 'manda la papelera del archivo pro a punto de quiste'
+  ✓ [es_AR-cece] 'Cece.' → 'Cece.' → ''
+  ✓ [es_AR-cece] 'Cece, ¿qué día es hoy?' → 'Cece, ¿qué día le soy?' → '¿qué día le soy?'
+  ✓ [es_AR-daniela-high] 'Cece, ¿qué hora es?' → 'Cece que ahora es.' → 'que ahora es'
+  ✓ [es_AR-daniela-high] 'Cece, abrí la calculadora.' → 'Cece, abri la calculadora.' → 'abri la calculadora'
+  ✓ [es_AR-daniela-high] 'Cece, ¿qué hay en la carpeta de Descargas?' → 'Cece, que hay en la capeta de escaraz.' → 'que hay en la capeta de escaraz'
+  ✓ [es_AR-daniela-high] 'Hola Cece, creá un archivo que diga hola.' → 'Hola Cece, crea un ativo querida dola.' → 'crea un ativo querida dola'
+  ✓ [es_AR-daniela-high] 'Che Cece, leé el archivo notas punto txt.' → 'Cece, la asistente. Cece, la asistente. Cece, la asistente.' → 'la asistente. Cece, la asistente. Cece, la asistente'
+  ✓ [es_AR-daniela-high] 'Cece, mandá a la papelera el archivo prueba punto txt.' → 'Se se manda la papelera de la archivo pude a punto de vista.' → 'manda la papelera de la archivo pude a punto de vista'
+  ✓ [es_AR-daniela-high] 'Cece.' → 'Cece.' → ''
+  ✓ [es_AR-daniela-high] 'Cece, ¿qué día es hoy?' → 'Cece que diga de soy.' → 'que diga de soy'
+
+## Cuando no le hablan (no tiene que despertar)
+
+  ✓ [es_AR-cece] '¿Qué hora es?' → '¿Quieres?'
+  ✓ [es_AR-cece] 'Abrí la calculadora, por favor.' → 'Abre la calculadora, por favor.'
+  ✓ [es_AR-cece] 'Le dije a mi hermana que venga el jueves.' → 'Le dije a mi hermana que venda al jueves.'
+  ✓ [es_AR-cece] 'El presupuesto de la panadería quedó en veinte mil pesos.' → 'El presupuesto de la panadería quedó en 20.000 pesos.'
+  ✓ [es_AR-cece] 'No me gusta nada cómo quedó la pared del fondo.' → 'No me gusta nada como quedó la pared del fondo.'
+  ✓ [es_AR-cece] 'Mañana tengo que llevar el auto al taller.' → 'Mañana tengo que llevar el auto al tazear.'
+  ✓ [es_AR-cece] 'La sesión de fotos quedó para el jueves.' → 'La sesión de fotos quedó para el jueves.'
+  ✓ [es_AR-cece] 'Ese queso se ve bastante seco.' → 'Es que eso se ve bastante seco.'
+  ✓ [es_AR-cece] 'Hace rato que no sé nada de Cecilia.' → 'hace rato que no se nada de cecilla.'
+  ✓ [es_AR-daniela-high] '¿Qué hora es?' → '¿Qué horas?'
+  ✓ [es_AR-daniela-high] 'Abrí la calculadora, por favor.' → 'Abre la calculadora, por favor.'
+  ✓ [es_AR-daniela-high] 'Le dije a mi hermana que venga el jueves.' → 'Le dice a mi hermana que venda lo puedes.'
+  ✓ [es_AR-daniela-high] 'El presupuesto de la panadería quedó en veinte mil pesos.' → 'El presupuesto de la panadera quedó en 20.000 pesos.'
+  ✓ [es_AR-daniela-high] 'No me gusta nada cómo quedó la pared del fondo.' → 'No me gusta nada como quedó la pared del fondo.'
+  ✓ [es_AR-daniela-high] 'Mañana tengo que llevar el auto al taller.' → 'Mañana tengo que llevar el auto al taller.'
+  ✓ [es_AR-daniela-high] 'La sesión de fotos quedó para el jueves.' → 'La sesión de fotos quedó para el juez.'
+  ✓ [es_AR-daniela-high] 'Ese queso se ve bastante seco.' → 'Ese queso se ve bastante seco.'
+  ✓ [es_AR-daniela-high] 'Hace rato que no sé nada de Cecilia.' → 'Acepto que no son nada de cecilla.'
+
+Despertó 15/16 veces que la llamaron (94%) y 0/18 veces que no.
+
+Escuchando 30 s sin hablar…
+Tener el micrófono abierto cuesta 6.3 % de un núcleo.

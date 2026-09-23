@@ -18,6 +18,7 @@ from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 from ce_ce.core.audio.devices import AudioDevice, DeviceKind  # noqa: E402
 from ce_ce.core.config import Config  # noqa: E402
+from ce_ce.core.despertar import PALABRA  # noqa: E402
 from ce_ce.core.dictation.capture import MicrophoneStream  # noqa: E402
 from ce_ce.core.dictation.modelos import MODELOS  # noqa: E402
 from ce_ce.core.lectura.velocidad import (  # noqa: E402
@@ -172,6 +173,36 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
             lambda f, _p: self._dictado_cambia(modelo=claves[f.get_selected()]),
         )
         grupo.add(self.modelo)
+
+        self.continua = Adw.SwitchRow(
+            title=f"Escuchar todo el tiempo y despertar al oír «{PALABRA}»",
+            subtitle="Con el micrófono abierto también se la puede cortar hablándole encima",
+            active=config.dictado.escucha_continua,
+        )
+        self.continua.connect(
+            "notify::active", lambda f, _p: self._dictado_cambia(escucha_continua=f.get_active())
+        )
+        grupo.add(self.continua)
+
+        self.con_bateria = Adw.SwitchRow(
+            title="Apagarla al desenchufar",
+            subtitle="A batería la computadora va unas tres veces más lenta",
+            active=config.dictado.apagar_con_bateria,
+        )
+        self.con_bateria.connect(
+            "notify::active", lambda f, _p: self._dictado_cambia(apagar_con_bateria=f.get_active())
+        )
+        grupo.add(self.con_bateria)
+
+        self.eco = Adw.SwitchRow(
+            title="Cancelar el eco cuando habla por parlantes",
+            subtitle="Para que no se oiga a sí misma y se corte sola. Con auriculares no se usa",
+            active=config.audio.cancelar_eco,
+        )
+        self.eco.connect(
+            "notify::active", lambda f, _p: self._audio_cambia(cancelar_eco=f.get_active())
+        )
+        grupo.add(self.eco)
 
         prueba = Adw.ActionRow(
             title="Probar el micrófono", subtitle="Hablá: la barra tiene que moverse"

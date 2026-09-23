@@ -110,3 +110,8 @@ def test_el_dictado_arranca_con_base_y_enviando_solo() -> None:
 def test_un_modelo_de_dictado_desconocido_vuelve_a_base(tmp_path: Path) -> None:
     leida = cargar(escribir(tmp_path, '[dictado]\nmodelo = "enorme"\nenviar_solo = false\n'))
     assert leida.dictado.modelo == "base" and not leida.dictado.enviar_solo
+
+
+def test_la_escucha_continua_arranca_apagada_y_se_apaga_con_bateria() -> None:
+    assert not Config().dictado.escucha_continua
+    assert Config().dictado.apagar_con_bateria

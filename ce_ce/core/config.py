@@ -82,6 +82,11 @@ class ConfigDictado:
     # Silencio que cierra una frase: por debajo de medio segundo corta a mitad
     # de oración; por encima de dos, la espera se hace incómoda.
     silencio_ms: int = 800
+    # Escuchar todo el tiempo y despertar al oír «Cece». Arranca apagada: el
+    # micrófono abierto gasta CPU y batería.
+    escucha_continua: bool = False
+    # Apagar la escucha continua al desenchufar: a batería la CPU va a ~1 GHz.
+    apagar_con_bateria: bool = True
 
 
 @dataclass(frozen=True)
@@ -93,6 +98,9 @@ class ConfigAudio:
     # Qué hacer si la salida elegida no está (los auriculares apagados): «callar»
     # sigue sólo por escrito; «predeterminada» habla por los parlantes.
     si_falta_la_salida: str = "callar"
+    # Con la escucha continua y los parlantes, cancelar el eco para que Cece no
+    # se oiga a sí misma. Con auriculares no se levanta, no hace falta.
+    cancelar_eco: bool = True
 
 
 @dataclass(frozen=True)

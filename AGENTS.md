@@ -44,7 +44,15 @@ Prueba que abre la ventana de verdad y por eso no entra en `pytest`. No usa
 Ollama ni toca el historial real, y corre aunque haya un Ce.Ce abierto:
 
 ```bash
-uv run python scripts/prueba_ventana.py --tema claro   # 23 comprobaciones y capturas en /tmp/ce-ce-capturas
+uv run python scripts/prueba_ventana.py --tema claro   # 62 comprobaciones y capturas en /tmp/ce-ce-capturas
+```
+
+Mediciones con audio de verdad (suenan por los parlantes; no entran en `pytest`):
+
+```bash
+uv run python scripts/medir_eco.py         # ¿se oye a sí misma? con y sin cancelación
+uv run python scripts/medir_despertar.py   # ¿despierta con «Cece»? ¿despierta de más? y qué CPU cuesta
+uv run python scripts/comparar_dictado.py  # los modelos de Whisper, con ruido y sin ruido
 ```
 
 ### La voz
@@ -120,6 +128,13 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   Super+C es un atajo de GNOME (`sysint/atajo_gnome.py`, `ce-ce
   --instalar-atajo`) que ejecuta `ce-ce --dictar`; ese comando le avisa a la
   ventana abierta por D-Bus (acción `app.dictar`) o la abre y escucha.
+- `core/despertar.py`: quién despierta a Cece. Reconoce el nombre al principio
+  de la frase, con tolerancia, y devuelve lo que sigue. También guarda
+  `PISTA_PARA_WHISPER`, que es lo que hace que el nombre se escriba.
+- `sysint/eco.py`: la cancelación de eco de PipeWire, en un proceso aparte que
+  vive lo que dura. Con parlantes y escucha continua, `ventana._ajustar_eco()`
+  la prende y le cambia los nodos a la voz y al dictado; con auriculares no se
+  levanta.
 - `core/dictation/` y `core/transcribe/` también vienen de Cece Personalizada.
 - `core/audio/`, `core/speech/`, `core/lectura/` y `core/text.py`: **copiados
   de Cece Personalizada**, con nombre de archivo y API conservados
@@ -150,6 +165,31 @@ Invariantes que se rompen con facilidad:
   de fábrica sino que bloquea lo destructivo.
 
 ## Trampas encontradas
+
+- **`/sys/class/power_supply` no son sólo el cargador y la batería.** Los
+  puertos USB-C aparecen ahí, y uno vacío dice «Discharging» para siempre:
+  buscar esa palabra en cualquier fuente daba «a batería» con la máquina
+  enchufada, y la escucha continua no arrancaba nunca. Manda el cargador
+  (`type=Mains` con `online=1`); la batería sólo se mira si no hay ninguno.
+- **Un aviso puede llegar antes de que exista dónde mostrarlo.** El dictado
+  avisa desde el constructor de `ControlDeDictado`, que corre dentro del de la
+  ventana: `_avisar` los guarda hasta que `_armar()` termina, y lo que enciende
+  la escucha continua al arrancar espera un `GLib.idle_add`. Antes, un aviso
+  temprano dejaba a Ce.Ce sin abrir, con un `AttributeError: _avisos`.
+- **Whisper no escribe «Cece» si no se le avisa que existe.** Escribía «sese»,
+  «César» o «sí, sí», y la escucha continua despertaba el 69 % de las veces.
+  Con `initial_prompt` (`PISTA_PARA_WHISPER`) pasa a 94 % y a cero despertares
+  de más. Medido con `scripts/medir_despertar.py`, y medido también que no
+  ensucia el dictado normal antes de dejarla puesta siempre.
+- **La comparación tolerante con palabras de tres letras despierta cualquier
+  cosa**: «ese» se parece un 86 % a «cese». Por debajo de cuatro letras sólo
+  vale la igualdad.
+- **La cancelación de eco quita sólo lo que sale por su propio nodo.** Lo que
+  se reproduce directo en los parlantes (otra aplicación, otra persona) pasa
+  entero por el micrófono limpio: por eso se la puede seguir interrumpiendo.
+  Sus nodos tardan un instante en aparecer, así que `encender()` espera a
+  verlos en `pw-dump` antes de devolver: hablar por un nodo que todavía no
+  existe suena por la salida predeterminada (ver la trampa de `pipewiresink`).
 
 - **faster-whisper consulta a Hugging Face en cada carga**, aunque tenga el
   modelo en disco («You are sending unauthenticated requests to the HF

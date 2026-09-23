@@ -164,3 +164,19 @@ def test_con_el_microfono_abierto_no_habla() -> None:
     voz.empezar_turno(False)
     responder(voz, "Hola. ")
     assert lector.dicho == []
+
+
+def test_la_salida_del_cancelador_de_eco_pisa_a_la_configurada() -> None:
+    """Mientras dura la cancelación, Cece habla por el nodo del cancelador."""
+    from ce_ce.core.config import Config, ConfigAudio
+    from ce_ce.ui.voz import ControlDeVoz
+
+    control = ControlDeVoz.__new__(ControlDeVoz)
+    control._config = Config(audio=ConfigAudio(salida="auriculares"))
+    control._salida_forzada = ""
+    assert control.salida_elegida == "auriculares"
+    control._salida_forzada = "ce-ce-salida"
+    assert control.salida_elegida == "ce-ce-salida"
+    # Recién creada, el monitor todavía no la vio, y aun así se puede hablar.
+    control.salidas = []
+    assert control.salida_disponible()

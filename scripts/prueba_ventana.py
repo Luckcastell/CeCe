@@ -42,6 +42,7 @@ from ce_ce.core.herramientas.registro import Registro  # noqa: E402
 from ce_ce.core.herramientas.sistema import MOVER_A_PAPELERA  # noqa: E402
 from ce_ce.core.historial import Historial  # noqa: E402
 from ce_ce.core.voz import AVISO_DE_CONTRASENA, VozDeCece  # noqa: E402
+from ce_ce.sysint.eco import MICROFONO_LIMPIO, SALIDA_DE_CECE  # noqa: E402
 from ce_ce.ui.mensajes import (  # noqa: E402
     Aviso,
     LineaDeAccion,
@@ -144,9 +145,18 @@ class VozDeMentira:
         self.voz = VozDeCece(self.lector)
         self.leyendo = False
         self.salidas: list[Any] = []
+        self.salida_forzada = ""
 
     def salida_disponible(self) -> bool:
         return True
+
+    def por_auriculares(self) -> bool:
+        # Con auriculares no se levanta la cancelación de eco: la prueba no toca
+        # PipeWire. Que se prenda y se apague se comprueba aparte.
+        return True
+
+    def forzar_salida(self, nombre: str) -> None:
+        self.salida_forzada = nombre
 
     def etiqueta_de_salida(self) -> str:
         return "Salida predeterminada"
@@ -161,12 +171,48 @@ class VozDeMentira:
         pass
 
 
+class EcoDeMentira:
+    """Lo que la ventana usa de `CancelacionDeEco`, sin levantar nada."""
+
+    def __init__(self) -> None:
+        self.encendida = False
+
+    def encender(self, microfono: str = "", salida: str = "") -> tuple[str, str]:
+        self.encendida = True
+        return MICROFONO_LIMPIO, SALIDA_DE_CECE
+
+    def apagar(self) -> None:
+        self.encendida = False
+
+
 class DictadoDeMentira:
     """Lo que la ventana usa de `ControlDeDictado`, sin micrófono ni Whisper."""
 
     def __init__(self) -> None:
         self.escuchando = False
+        self.continua = False
+        self._esperando = False
+        self.microfono_forzado = ""
         self.ventana: VentanaDeCharla | None = None
+
+    @property
+    def dormida(self) -> bool:
+        return self.continua and not self._esperando
+
+    def encender_continua(self, encender: bool) -> None:
+        # Como el de verdad: con la escucha continua, el micrófono queda abierto.
+        self.continua = encender
+        self.escuchando = encender
+        self._esperando = False
+        self._avisar()
+
+    def forzar_microfono(self, nombre: str) -> None:
+        self.microfono_forzado = nombre
+
+    def oir_una_voz(self) -> None:
+        """Como si alguien hubiera empezado a hablar."""
+        assert self.ventana is not None
+        self.ventana._al_oir_una_voz()  # noqa: SLF001
 
     def alternar(self) -> None:
         self.detener() if self.escuchando else self.empezar()
@@ -553,6 +599,47 @@ class Prueba:
         ventana.activate_action("win.dictar", None)
         caja.set_text("")
         ventana._modo_dictado.set_active(True)  # noqa: SLF001
+        yield 0.2
+
+        # Escucha continua: queda esperando que la llamen, y se la puede cortar
+        # hablándole encima.
+        dictado.encender_continua(True)
+        yield 0.2
+        self.comprobar(
+            dictado.dormida and "Esperando" in ventana._titulo.get_subtitle(),  # noqa: SLF001
+            f"con la escucha continua, queda esperando ({ventana._titulo.get_subtitle()})",  # noqa: SLF001
+        )
+        ventana.voz.leyendo = True
+        callado_antes = ventana.voz.lector.callado
+        dictado.oir_una_voz()
+        yield 0.1
+        self.comprobar(
+            ventana.voz.lector.callado > callado_antes,
+            "si le hablan encima mientras habla, se calla",
+        )
+        ventana.voz.leyendo = False
+
+        # Con parlantes se levanta la cancelación de eco, y Cece pasa a hablar
+        # por sus nodos. Con un cancelador de mentira: acá no se toca PipeWire.
+        eco = EcoDeMentira()
+        ventana._eco = eco  # noqa: SLF001
+        ventana.voz.por_auriculares = lambda: False  # type: ignore[method-assign]
+        dictado.encender_continua(False)
+        dictado.encender_continua(True)
+        yield 0.2
+        self.comprobar(
+            eco.encendida
+            and ventana.voz.salida_forzada == SALIDA_DE_CECE
+            and dictado.microfono_forzado == MICROFONO_LIMPIO,
+            "con parlantes, la cancelación de eco se prende y le cambia los nodos",
+        )
+        dictado.encender_continua(False)
+        yield 0.2
+        self.comprobar(
+            not eco.encendida and not ventana.voz.salida_forzada and not dictado.microfono_forzado,
+            "al apagar la escucha continua, la cancelación de eco se va",
+        )
+        ventana.voz.por_auriculares = lambda: True  # type: ignore[method-assign]
         yield 0.2
 
         # Cerrar con cambios sin guardar: pregunta, y se guarda con nombre.

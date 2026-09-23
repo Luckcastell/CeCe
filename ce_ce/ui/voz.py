@@ -96,6 +96,8 @@ class ControlDeVoz:
             callar_si_falta=config.audio.si_falta_la_salida == "callar",
             al_faltar_la_salida=lambda: GLib.idle_add(self._avisar_falta),
         )
+        # Una salida que pisa a la configurada mientras dura la cancelación de eco.
+        self._salida_forzada = ""
         self._monitor: Gst.DeviceMonitor | None = None
         self._vigilar_salidas()
         self._preparar()
@@ -104,10 +106,41 @@ class ControlDeVoz:
 
     @property
     def salida_elegida(self) -> str:
-        return self._config.audio.salida
+        return self._salida_forzada or self._config.audio.salida
+
+    def forzar_salida(self, nombre: str) -> None:
+        """Hace sonar a Cece por otra salida (la de la cancelación de eco). Vacío, vuelve."""
+        if nombre == self._salida_forzada:
+            return
+        self._salida_forzada = nombre
+        real = self._lector.real
+        if real is not None:
+            real.fijar_salida(self.salida_elegida)
+        self._al_cambiar()
+
+    def por_auriculares(self) -> bool:
+        """Si lo que dice Cece va a unos auriculares y no llega al micrófono.
+
+        Se mira la etiqueta, que ya trae el puerto activo («Audio Interno ·
+        Auriculares»). No es infalible —un parlante llamado «headset» mentiría—,
+        pero es lo único que dice PipeWire, y errar de más sólo cuesta levantar
+        una cancelación de eco que no hacía falta.
+        """
+        elegida = self.salida_elegida
+        salida = next((s for s in self.salidas if s.nombre == elegida), None)
+        if salida is None and not elegida:
+            # La predeterminada del sistema: la primera de la lista no sirve
+            # para adivinarla, así que se supone lo peor (parlantes).
+            return False
+        etiqueta = (salida.etiqueta if salida is not None else "").casefold()
+        return any(p in etiqueta for p in ("auricular", "headphone", "headset", "earbud"))
 
     def salida_disponible(self) -> bool:
         """Vacía es la predeterminada, que siempre está."""
+        if self._salida_forzada:
+            # La del cancelador de eco: recién creada, y el monitor puede tardar
+            # en verla. Quien la impuso ya comprobó que el nodo existe.
+            return True
         elegida = self.salida_elegida
         return not elegida or any(s.nombre == elegida for s in self.salidas)
 

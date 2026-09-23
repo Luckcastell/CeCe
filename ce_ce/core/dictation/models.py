@@ -30,6 +30,9 @@ class DictationOptions:
     min_speech_ms: int = 300
     # Tope de seguridad: sin esto, hablar sin pausas nunca cerraría un fragmento.
     max_segment_s: float = 20.0
+    # Le enseña a Whisper una palabra que no conoce (el nombre de Cece). Propio
+    # de Ce.Ce: medido en `scripts/medir_despertar.py`.
+    initial_prompt: str = ""
 
 
 @dataclass

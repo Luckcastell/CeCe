@@ -307,10 +307,18 @@ Whisper, lo transcrito entra al chat como mensaje 🎤. Se activa con el botón
 del micrófono o con un atajo global por el portal `GlobalShortcuts` (como MHL).
 Cece no se escucha a sí misma: mientras habla, el micrófono se pausa.
 
-**Fase 5 — «Cece…»: escucha continua.** Activación por nombre y
-**interrupción** (si le hablás mientras habla, se calla y escucha). Pide
-cancelación de eco (módulo `echo-cancel` de PipeWire) si la salida no son
-auriculares. Ver §10 y §12.
+**Fase 5 — «Cece…»: escucha continua. HECHA.**
+Decidido por el usuario (22/09/2026): primero el camino simple (Whisper +
+comparación tolerante, sin entrenar nada), la palabra es sólo «Cece», se
+intenta la cancelación de eco y se mide, y la escucha se apaga al pasar a
+batería. Con el micrófono abierto, cada frase pasa por `core/despertar.py`:
+sólo la que empieza llamándola vale como pedido. Llamarla sin pedir nada la
+deja esperando la frase siguiente. **Interrupción**: apenas el VAD oye una voz,
+Cece se calla (`on_speech` del servicio de dictado). Con parlantes se levanta
+la cancelación de eco de PipeWire (`sysint/eco.py`), que mientras dura le
+cambia los nodos: habla por `ce-ce-salida` y graba de
+`ce-ce-microfono-limpio`. Medido en `scripts/medir_eco.py` y
+`scripts/medir_despertar.py`; los números, en REGISTRO.md.
 
 **Fase 6 — Memoria y avisos.** Datos que Cece recuerda entre charlas (SQLite +
 notas que se inyectan en el prompt) y disparadores que la hacen hablar sin que
@@ -377,9 +385,12 @@ sólo necesita llegar a `127.0.0.1:11434`.
 
 ## 12. Decisiones pendientes
 
-- **Fase 5**: palabra de activación con Whisper y comparación tolerante (sin
-  entrenar nada, pero gasta CPU todo el tiempo) o un modelo openWakeWord
-  entrenado (liviano, pero hay que entrenarlo).
+- **Fase 5, resuelta el 22/09/2026**: quedó el camino simple (Whisper +
+  comparación tolerante). Despierta el 94 % de las veces que la llaman y
+  ninguna de más, y cuesta 6 % de un núcleo. El modelo openWakeWord entrenado
+  queda como carta guardada: se puede entrenar en esta misma máquina, en CPU
+  (~16 GB de descarga y 3-4 h), y sólo valdría la pena para bajar ese 6 % o si
+  aparecieran despertares de más en el uso diario.
 - **Más adelante**: si se suman herramientas que salen a internet (el clima,
   buscar en la web). Rompen la regla de que nada sale de la máquina, así que
   cada una se decide a mano, y quedarían marcadas en la interfaz.
