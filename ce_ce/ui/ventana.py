@@ -43,6 +43,7 @@ from ce_ce.sysint import autoarranque  # noqa: E402
 from ce_ce.sysint.comando import este_comando  # noqa: E402
 from ce_ce.sysint.eco import CancelacionDeEco, EcoNoDisponible  # noqa: E402
 from ce_ce.sysint.notificaciones import notificar  # noqa: E402
+from ce_ce.ui.actualizacion import ControlDeActualizacion  # noqa: E402
 from ce_ce.ui.avisos import ControlDeAvisos  # noqa: E402
 from ce_ce.ui.charlas import (  # noqa: E402
     PanelDeCharlas,
@@ -133,6 +134,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             intentos=config.seguridad.intentos,
             autoguardado=config.charlas.autoguardado,
             recuerdos=lambda: para_el_prompt(self.memoria.recuerdos()),
+        )
+        self.actualizacion = ControlDeActualizacion(
+            self._ofrecer_actualizacion, self._actualizacion_terminada
         )
         self.avisos = ControlDeAvisos(
             self.memoria, config, self.avisar_por_su_cuenta, self.vigilancias
@@ -456,6 +460,14 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             and self._config.audio.cancelar_eco
             and not self.voz.por_auriculares()
         )
+        deseados = (self._config.audio.microfono, self._config.audio.salida)
+        if hace_falta and self._eco.encendida and self._eco.destinos != deseados:
+            # Se eligió otra salida u otro micrófono con la cancelación andando:
+            # seguía apuntando a los de antes, y Cece hablaba y escuchaba por
+            # ahí (23/09/2026). Se baja y se vuelve a armar con los nuevos.
+            self.voz.forzar_salida("")
+            self.dictado.forzar_microfono("")
+            self._eco.apagar()
         if hace_falta == self._eco.encendida:
             return
         if hace_falta:
@@ -767,6 +779,35 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._historial.cerrar()
         self.memoria.cerrar()
         return False
+
+    def _ofrecer_actualizacion(self, novedad: str) -> None:
+        """El repositorio tiene una versión más nueva que la instalada (Fase 7)."""
+        aviso = Adw.Toast(
+            title=f"Hay una versión nueva de {NOMBRE_ASISTENTE}: {novedad}",
+            button_label="Actualizar",
+            timeout=0,
+        )
+        aviso.connect("button-clicked", lambda _a: self._actualizar())
+        self._avisos.add_toast(aviso)
+        if not (self.get_visible() and self.is_active()):
+            notificar(
+                f"Hay una versión nueva de {NOMBRE_ASISTENTE}",
+                f"{novedad}. Abrí la ventana para actualizar, o corré ce-ce --actualizar.",
+            )
+
+    def _actualizar(self) -> None:
+        self._avisar("Actualizando… tarda unos minutos, podés seguir usándola.")
+        self.actualizacion.actualizar()
+
+    def _actualizacion_terminada(self, bien: bool, detalle: str) -> None:
+        if bien:
+            aviso = Adw.Toast(
+                title="Listo. La versión nueva se usa al reiniciar (Ctrl+Q y volvé a abrirla).",
+                timeout=0,
+            )
+        else:
+            aviso = Adw.Toast(title=f"No se pudo actualizar: {detalle}", timeout=0)
+        self._avisos.add_toast(aviso)
 
     def avisar_por_su_cuenta(self, texto: str) -> None:
         """Un recordatorio o la batería: en la charla, en voz alta y, si no la

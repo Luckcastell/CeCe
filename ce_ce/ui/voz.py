@@ -33,6 +33,7 @@ from ce_ce.core.speech.factory import create_synthesizer  # noqa: E402
 from ce_ce.core.speech.models import SpeechOptions  # noqa: E402
 from ce_ce.core.speech.synthesizer import SpeechError  # noqa: E402
 from ce_ce.core.voz import VozDeCece  # noqa: E402
+from ce_ce.sysint import pipewire  # noqa: E402
 from ce_ce.sysint.pipewire import puertos_activos  # noqa: E402
 
 log = logging.getLogger(__name__)
@@ -126,7 +127,9 @@ class ControlDeVoz:
         pero es lo único que dice PipeWire, y errar de más sólo cuesta levantar
         una cancelación de eco que no hacía falta.
         """
-        elegida = self.salida_elegida
+        # La elegida en Preferencias, no la del cancelador de eco: esa nunca
+        # parece de auriculares, y la cancelación no se apagaba al elegirlos.
+        elegida = self._config.audio.salida
         salida = next((s for s in self.salidas if s.nombre == elegida), None)
         if salida is None and not elegida:
             # La predeterminada del sistema: la primera de la lista no sirve
@@ -254,7 +257,17 @@ class ControlDeVoz:
             self._al_cambiar()
         return True
 
+    def refrescar(self) -> None:
+        """Vuelve a leer las salidas (al abrir Preferencias, por ejemplo)."""
+        self._leer_salidas()
+        self._al_cambiar()
+
     def _leer_salidas(self) -> None:
+        nodos = pipewire.dispositivos()
+        if nodos is not None:
+            self.salidas = [Salida(n.nombre, n.etiqueta) for n in nodos if n.es_salida]
+            return
+        # Sin pw-dump, lo que diga el monitor de GStreamer.
         if self._monitor is None:
             return
         vistas: dict[str, Salida] = {}

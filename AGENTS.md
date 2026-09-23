@@ -70,6 +70,20 @@ uv run ce-ce --dictar            # lo que ejecuta Super+C
 uv run ce-ce --segundo-plano     # arrancar sin ventana (lo usa el inicio de sesión)
 ```
 
+### Instalada (Fase 7)
+
+```bash
+uv run ce-ce --instalar          # desde el repositorio: copia propia en ~/.local/share/ce-ce/app
+ce-ce --actualizar               # instala lo que haya en el repositorio (también lo ofrece la ventana)
+ce-ce --desinstalar              # pregunta aparte por los datos y por la voz
+```
+
+Lo instalado tiene su propio Python (copia del de uv) y sus dependencias de
+`uv.lock`; no lee nada del repositorio salvo para actualizar. Cada versión va
+en `versiones/<fecha>-<commit>` y `actual` es un enlace que se cambia al final:
+se conservan la actual y la anterior, porque una Cece abierta sigue usando la
+suya.
+
 ### Ollama, el cerebro
 
 No viene con el proyecto: es un servicio del sistema. Instalación y modelo:
@@ -144,6 +158,11 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   Si hace falta la contraseña con la ventana escondida, aparece.
   `sysint/autoarranque.py` escribe o borra `~/.config/autostart/<APP_ID>.desktop`
   según Preferencias.
+- `sysint/instalacion.py`: instalar, actualizar y desinstalar (Fase 7), y
+  `version_nueva()`, que `ui/actualizacion.py` mira para ofrecer actualizar.
+  `sysint/comando.py` prefiere el `ce-ce` instalado: Super+C y el inicio de
+  sesión nunca apuntan al repositorio si hay una instalación. El ícono viaja
+  con el código en `ce_ce/datos/`.
 - `core/despertar.py`: quién despierta a Cece. Reconoce el nombre al principio
   de la frase, con tolerancia, y devuelve lo que sigue. También guarda
   `PISTA_PARA_WHISPER`, que es lo que hace que el nombre se escriba.
@@ -185,6 +204,29 @@ Invariantes que se rompen con facilidad:
   de fábrica sino que bloquea lo destructivo.
 
 ## Trampas encontradas
+
+- **Con la cancelación de eco andando, elegir otra salida o micrófono no hacía
+  nada**: el cancelador quedaba apuntando a los de cuando se prendió, y Cece
+  seguía hablando y escuchando por ahí. Ahora recuerda sus `destinos` y
+  `_ajustar_eco` lo rearma si cambian. Y `por_auriculares` mira la salida
+  elegida en Preferencias, no la del cancelador (que nunca parece de
+  auriculares). Parecía que «no detectaba» lo conectado con Cece abierta.
+- **Las listas de salidas y micrófonos salen de `pw-dump`** (`pipewire.dispositivos`),
+  lo de ese instante; el monitor de GStreamer queda para avisar cambios y
+  como respaldo. Preferencias las revisa cada 2 s mientras está abierta, y no
+  ofrece los nodos del cancelador (`ce-ce-…`).
+- **`pgrep -f` se encuentra a sí mismo** si el patrón está en la misma línea de
+  comando que lo lanza: un «esperar mientras corra X» con `pgrep -f X` no
+  termina nunca (quedó uno colgado un día entero). Usar el PID.
+
+- **Para probar la instalación sin tocar la del usuario**: `HOME` y las `XDG_*`
+  a una carpeta temporal, `UV_CACHE_DIR` y `UV_PYTHON_INSTALL_DIR` a los reales
+  (si no, uv baja todo de nuevo) y **`GSETTINGS_BACKEND=memory`**: los atajos
+  de GNOME no viven en `HOME` sino en dconf, y `--instalar` le cambiaría Super+C
+  de verdad a la instalación de prueba. `REGISTRO.md` (23/09) tiene la receta.
+- **Un venv no se puede mover**: guarda rutas absolutas (`pyvenv.cfg`, los
+  scripts). Por eso cada versión se arma en su carpeta final y lo que cambia
+  es un enlace, en vez de armarla aparte y renombrarla.
 
 - **Con la escucha continua, la voz quedaba en pausa para siempre.** La
   ventana pausa la voz mientras escucha (apretando para hablar, se oiría a sí

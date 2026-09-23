@@ -64,6 +64,8 @@ class CancelacionDeEco:
 
     def __init__(self) -> None:
         self._proceso: subprocess.Popen[bytes] | None = None
+        # A qué micrófono y salida apunta: si se eligen otros, hay que rearmarla.
+        self.destinos: tuple[str, str] | None = None
 
     @property
     def encendida(self) -> bool:
@@ -104,10 +106,12 @@ class CancelacionDeEco:
                 "No se pudo levantar la cancelación de eco: "
                 + (salida_de_error.decode("utf-8", "replace").strip()[-200:] or "sin detalle")
             )
+        self.destinos = (microfono, salida)
         log.info("Cancelación de eco encendida")
         return MICROFONO_LIMPIO, SALIDA_DE_CECE
 
     def apagar(self) -> None:
+        self.destinos = None
         if self._proceso is None:
             return
         self._proceso.terminate()

@@ -40,6 +40,8 @@ from ce_ce.ui.voz import ControlDeVoz  # noqa: E402
 
 # Cuánto dura la prueba del micrófono.
 SEGUNDOS_DE_PRUEBA = 6
+# Cada cuánto se revisa, con Preferencias abierta, si se conectó algo.
+SEGUNDOS_ENTRE_REVISIONES = 2
 
 _RESPALDOS = (
     ("callar", "Callar y seguir por escrito"),
@@ -110,18 +112,16 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
             ),
         )
         pagina.add(salida)
-        self._salidas = [""] + [s.nombre for s in voz.salidas]
-        etiquetas = ["Predeterminada del sistema"] + [s.etiqueta for s in voz.salidas]
-        elegida = config.audio.salida
-        if elegida and elegida not in self._salidas:
-            # La elegida no está conectada ahora: se muestra igual, para no perderla.
-            self._salidas.append(elegida)
-            etiquetas.append(f"{elegida} (desconectada)")
-        self.salida = Adw.ComboRow(title="Salida", model=Gtk.StringList.new(etiquetas))
-        self.salida.set_selected(self._salidas.index(elegida))
+        # Lo que hay ahora, no lo que había al abrir Ce.Ce.
+        voz.refrescar()
+        self._llenando = False
+        self._salidas: list[str] = []
+        self._microfonos: list[str] = []
+        self.salida = Adw.ComboRow(title="Salida")
+        self._llenar(self.salida, "salida")
         self.salida.connect(
             "notify::selected",
-            lambda f, _p: self._audio_cambia(salida=self._salidas[f.get_selected()]),
+            lambda f, _p: self._elegir(f, "salida"),
         )
         salida.add(self.salida)
 
@@ -139,9 +139,12 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
 
         self._prueba: MicrophoneStream | None = None
         self._nivel = 0.0
+        self._dictado = dictado
         if dictado is not None:
             self._armar_microfono(pagina, config, dictado)
-        self.connect("closed", lambda _d: self._terminar_prueba())
+        # Mientras está abierta, lo que se conecte o desconecte aparece solo.
+        self._reloj = GLib.timeout_add_seconds(SEGUNDOS_ENTRE_REVISIONES, self._revisar)
+        self.connect("closed", lambda _d: self._al_cerrarse())
 
     def _armar_microfono(
         self, pagina: Adw.PreferencesPage, config: Config, dictado: ControlDeDictado
@@ -155,18 +158,11 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
             ),
         )
         pagina.add(grupo)
-        microfonos = dictado.microfonos()
-        self._microfonos = [""] + [m.name for m in microfonos]
-        etiquetas = ["Micrófono predeterminado"] + [m.label for m in microfonos]
-        elegido = config.audio.microfono
-        if elegido and elegido not in self._microfonos:
-            self._microfonos.append(elegido)
-            etiquetas.append(f"{elegido} (desconectado)")
-        self.microfono = Adw.ComboRow(title="Micrófono", model=Gtk.StringList.new(etiquetas))
-        self.microfono.set_selected(self._microfonos.index(elegido))
+        self.microfono = Adw.ComboRow(title="Micrófono")
+        self._llenar(self.microfono, "microfono")
         self.microfono.connect(
             "notify::selected",
-            lambda f, _p: self._audio_cambia(microfono=self._microfonos[f.get_selected()]),
+            lambda f, _p: self._elegir(f, "microfono"),
         )
         grupo.add(self.microfono)
 
@@ -226,6 +222,80 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         prueba.add_suffix(self._boton_prueba)
         grupo.add(prueba)
         self._armar_general()
+
+    # --- Salidas y micrófonos que van y vienen -----------------------------------
+
+    def _opciones(self, cual: str) -> tuple[list[str], list[str]]:
+        """Nombres y etiquetas de lo conectado ahora, más la elegida si no está.
+
+        Los nodos de la cancelación de eco («ce-ce-…») no se ofrecen: son de
+        Cece, no dispositivos para elegir.
+        """
+        if cual == "salida":
+            conectados = [(s.nombre, s.etiqueta) for s in self._voz.salidas]
+            nombres, etiquetas = [""], ["Predeterminada del sistema"]
+            elegido, faltante = self._config.audio.salida, "desconectada"
+        else:
+            dictado = self._dictado
+            conectados = (
+                [(m.name, m.label) for m in dictado.microfonos()] if dictado is not None else []
+            )
+            nombres, etiquetas = [""], ["Micrófono predeterminado"]
+            elegido, faltante = self._config.audio.microfono, "desconectado"
+        for nombre, etiqueta in conectados:
+            if not nombre.startswith("ce-ce-"):
+                nombres.append(nombre)
+                etiquetas.append(etiqueta)
+        if elegido and elegido not in nombres:
+            # La elegida no está conectada ahora: se muestra igual, para no perderla.
+            nombres.append(elegido)
+            etiquetas.append(f"{elegido} ({faltante})")
+        return nombres, etiquetas
+
+    def _llenar(self, fila: Adw.ComboRow, cual: str) -> bool:
+        """Arma la lista; devuelve si cambió. No toca la configuración."""
+        nombres, etiquetas = self._opciones(cual)
+        modelo = fila.get_model()
+        actuales = (
+            [modelo.get_string(i) for i in range(modelo.get_n_items())]
+            if isinstance(modelo, Gtk.StringList)
+            else None
+        )
+        if actuales == etiquetas:
+            return False
+        elegido = self._config.audio.salida if cual == "salida" else self._config.audio.microfono
+        self._llenando = True
+        try:
+            fila.set_model(Gtk.StringList.new(etiquetas))
+            fila.set_selected(nombres.index(elegido))
+        finally:
+            self._llenando = False
+        if cual == "salida":
+            self._salidas = nombres
+        else:
+            self._microfonos = nombres
+        return True
+
+    def _elegir(self, fila: Adw.ComboRow, cual: str) -> None:
+        if self._llenando:
+            return
+        nombres = self._salidas if cual == "salida" else self._microfonos
+        indice = fila.get_selected()
+        if 0 <= indice < len(nombres):
+            self._audio_cambia(**{cual: nombres[indice]})
+
+    def _revisar(self) -> bool:
+        self._voz.refrescar()
+        self._llenar(self.salida, "salida")
+        if self._dictado is not None:
+            self._llenar(self.microfono, "microfono")
+        return True
+
+    def _al_cerrarse(self) -> None:
+        if self._reloj:
+            GLib.source_remove(self._reloj)
+            self._reloj = 0
+        self._terminar_prueba()
 
     # --- La página «General» (Fase 6) -------------------------------------------
 

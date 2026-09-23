@@ -593,3 +593,81 @@ aplicación corría igual y abría una ventana real con dictado real. No era de
 esta fase; se vio ahora por el aviso de Hugging Face. `AplicacionDePrueba` no
 arma ventana propia: la corrida siguiente ocupó 2,7 MB y no tocó internet. Se
 borraron las carpetas temporales de las corridas anteriores (584 MB).
+
+## 23 de septiembre de 2026 — Fase 7: instalación nativa
+
+Decidido por el usuario: instalación nativa y no Flatpak (Cece necesita toda
+la carpeta personal, ver los programas y procesos del sistema y lanzar
+`pipewire`: dentro de Flatpak serían todos agujeros); un ícono con las letras
+**CC** como logo; que Cece avise cuando haya una versión nueva. El caso del
+mail que quedó flojo en la fase 6 se ataca después de esta fase.
+
+Hecho:
+
+- **El ícono** (`ce_ce/datos/io.github.Luckcastell.CeCe.svg`): dos «C» que se
+  cruzan, blanca adelante y celeste atrás, sobre un cuadrado redondeado
+  violeta a azul. Las letras son trazos, no una tipografía, así se ven igual
+  en cualquier máquina. Revisado renderizado a 256, 48 y 16 px.
+- `ce-ce --instalar`: copia propia de Python 3.13 (el del sistema es 3.14, y
+  Ce.Ce pide <3.14), un entorno con las versiones exactas de `uv.lock`, Ce.Ce
+  instalada como paquete (no enlazada al repositorio), `~/.local/bin/ce-ce`,
+  la entrada del menú y el ícono. Super+C y el arranque con la sesión pasan a
+  la copia instalada.
+- `ce-ce --actualizar`, y la ventana lo ofrece: mira el repositorio con git
+  (nada de internet) al abrir y cada 6 horas, y avisa una vez por versión, con
+  un botón «Actualizar». La versión nueva se usa al reiniciar.
+- `ce-ce --desinstalar`: pregunta aparte por charlas, memoria y configuración,
+  y **dos veces** por la voz `es_AR-cece`, que no se puede volver a bajar.
+
+Comprobado, en una carpeta personal temporal (con `GSETTINGS_BACKEND=memory`
+para no tocar el Super+C real):
+
+- Instalar tarda 15 s con la caché de uv y no baja nada; ocupa 566 MB (111 de
+  Python y 455 del entorno).
+- Lo instalado no apunta al repositorio: `ce_ce` sale de su `site-packages`,
+  el entorno usa su propio Python, no hay `.pth` al repositorio, y la entrada
+  del menú pasa `desktop-file-validate`.
+- Sobre una copia del repositorio: instalar, hacer un commit, la instalada
+  avisa «1 cambio; el último: «Un cambio nuevo»», `--actualizar` desde la
+  instalada lo instala, deja de avisar y conserva sólo la versión actual y la
+  anterior.
+- La instalada arranca sin ventana (`--segundo-plano`): llega a Ollama y carga
+  Whisper del disco.
+
+Pruebas: 236 tests (8 nuevos del instalador). La prueba de ventana corrió con
+la pantalla bloqueada: fallaron sólo las 4 de desplazamiento que dependen de
+que GNOME dibuje.
+
+### 23/09: dispositivos conectados con Cece abierta, y la carpeta pasa a `CeCe`
+
+El usuario probó la instalada: anda, pero «sólo me detecta los dispositivos de
+audio si ya se conectaron antes de que se abra el programa».
+
+Con dispositivos virtuales de PipeWire, las piezas de Cece sí veían las
+altas. La causa era otra, y estaba a la vista: su Cece corría **con la
+cancelación de eco**, que se arma apuntando a la salida y al micrófono de ese
+momento y no se volvía a armar. Elegir otros después no cambiaba nada: la voz
+y el dictado seguían pasando por el cancelador, apuntado a los viejos. Encima,
+para saber si eran auriculares se miraba la salida del cancelador, así que no
+se apagaba nunca. Arreglado: el cancelador recuerda a qué apunta y se rearma
+si cambia; `por_auriculares` mira lo elegido.
+
+De paso: las listas salen de `pw-dump` (lo de este instante) y Preferencias
+se actualiza sola cada 2 s mientras está abierta, sin ofrecer los nodos del
+cancelador. Probado con una salida y un micrófono virtuales creados con
+Preferencias abierta (aparecen solos, sin tocar la configuración) y con el
+cancelador rearmado hacia una salida nueva (`pw-link` confirma que la voz
+llega ahí).
+
+**La carpeta del proyecto pasó de `~/Datos/Ce.Ce` a `~/Datos/CeCe`**, a pedido
+del usuario. El nombre de la aplicación («Ce.Ce») no cambió. Se rehízo el
+`.venv` (guarda rutas absolutas) y se actualizó `instalado.json` para que
+`--actualizar` y el aviso de versión nueva encuentren el repositorio. Lo
+instalado no se tocó: nunca dependió de esa carpeta. Las menciones a
+`~/Datos/Ce.Ce` de días anteriores en este registro quedan como estaban.
+
+Y se encontró un proceso mío colgado desde la noche anterior: un «esperar a
+que termine la evaluación» con `pgrep -f` que se encontraba a sí mismo.
+Cerrado; anotado en CLAUDE.md.
+
+237 tests; `prueba_ventana.py` 72/72 desde la carpeta nueva.

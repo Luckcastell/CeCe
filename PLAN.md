@@ -338,9 +338,21 @@ al final «avisame cuando termine».
 - Segundo plano: cerrar la ventana la esconde; Ctrl+Q sale del todo;
   `--segundo-plano` arranca sin ventana (lo usa `~/.config/autostart`).
 
-**Fase 7 — Empaquetado.** Flatpak, con las lecciones de MHL y Cece
-Personalizada. Ollama queda **afuera**, como servicio del sistema: el paquete
-sólo necesita llegar a `127.0.0.1:11434`.
+**Fase 7 — Empaquetado: instalación nativa. HECHA.**
+Decidido por el usuario (23/09/2026): **nativa, no Flatpak**. Cece actúa sobre
+toda la computadora (archivos de la carpeta personal, aplicaciones y procesos
+del sistema, PipeWire), y una caja de Flatpak con todos esos agujeros no
+protegería casi nada. Flatpak queda para si algún día se comparte.
+- `ce-ce --instalar` (desde el repositorio) copia todo a
+  `~/.local/share/ce-ce/app`, con **su propio Python**: lo instalado no depende
+  del repositorio ni de uv. Las versiones salen de `uv.lock`.
+- Entrada en el menú con el ícono «CC», `~/.local/bin/ce-ce`, y Super+C y el
+  arranque con la sesión pasan a apuntar a lo instalado.
+- `ce-ce --actualizar` y **aviso de versión nueva** (pedido del usuario): la
+  instalada mira el repositorio con git (sin internet) al abrir y cada 6 horas.
+- `ce-ce --desinstalar` pregunta aparte por los datos y, dos veces, por la voz
+  `es_AR-cece`, que no se puede volver a bajar.
+Ollama sigue **afuera**, como servicio del sistema.
 
 ---
 

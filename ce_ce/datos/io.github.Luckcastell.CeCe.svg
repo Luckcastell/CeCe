@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- El ícono de Ce.Ce: dos «C» que se cruzan, sobre un cuadrado redondeado
+       como los íconos de GNOME. Las letras son trazos, no una tipografía: así
+       se ven iguales en cualquier máquina, tenga la letra que tenga. -->
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7b5cf5"/>
+      <stop offset="1" stop-color="#2f7fd6"/>
+    </linearGradient>
+    <linearGradient id="brillo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Sombra de apoyo, como la de los íconos de Adwaita. -->
+  <rect x="8" y="12" width="112" height="112" rx="28" fill="#1b3f78" opacity="0.35"/>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#fondo)"/>
+  <rect x="8" y="8" width="112" height="56" rx="28" fill="url(#brillo)"/>
+  <!-- La segunda C, detrás. -->
+  <path d="M 97.97 47.03 A 24 24 0 1 0 97.97 80.97"
+        fill="none" stroke="#bfe6ff" stroke-width="12" stroke-linecap="round"/>
+  <!-- La primera C, adelante, con un borde del color del fondo para que se
+       note el cruce. -->
+  <path d="M 67.97 47.03 A 24 24 0 1 0 67.97 80.97"
+        fill="none" stroke="#5a6fe6" stroke-width="20" stroke-linecap="round"/>
+  <path d="M 67.97 47.03 A 24 24 0 1 0 67.97 80.97"
+        fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>
+</svg>

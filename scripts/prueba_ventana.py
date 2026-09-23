@@ -159,6 +159,9 @@ class VozDeMentira:
     def salida_disponible(self) -> bool:
         return True
 
+    def refrescar(self) -> None:
+        pass
+
     def por_auriculares(self) -> bool:
         # Con auriculares no se levanta la cancelación de eco: la prueba no toca
         # PipeWire. Que se prenda y se apague se comprueba aparte.

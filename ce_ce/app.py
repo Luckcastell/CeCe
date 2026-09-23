@@ -39,6 +39,7 @@ class Aplicacion(Adw.Application):
     def do_startup(self) -> None:
         Adw.Application.do_startup(self)
         estilo.aplicar()
+        _usar_el_icono()
         self._leer_la_configuracion()
         # Salir cierra la ventana en vez de terminar de golpe: así pasa por la
         # pregunta de guardar la charla.
@@ -126,7 +127,7 @@ class Aplicacion(Adw.Application):
     def _acerca_de(self) -> None:
         Adw.AboutDialog(
             application_name=APP_TITULO,
-            application_icon="user-available-symbolic",
+            application_icon=APP_ID,
             version=VERSION,
             developer_name="Luckcastell",
             comments=(
@@ -134,6 +135,22 @@ class Aplicacion(Adw.Application):
                 f"Modelo: {self._config.cerebro.modelo}."
             ),
         ).present(self.props.active_window)
+
+
+def _usar_el_icono() -> None:
+    """El ícono «CC» en la ventana y el «Acerca de» (Fase 7).
+
+    Instalada, GNOME lo encuentra en ~/.local/share/icons; desde el repositorio
+    se le dice dónde está, para verlo igual sin instalar.
+    """
+    from gi.repository import Gdk, Gtk
+
+    from ce_ce.sysint.instalacion import icono_del_paquete
+
+    pantalla = Gdk.Display.get_default()
+    if pantalla is not None:
+        Gtk.IconTheme.get_for_display(pantalla).add_search_path(str(icono_del_paquete().parent))
+    Gtk.Window.set_default_icon_name(APP_ID)
 
 
 def correr(argv: list[str], dictar: bool = False, segundo_plano: bool = False) -> int:

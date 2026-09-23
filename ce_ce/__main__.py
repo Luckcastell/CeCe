@@ -12,6 +12,7 @@ import logging
 import os
 import sys
 from dataclasses import replace
+from pathlib import Path
 
 from ce_ce import APP_TITULO, NOMBRE_ASISTENTE, VERSION
 from ce_ce.core import config as configuracion
@@ -178,6 +179,79 @@ def atajo(instalar: bool) -> int:
     return 0
 
 
+def instalar(actualizar: bool) -> int:
+    """`--instalar` desde el repositorio, o `--actualizar` desde donde sea (Fase 7)."""
+    from ce_ce.sysint import atajo_gnome, autoarranque, instalacion
+
+    if actualizar:
+        datos = instalacion.instalada()
+        if datos is None:
+            print(
+                "Ce.Ce no está instalada. Instalala con: uv run ce-ce --instalar", file=sys.stderr
+            )
+            return 1
+        repositorio: Path | None = datos.repositorio
+    else:
+        repositorio = instalacion.repositorio_de_este_codigo()
+    if repositorio is None or not repositorio.is_dir():
+        print(
+            f"No encuentro el repositorio de Ce.Ce ({repositorio}). "
+            "Corré `uv run ce-ce --instalar` desde su carpeta.",
+            file=sys.stderr,
+        )
+        return 1
+    try:
+        instalacion.instalar(repositorio, avisar=lambda texto: print(texto, flush=True))
+    except instalacion.NoSePudoInstalar as error:
+        print(f"No se pudo instalar: {error}", file=sys.stderr)
+        return 1
+    comando = este_comando()
+    # Lo que ya apuntaba al repositorio pasa a apuntar a lo instalado.
+    if atajo_gnome.instalado():
+        atajo_gnome.instalar(f"{comando} --dictar")
+        print("Super+C ahora abre la Cece instalada.")
+    if autoarranque.instalado():
+        autoarranque.instalar(comando)
+        print("El inicio de sesión ahora abre la Cece instalada.")
+    print("Aparece en el menú de aplicaciones como «Cece». Si estaba abierta, reiniciala")
+    print("(Ctrl+Q y volvé a abrirla) para usar esta versión.")
+    return 0
+
+
+def desinstalar() -> int:
+    from ce_ce.sysint import atajo_gnome, autoarranque, instalacion
+
+    if instalacion.instalada() is None and not instalacion.carpeta().exists():
+        print("Ce.Ce no está instalada.")
+        return 0
+    print(f"Se va a borrar el programa instalado ({instalacion.carpeta()}), su entrada del")
+    print("menú, Super+C y el arranque con la sesión.")
+    if not _si("¿Seguir?"):
+        print("No se borró nada.")
+        return 0
+    datos = _si(
+        "¿Borrar también tus charlas guardadas, lo que Cece recuerda, la configuración y "
+        "los modelos de dictado?"
+    )
+    voces = _si(
+        "¿Y las voces? La tuya (es_AR-cece) no se puede volver a bajar de ningún lado."
+    ) and _si("¿Seguro? Escribí «s» otra vez para borrar la voz es_AR-cece.")
+    if atajo_gnome.instalado():
+        atajo_gnome.quitar()
+    autoarranque.quitar()
+    for ruta in instalacion.desinstalar(borrar_datos=datos, borrar_voces=voces):
+        print(f"  borrado: {ruta}")
+    print("Listo. El repositorio no se tocó: se vuelve a instalar con `uv run ce-ce --instalar`.")
+    return 0
+
+
+def _si(pregunta: str) -> bool:
+    try:
+        return input(f"{pregunta} [s/N] ").strip().casefold() in {"s", "si", "sí"}
+    except EOFError:
+        return False
+
+
 def main(argv: list[str] | None = None) -> int:
     analizador = argparse.ArgumentParser(prog="ce-ce", description=APP_TITULO)
     analizador.add_argument("--consola", action="store_true", help="charlar en la terminal")
@@ -190,6 +264,13 @@ def main(argv: list[str] | None = None) -> int:
         "--instalar-atajo", action="store_true", help="Super+C para hablarle a Cece (GNOME)"
     )
     analizador.add_argument("--quitar-atajo", action="store_true", help="quitar Super+C")
+    analizador.add_argument(
+        "--instalar", action="store_true", help="instalar Ce.Ce (independiente del repositorio)"
+    )
+    analizador.add_argument(
+        "--actualizar", action="store_true", help="instalar la versión del repositorio"
+    )
+    analizador.add_argument("--desinstalar", action="store_true", help="sacar la instalación")
     analizador.add_argument(
         "--segundo-plano",
         action="store_true",
@@ -207,6 +288,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if argumentos.cambiar_pin:
         return cambiar_pin(cfg)
+    if argumentos.instalar or argumentos.actualizar:
+        return instalar(actualizar=argumentos.actualizar)
+    if argumentos.desinstalar:
+        return desinstalar()
     if argumentos.instalar_atajo or argumentos.quitar_atajo:
         return atajo(instalar=argumentos.instalar_atajo)
     if argumentos.dictar:

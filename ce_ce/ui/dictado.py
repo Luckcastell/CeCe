@@ -43,6 +43,7 @@ from ce_ce.core.dictation.models import (  # noqa: E402
 from ce_ce.core.dictation.service import DictationService  # noqa: E402
 from ce_ce.core.transcribe.factory import create_engine  # noqa: E402
 from ce_ce.core.transcribe.models import TranscriptionOptions  # noqa: E402
+from ce_ce.sysint import pipewire  # noqa: E402
 from ce_ce.sysint.energia import a_bateria  # noqa: E402
 from ce_ce.sysint.pipewire import puertos_activos  # noqa: E402
 
@@ -176,7 +177,18 @@ class ControlDeDictado:
             self.encender_continua(True)
 
     def microfonos(self) -> list[AudioDevice]:
-        """Los conectados, con el puerto activo en el nombre («· Micrófono interno»)."""
+        """Los conectados, con el puerto activo en el nombre («· Micrófono interno»).
+
+        De `pw-dump`, que es lo de este instante; si no está, del monitor de
+        GStreamer.
+        """
+        nodos = pipewire.dispositivos()
+        if nodos is not None:
+            return [
+                AudioDevice(n.nombre, n.nombre, n.etiqueta, DeviceKind.MICROPHONE)
+                for n in nodos
+                if not n.es_salida
+            ]
         try:
             dispositivos = [d for d in list_devices() if d.kind is DeviceKind.MICROPHONE]
         except Exception as error:

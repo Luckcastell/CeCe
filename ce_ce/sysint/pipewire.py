@@ -13,6 +13,7 @@ import json
 import logging
 import shutil
 import subprocess
+from dataclasses import dataclass
 from typing import Any
 
 log = logging.getLogger(__name__)
@@ -35,6 +36,49 @@ def _volcado() -> list[dict[str, Any]]:
         log.debug("No se pudo leer pw-dump: %s", error)
         return []
     return objetos
+
+
+@dataclass(frozen=True)
+class NodoDeAudio:
+    """Una salida o un micrófono, como lo ve PipeWire en este instante."""
+
+    nombre: str
+    etiqueta: str
+    es_salida: bool
+
+
+def dispositivos() -> list[NodoDeAudio] | None:
+    """Las salidas y los micrófonos de ahora, o None si no se puede preguntar.
+
+    Sale de `pw-dump` cada vez, no de un monitor que arrancó al abrir Ce.Ce: es
+    lo que PipeWire tiene en este momento (23/09/2026, el usuario conectaba
+    dispositivos con Cece abierta y no aparecían).
+    """
+    if shutil.which("pw-dump") is None:
+        return None
+    objetos = _volcado()
+    return dispositivos_desde(objetos) if objetos else None
+
+
+def dispositivos_desde(objetos: list[dict[str, Any]]) -> list[NodoDeAudio]:
+    """Separada para probarla con un volcado guardado, sin PipeWire."""
+    puertos = puertos_desde(objetos)
+    encontrados: dict[str, NodoDeAudio] = {}
+    for objeto in objetos:
+        if objeto.get("type") != "PipeWire:Interface:Node":
+            continue
+        propiedades = (objeto.get("info") or {}).get("props", {})
+        clase = str(propiedades.get("media.class", ""))
+        nombre = str(propiedades.get("node.name", ""))
+        if clase not in ("Audio/Sink", "Audio/Source") or not nombre:
+            continue
+        etiqueta = str(
+            propiedades.get("node.description") or propiedades.get("node.nick") or nombre
+        )
+        if nombre in puertos:
+            etiqueta = f"{etiqueta} · {puertos[nombre]}"
+        encontrados.setdefault(nombre, NodoDeAudio(nombre, etiqueta, clase == "Audio/Sink"))
+    return sorted(encontrados.values(), key=lambda n: n.etiqueta.casefold())
 
 
 def nodos() -> set[str]:
