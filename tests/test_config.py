@@ -115,3 +115,11 @@ def test_un_modelo_de_dictado_desconocido_vuelve_a_base(tmp_path: Path) -> None:
 def test_la_escucha_continua_arranca_apagada_y_se_apaga_con_bateria() -> None:
     assert not Config().dictado.escucha_continua
     assert Config().dictado.apagar_con_bateria
+
+
+def test_claude_viene_apagado_y_con_un_modelo_conocido(tmp_path: Path) -> None:
+    assert not Config().claude.usar  # la charla sale de la máquina: lo prende el usuario
+    leida = cargar(escribir(tmp_path, '[claude]\nusar = true\nmodelo = "gpt"\n'))
+    assert leida.claude.usar
+    assert leida.claude.modelo == "sonnet"
+    assert cargar(escribir(tmp_path, '[claude]\nmodelo = "opus"\n')).claude.modelo == "opus"

@@ -1,0 +1,79 @@
+{
+ "modelo": "claude:sonnet",
+ "plan": "max",
+ "corridas": [
+  {
+   "caso": "recordar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "recordar",
+     {
+      "dato": "La hermana del usuario se llama Ana."
+     }
+    ]
+   ],
+   "pedidos": [
+    "recordar"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, me acuerdo: tu hermana se llama Ana."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    2.748045017999175
+   ],
+   "primer_texto": [
+    2.7205067739996593
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "dolar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "cotizacion_del_dolar",
+     {}
+    ]
+   ],
+   "pedidos": [
+    "cotizacion_del_dolar"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El dólar blue está a 1560 pesos para comprarlo, y si lo vendés te dan 1540."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    4.148670506001508
+   ],
+   "primer_texto": [
+    4.112225194001439
+   ],
+   "pasada": 0
+  }
+ ],
+ "minutos": 0.15471275006666474,
+ "resumen": {
+  "acierto": 1.0,
+  "corridas": 2,
+  "latencia_mediana": 3.4483577620003416,
+  "latencia_p90": 2.748045017999175,
+  "primer_texto_mediana": 3.4163659840005494,
+  "estilo_limpio": 1.0,
+  "por_caso": {
+   "recordar": 1.0,
+   "dolar": 1.0
+  },
+  "genera_tps": null,
+  "memoria_gb": null
+ }
+}

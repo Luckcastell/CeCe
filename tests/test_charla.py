@@ -458,7 +458,7 @@ def test_una_accion_autorizada_que_falla_no_figura_como_hecha(tmp_path: Path) ->
     motor = MotorGuionado(([], PEDIR_PAPELERA), (["No pude."], None))
     historial = Historial(tmp_path / "h.sqlite3")
     charla, _ = armar(motor, oyente, historial)
-    charla._agente._registro._por_nombre["mover_a_papelera"] = Herramienta(  # noqa: SLF001
+    charla._agente.registro._por_nombre["mover_a_papelera"] = Herramienta(  # noqa: SLF001
         nombre="mover_a_papelera",
         descripcion="",
         ejecutar=rota,
@@ -488,8 +488,8 @@ def test_si_el_programa_insiste_la_respuesta_equivocada_se_descarta(tmp_path: Pa
     # La herramienta de los tests necesita sus disparadores para la insistencia.
     from ce_ce.core.herramientas.sistema import MOVER_A_PAPELERA
 
-    herramienta = charla._agente._registro._por_nombre["mover_a_papelera"]  # noqa: SLF001
-    charla._agente._registro._por_nombre["mover_a_papelera"] = replace(  # noqa: SLF001
+    herramienta = charla._agente.registro._por_nombre["mover_a_papelera"]  # noqa: SLF001
+    charla._agente.registro._por_nombre["mover_a_papelera"] = replace(  # noqa: SLF001
         herramienta, disparadores=MOVER_A_PAPELERA.disparadores
     )
     charla.enviar("eliminá /tmp/a")

@@ -53,6 +53,12 @@ SEGUNDOS_ENTRE_MIRADAS_A_LA_BATERIA = 30
 log = logging.getLogger(__name__)
 
 
+# Llamada sola («Cece»), cuánto espera el pedido antes de volver a dormirse.
+ESPERA_DEL_PEDIDO_S = 6
+# Si empezaron a hablar, cuánto se le da a la frase para terminar.
+ESPERA_MIENTRAS_HABLA_S = 20
+
+
 class ControlDeDictado:
     def __init__(
         self,
@@ -61,12 +67,19 @@ class ControlDeDictado:
         al_cambiar: Callable[[], None],
         al_fallar: Callable[[str], None],
         al_oir_una_voz: Callable[[], None] = lambda: None,
+        al_despertar: Callable[[], None] = lambda: None,
+        al_no_pidieron_nada: Callable[[], None] = lambda: None,
     ) -> None:
         # Los tres avisos llegan en el hilo de la interfaz.
         self._al_texto = al_texto
         self._al_cambiar = al_cambiar
         self._al_fallar = al_fallar
         self._al_oir_una_voz = al_oir_una_voz
+        # La llamaron por su nombre (la ventana aparece), y la llamaron sola y
+        # después no dijeron nada (la ventana se vuelve a esconder).
+        self._al_despertar = al_despertar
+        self._al_no_pidieron_nada = al_no_pidieron_nada
+        self._espera = 0
         self._config = config
         self._motor = create_engine()
         self._servicio = DictationService(self._motor)
@@ -106,6 +119,7 @@ class ControlDeDictado:
             # Con la escucha continua prendida, el botón es «te hablo ahora»:
             # lo que se diga vale como pedido, sin nombrarla.
             self._esperando_el_pedido = not self._esperando_el_pedido
+            self._dejar_de_esperar()
             self._al_cambiar()
             return
         if self.escuchando:
@@ -123,6 +137,7 @@ class ControlDeDictado:
             encender = False
         self.continua = encender
         self._esperando_el_pedido = False
+        self._dejar_de_esperar()
         if encender:
             self.empezar()
             self._vigilar_la_bateria()
@@ -254,9 +269,12 @@ class ControlDeDictado:
     def _frase(self, segmento: DictatedSegment) -> bool:
         texto = segmento.text.strip()
         if not texto:
+            if self._espera:  # era ruido: se sigue esperando, lo de siempre
+                self._esperar(ESPERA_DEL_PEDIDO_S)
             return False
         if not self.continua or self._esperando_el_pedido:
             self._esperando_el_pedido = False
+            self._dejar_de_esperar()
             self._al_texto(texto)
             self._al_cambiar()
             return False
@@ -265,16 +283,39 @@ class ControlDeDictado:
         if lo_pedido is None:
             log.debug("No la llamaron: %r", texto)
             return False
+        self._al_despertar()
         if lo_pedido:
             self._al_texto(lo_pedido)
         else:
-            # La llamaron y no pidieron nada: la frase que siga es el pedido.
+            # La llamaron y no pidieron nada: la frase que siga es el pedido,
+            # si llega en unos segundos.
             self._esperando_el_pedido = True
+            self._esperar(ESPERA_DEL_PEDIDO_S)
         self._al_cambiar()
+        return False
+
+    def _esperar(self, segundos: int) -> None:
+        self._dejar_de_esperar()
+        self._espera = GLib.timeout_add_seconds(segundos, self._se_vencio_la_espera)
+
+    def _dejar_de_esperar(self) -> None:
+        if self._espera:
+            GLib.source_remove(self._espera)
+            self._espera = 0
+
+    def _se_vencio_la_espera(self) -> bool:
+        self._espera = 0
+        if self.continua and self._esperando_el_pedido:
+            self._esperando_el_pedido = False
+            self._al_cambiar()
+            self._al_no_pidieron_nada()
         return False
 
     def _empezaron_a_hablar(self) -> bool:
         """Alguien habló: si Cece estaba hablando, la ventana la corta."""
+        if self._espera:
+            # Está diciendo el pedido: se le da tiempo a terminar la frase.
+            self._esperar(ESPERA_MIENTRAS_HABLA_S)
         self._al_oir_una_voz()
         return False
 

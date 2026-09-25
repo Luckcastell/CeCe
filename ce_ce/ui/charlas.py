@@ -15,6 +15,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
 from ce_ce.core.historial import CharlaGuardada  # noqa: E402
+from ce_ce.ui.barras import sin_maximizar_con_doble_clic  # noqa: E402
 
 
 class PanelDeCharlas(Gtk.Box):
@@ -27,6 +28,7 @@ class PanelDeCharlas(Gtk.Box):
         cabecera = Adw.HeaderBar(show_end_title_buttons=False)
         cabecera.set_title_widget(Adw.WindowTitle(title="Charlas guardadas"))
         vista.add_top_bar(cabecera)
+        sin_maximizar_con_doble_clic(cabecera)
 
         self._lista = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         self._lista.add_css_class("navigation-sidebar")
@@ -55,6 +57,7 @@ class PanelDeCharlas(Gtk.Box):
         pie.add_css_class("boxed-list")
         pie.append(self.interruptor)
         vista.add_bottom_bar(pie)
+        sin_maximizar_con_doble_clic(pie)
 
     def mostrar(self, charlas: list[CharlaGuardada], abierta: int | None) -> None:
         while (fila := self._lista.get_row_at_index(0)) is not None:

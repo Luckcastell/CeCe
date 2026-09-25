@@ -733,6 +733,43 @@ class Prueba:
             "un recordatorio suena en voz alta y se notifica con la ventana cerrada",
         )
         self.comprobar(not ventana.memoria.vencidos(), "y no vuelve a sonar")
+
+        # La llaman por su nombre con la ventana cerrada: aparece. Si la
+        # llamaron sola y no dicen nada, se vuelve a cerrar como con la X.
+        ventana._al_despertar()  # noqa: SLF001
+        yield 0.3
+        self.comprobar(
+            ventana.get_visible(), "si la llaman por su nombre con la ventana cerrada, aparece"
+        )
+        ventana._al_no_pidieron_nada()  # noqa: SLF001
+        yield 0.3
+        self.comprobar(
+            not ventana.get_visible() and not ventana.saliendo,
+            "si la llamaron sola y no dijeron nada, se vuelve a cerrar (no sale del todo)",
+        )
+        ventana._al_despertar()  # noqa: SLF001
+        yield 0.3
+        caja.set_text("empiezo a escribir")
+        ventana._al_no_pidieron_nada()  # noqa: SLF001
+        yield 0.2
+        self.comprobar(ventana.get_visible(), "pero si empezaron a escribir, queda abierta")
+        caja.set_text("")
+        ventana.close()
+        yield 0.3
+        # El doble clic en las barras: lo atrapa cada barra (ui/barras.py). El
+        # doble clic de verdad no se puede simular: esto mira que esté puesto.
+        from ce_ce.ui.barras import NOMBRE
+
+        def atrapa(barra: Gtk.Widget) -> bool:
+            controles = barra.observe_controllers()
+            return any(
+                controles.get_item(i).get_name() == NOMBRE for i in range(controles.get_n_items())
+            )
+
+        self.comprobar(
+            all(atrapa(b) for b in ventana._barras),  # noqa: SLF001
+            "las barras de arriba y abajo atrapan el doble clic (no maximiza)",
+        )
         ventana.pedir_confirmacion(PedidoConfirmacion("olvidar", "Olvidar «algo»", 3))
         yield 0.3
         self.comprobar(

@@ -198,10 +198,11 @@ def herramientas_de_internet(
         lineas = []
         for c in cotizaciones:
             # «A cuánto está» es lo que se paga, que es el precio de venta: el
-            # modelo contestaba la compra (23/09/2026).
+            # modelo contestaba la compra (23/09/2026). Y «se vende a {compra}»
+            # Claude lo leyó como que la compra estaba por encima de la venta.
             lineas.append(
-                f"{c.get('nombre')}: está a {c.get('venta')} pesos (lo que se paga para "
-                f"comprar); se vende a {c.get('compra')}"
+                f"{c.get('nombre')}: está a {c.get('venta')} pesos (lo que pagás al "
+                f"comprar dólares); si los vendés, te dan {c.get('compra')}"
             )
         fecha = cotizaciones[0].get("fechaActualizacion", "") if cotizaciones else ""
         return f"Dólar en Argentina (actualizado {fecha[:16].replace('T', ' ')}):\n" + "\n".join(

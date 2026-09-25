@@ -217,6 +217,23 @@ class Agente:
         normalizado = normalizar(texto)
         return {h.nombre for h in self._registro if h.la_piden(normalizado)}
 
+    @property
+    def registro(self) -> Registro:
+        return self._registro
+
+    def ejecutar(self, llamada: LlamadaHerramienta, oyente: Oyente) -> str:
+        """Una herramienta que pidió otro cerebro (Claude), con el mismo guardián."""
+        return self._ejecutar(llamada, oyente)
+
+    def anotar(self, mensajes: list[Mensaje]) -> None:
+        """Suma a la memoria un turno que contestó otro cerebro, para que el
+        local lo sepa si le toca seguir y para guardarlo con la charla."""
+        for mensaje in mensajes:
+            self._historial.append(mensaje)
+            if mensaje.rol == "user":
+                self._recortar()
+                self._inicio_del_turno = len(self._historial) - 1
+
     def memoria(self) -> list[Mensaje]:
         """Lo hablado, sin el prompt de sistema: lo que se guarda con la charla."""
         return list(self._historial)

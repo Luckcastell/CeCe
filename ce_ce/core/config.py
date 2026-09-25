@@ -161,6 +161,16 @@ class ConfigSpotify:
 
 
 @dataclass(frozen=True)
+class ConfigClaude:
+    # Pensar con Claude en vez del modelo local, por Claude Code y con la
+    # cuenta Pro o Max del usuario: gasta de los límites de su plan, nunca
+    # crédito aparte (core/cerebro/claude.py). Apagado de fábrica porque la
+    # charla sale de la computadora; si Claude no está, contesta el local.
+    usar: bool = False
+    modelo: str = "sonnet"
+
+
+@dataclass(frozen=True)
 class Config:
     cerebro: ConfigCerebro = ConfigCerebro()
     voz: ConfigVoz = ConfigVoz()
@@ -173,8 +183,11 @@ class Config:
     terminal: ConfigTerminal = ConfigTerminal()
     internet: ConfigInternet = ConfigInternet()
     spotify: ConfigSpotify = ConfigSpotify()
+    claude: ConfigClaude = ConfigClaude()
 
 
+# Los alias de Claude Code: siempre el último modelo de cada familia.
+MODELOS_DE_CLAUDE = ("sonnet", "opus", "haiku")
 RESPALDOS_DE_SALIDA = frozenset({"callar", "predeterminada"})
 
 
@@ -229,6 +242,7 @@ def _combinar(crudo: dict[str, Any]) -> Config:
             terminal=_seccion(ConfigTerminal(), crudo.get("terminal"), "terminal"),
             internet=_seccion(ConfigInternet(), crudo.get("internet"), "internet"),
             spotify=_seccion(ConfigSpotify(), crudo.get("spotify"), "spotify"),
+            claude=_seccion(ConfigClaude(), crudo.get("claude"), "claude"),
         )
     )
 
@@ -334,6 +348,11 @@ def _validar(config: Config) -> Config:
         bateria_baja=int(_acotar(config.avisos.bateria_baja, 0, 50, "avisos.bateria_baja")),
     )
 
+    claude = config.claude
+    if claude.modelo not in MODELOS_DE_CLAUDE:
+        log.warning("Modelo de Claude desconocido «%s»; se usa sonnet.", claude.modelo)
+        claude = replace(claude, modelo="sonnet")
+
     return Config(
         cerebro=cerebro,
         voz=voz,
@@ -346,6 +365,7 @@ def _validar(config: Config) -> Config:
         terminal=config.terminal,
         internet=config.internet,
         spotify=config.spotify,
+        claude=claude,
     )
 
 

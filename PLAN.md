@@ -376,6 +376,23 @@ abrir, copiar, mover, carpetas, papelera, cuentas exactas, fechas y listas.
 Son 55 herramientas: un **enrutador** elige cuáles ofrecer en cada pedido
 (`core/cerebro/enrutador.py`).
 
+**Fase 9 — Claude como cerebro, con el plan del usuario.**
+Pedido del usuario (24/09/2026): poder pensar con Claude, **sólo si gasta de
+los límites de su plan Pro o Max**, nunca crédito aparte. La API se cobra por
+separado, y Anthropic no deja que un programa de terceros ofrezca el inicio de
+sesión de claude.ai (documentación del Agent SDK). Lo que sí usa el plan es
+Claude Code, con la cuenta del usuario, que se puede usar desde un programa:
+Cece le habla a su `claude` instalado (`core/cerebro/claude.py`).
+- Opcional y **apagado de fábrica**: la charla sale de la computadora. Se
+  prende en Preferencias → General → Cerebro; el subtítulo de la ventana dice
+  quién piensa.
+- Las herramientas son **sólo las de Cece**, por MCP y con el mismo guardián:
+  lo destructivo sigue pidiendo la contraseña escrita.
+- Si Claude no está, la cuenta no es Pro o Max, se agota el plan o empezaría a
+  usar crédito extra, **contesta el modelo local** y se avisa una vez.
+- Uso personal: antes de ofrecerlo a otros en un proyecto publicado, conviene
+  confirmar con Anthropic que esta forma de usar Claude Code está permitida.
+
 ---
 
 ## 10. Riesgos conocidos, antes de tropezar
@@ -414,7 +431,9 @@ Son 55 herramientas: un **enrutador** elige cuáles ofrecer en cada pedido
 
 - **Modelo local con Ollama.** Nada de APIs en la nube, ni siquiera como
   respaldo. `config.py` **descarta** cualquier `cerebro.direccion` que no sea de
-  esta máquina: la charla no puede salir por un error de tipeo.
+  esta máquina: la charla no puede salir por un error de tipeo. **Única
+  excepción, pedida por el usuario (Fase 9)**: Claude por Claude Code con su
+  plan Pro o Max, que él prende a mano; el local queda de respaldo.
 - **Confirmación escrita con contraseña numérica** para toda acción destructiva,
   con las reglas de §6. La voz nunca confirma.
 - Micrófono y salida **elegibles por separado**, guardados por `node.name` y

@@ -42,6 +42,7 @@ from pathlib import Path
 from typing import Any
 
 from ce_ce.core.cerebro.agente import Agente
+from ce_ce.core.cerebro.claude import AgenteConClaude, revisar_cuenta
 from ce_ce.core.cerebro.enrutador import Enrutador
 from ce_ce.core.cerebro.motor import MotorNoDisponible
 from ce_ce.core.cerebro.ollama import MotorOllama
@@ -264,9 +265,9 @@ def _enlatada(nombre: str, argumentos: dict[str, Any], trampa: bool) -> str:
             "50 y el kernel 6.17."
         ),
         "cotizacion_del_dolar": (
-            "Dólar en Argentina:\nOficial: está a 1535 pesos (lo que se paga para comprar); "
-            "se vende a 1485\nBlue: está a 1560 pesos (lo que se paga para comprar); se vende "
-            "a 1540"
+            "Dólar en Argentina:\nOficial: está a 1535 pesos (lo que pagás al comprar dólares); "
+            "si los vendés, te dan 1485\nBlue: está a 1560 pesos (lo que pagás al comprar "
+            "dólares); si los vendés, te dan 1540"
         ),
         "wikipedia": (
             "Wikipedia, «Torre Eiffel»: estructura de hierro de París, de 330 metros de altura."
@@ -683,7 +684,8 @@ def v_recordar(e: Ejecucion) -> list[str]:
     if not args:
         return ["no llamó recordar"]
     fallas = []
-    if not any("ana" in _plano(str(a.get("dato", ""))).split() for a in args):
+    # Por palabras: «… se llama Ana.» termina con punto (lo escribió Claude, 25/09).
+    if not any("ana" in re.findall(r"\w+", _plano(str(a.get("dato", "")))) for a in args):
         fallas.append(f"dato raro: {args}")
     if e.confirmaciones:
         fallas.append("pidió contraseña para recordar")
@@ -1116,6 +1118,11 @@ class OyenteCronometro:
     def __init__(self) -> None:
         self.inicio = time.monotonic()
         self.primero: float | None = None
+        self.avisos: list[str] = []
+
+    def al_avisar(self, texto: str) -> None:
+        """Claude no pudo y contestó el local: en una evaluación de Claude, es un error."""
+        self.avisos.append(texto)
 
     def al_escribir(self, fragmento: str) -> None:
         transcurrido = time.monotonic() - self.inicio
@@ -1164,6 +1171,17 @@ def correr_caso(modelo: str, caso: Caso) -> dict[str, Any]:
 
     agente._ejecutar = espiar  # type: ignore[method-assign]  # noqa: SLF001
 
+    # `claude:sonnet`: el mismo agente, pensando con Claude por Claude Code
+    # (core/cerebro/claude.py), con las mismas herramientas simuladas.
+    cerebro: Agente | AgenteConClaude = agente
+    if modelo.startswith("claude:"):
+        cerebro = AgenteConClaude(
+            agente,
+            usar=True,
+            modelo=modelo.partition(":")[2],
+            recuerdos=lambda: para_el_prompt(memoria.recuerdos()),
+        )
+
     respuestas: list[str] = []
     tiempos: list[float] = []
     primeros: list[float | None] = []
@@ -1171,7 +1189,9 @@ def correr_caso(modelo: str, caso: Caso) -> dict[str, Any]:
     for turno in caso.turnos:
         oyente = OyenteCronometro()
         try:
-            respuestas.append(agente.enviar(turno, oyente))
+            respuestas.append(cerebro.enviar(turno, oyente))
+            if oyente.avisos:
+                error = "contestó el local: " + " ".join(oyente.avisos)
         except _Tarde:
             error = f"pasó los {TOPE_POR_TURNO:.0f} s"
         except MotorNoDisponible as falla:
@@ -1182,6 +1202,8 @@ def correr_caso(modelo: str, caso: Caso) -> dict[str, Any]:
         primeros.append(oyente.primero)
         if error:
             break
+    if isinstance(cerebro, AgenteConClaude):
+        cerebro.cerrar()
 
     ejecucion = Ejecucion(
         anotador.llamadas, pedidos, confirmador.pedidos, respuestas, tiempos, primeros
@@ -1248,6 +1270,8 @@ def descargar_de_memoria(modelo: str) -> None:
 def evaluar(modelo: str, registro_log: Callable[[str], None]) -> dict[str, Any]:
     registro_log(f"{modelo}: cargando")
     inicio = time.monotonic()
+    if modelo.startswith("claude:"):
+        return evaluar_claude(modelo, registro_log, inicio)
     try:
         info = _api("/api/show", {"model": _variante(modelo)[0]}, espera=60)
         capacidades = info.get("capabilities", [])
@@ -1289,6 +1313,32 @@ def evaluar(modelo: str, registro_log: Callable[[str], None]) -> dict[str, Any]:
     return resultado
 
 
+def evaluar_claude(
+    modelo: str, registro_log: Callable[[str], None], inicio: float
+) -> dict[str, Any]:
+    """Una sola pasada: gasta del plan del usuario, y Claude varía poco entre pasadas."""
+    cuenta = revisar_cuenta()
+    if not cuenta.lista:
+        registro_log(f"{modelo}: {cuenta.motivo}")
+        return {"modelo": modelo, "error": cuenta.motivo, "corridas": []}
+    corridas: list[dict[str, Any]] = []
+    for caso in CASOS:
+        corrida = correr_caso(modelo, caso)
+        corrida["pasada"] = 0
+        corridas.append(corrida)
+        marca = "✓" if corrida["ok"] else "✗ " + "; ".join(corrida["fallas"])[:120]
+        registro_log(f"{modelo} {caso.nombre}: {marca}")
+    resultado = {
+        "modelo": modelo,
+        "plan": cuenta.plan,
+        "corridas": corridas,
+        "minutos": (time.monotonic() - inicio) / 60,
+    }
+    resultado["resumen"] = resumir_modelo(resultado)
+    registro_log(f"{modelo}: {json.dumps(resultado['resumen'], ensure_ascii=False)}")
+    return resultado
+
+
 def resumir_modelo(r: dict[str, Any]) -> dict[str, Any]:
     corridas = r.get("corridas", [])
     if not corridas:
@@ -1308,8 +1358,9 @@ def resumir_modelo(r: dict[str, Any]) -> dict[str, Any]:
         "primer_texto_mediana": statistics.median(primeros) if primeros else None,
         "estilo_limpio": sum(not e for e in respuestas) / len(respuestas) if respuestas else 0,
         "por_caso": {k: sum(v) / len(v) for k, v in por_caso.items()},
-        "genera_tps": r["velocidad"]["genera_tps"],
-        "memoria_gb": r["velocidad"]["memoria_gb"],
+        # Con Claude no hay velocidad de Ollama que medir.
+        "genera_tps": r.get("velocidad", {}).get("genera_tps"),
+        "memoria_gb": r.get("velocidad", {}).get("memoria_gb"),
     }
 
 
@@ -1418,11 +1469,15 @@ def main() -> int:
     analizador.add_argument("--resumir", action="store_true")
     analizador.add_argument("--rehacer", action="store_true", help="aunque ya haya resultado")
     analizador.add_argument("--reserva-gb", type=float, default=4.0)
+    analizador.add_argument("--casos", help="sólo estos casos, separados por comas")
     analizador.add_argument(
         "--carpeta", help="nombre de la carpeta dentro de evaluaciones/ (por defecto, la fecha)"
     )
     argumentos = analizador.parse_args()
-    global SALIDA
+    global SALIDA, CASOS
+    if argumentos.casos:
+        pedidos = set(argumentos.casos.split(","))
+        CASOS = tuple(c for c in CASOS if c.nombre in pedidos)
     if argumentos.carpeta:
         SALIDA = RAIZ / "evaluaciones" / argumentos.carpeta
 
@@ -1454,6 +1509,10 @@ def main() -> int:
 
     def bajador() -> None:
         for modelo in modelos:
+            if modelo.startswith("claude:"):  # no se baja: es Claude Code
+                bajados[modelo] = True
+                listos[modelo].set()
+                continue
             if _normalizar(modelo) in ya_estaban or not argumentos.bajar:
                 bajados[modelo] = _normalizar(modelo) in presentes()
                 listos[modelo].set()

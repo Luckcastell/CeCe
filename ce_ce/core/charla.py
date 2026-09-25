@@ -22,8 +22,10 @@ from enum import Enum
 from typing import Protocol
 
 from ce_ce.core.cerebro.agente import Agente
+from ce_ce.core.cerebro.claude import AgenteConClaude, Uso
 from ce_ce.core.cerebro.enrutador import Enrutador
 from ce_ce.core.cerebro.motor import Motor, MotorNoDisponible
+from ce_ce.core.config import ConfigClaude
 from ce_ce.core.conversacion import Entrada, Origen, Quien
 from ce_ce.core.herramientas.registro import Registro
 from ce_ce.core.historial import CharlaAbierta, CharlaGuardada, Historial
@@ -76,6 +78,7 @@ class Charla:
         autoguardado: bool = False,
         recuerdos: Callable[[], str] | None = None,
         enrutador: Enrutador | None = None,
+        claude: ConfigClaude | None = None,
     ) -> None:
         self._oyente = oyente
         self._historial = historial
@@ -86,12 +89,19 @@ class Charla:
         self.nombre = ""
         self.sin_guardar = False
         self._puente = PuenteDeConfirmacion(self._pedir_confirmacion)
-        self._agente = Agente(
-            motor,
-            registro,
-            Guardian(self._puente, verificar, intentos),
+        claude = claude or ConfigClaude()
+        # Con Claude apagado, el agente local hace todo (core/cerebro/claude.py).
+        self._agente = AgenteConClaude(
+            Agente(
+                motor,
+                registro,
+                Guardian(self._puente, verificar, intentos),
+                recuerdos=recuerdos,
+                enrutador=enrutador,
+            ),
+            usar=claude.usar,
+            modelo=claude.modelo,
             recuerdos=recuerdos,
-            enrutador=enrutador,
         )
         self._candado = threading.Lock()
         self._cortar = threading.Event()
@@ -101,6 +111,19 @@ class Charla:
     def cambiar_enrutador(self, enrutador: Enrutador) -> None:
         with self._candado:
             self._agente.cambiar_enrutador(enrutador)
+
+    def cambiar_claude(self, claude: ConfigClaude) -> None:
+        with self._candado:
+            self._agente.cambiar(claude.usar, claude.modelo)
+
+    @property
+    def claude_activo(self) -> bool:
+        return self._agente.activo
+
+    @property
+    def uso_de_claude(self) -> Uso:
+        """Cuánto va del plan de Claude, según el último pedido."""
+        return self._agente.uso
 
     def pide_una_accion(self, texto: str) -> bool:
         """Si el mensaje pide hacer algo: la voz espera al final del turno para hablar."""
@@ -239,6 +262,7 @@ class Charla:
         """Al cerrar la ventana: lo que esté esperando contraseña, se cancela."""
         self._cortar.set()
         self._puente.abandonar()
+        self._agente.cerrar()
 
     # --- Lo que avisa el agente, desde el hilo de trabajo ---------------------
 
@@ -307,6 +331,10 @@ class _Adaptador:
 
     def al_descartar_respuesta(self) -> None:
         self._charla._descartar()  # noqa: SLF001
+
+    def al_avisar(self, texto: str) -> None:
+        self._charla._cerrar_segmento()  # noqa: SLF001
+        self._charla._agregar(Entrada(Quien.AVISO, texto))  # noqa: SLF001
 
     def al_usar_herramienta(
         self,

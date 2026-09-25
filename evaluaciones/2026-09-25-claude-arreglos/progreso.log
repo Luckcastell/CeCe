@@ -1,0 +1,5 @@
+23:51:03 Empieza: 2 modelos; libres 26.4 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+23:51:03 claude:sonnet: cargando
+23:51:07 claude:sonnet recordar: ✓
+23:51:12 claude:sonnet dolar: ✓
+23:51:12 claude:sonnet: {"acierto": 1.0, "corridas": 2, "latencia_mediana": 3.4483577620003416, "latencia_p90": 2.748045017999175, "primer_texto_mediana": 3.4163659840005494, "estilo_limpio": 1.0, "por_caso": {"recordar": 1.0, "dolar": 1.0}, "genera_tps": null, "memoria_gb": null}

@@ -23,7 +23,8 @@ from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 from ce_ce import NOMBRE_ASISTENTE  # noqa: E402
 from ce_ce.core.audio.devices import AudioDevice, DeviceKind  # noqa: E402
-from ce_ce.core.config import Config  # noqa: E402
+from ce_ce.core.cerebro.claude import Uso  # noqa: E402
+from ce_ce.core.config import MODELOS_DE_CLAUDE, Config  # noqa: E402
 from ce_ce.core.despertar import PALABRA  # noqa: E402
 from ce_ce.core.dictation.capture import MicrophoneStream  # noqa: E402
 from ce_ce.core.dictation.modelos import MODELOS  # noqa: E402
@@ -59,6 +60,7 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         dictado: ControlDeDictado | None = None,
         memoria: Memoria | None = None,
         verificar_pin: Callable[[str], bool] = lambda _escrito: False,
+        uso_de_claude: Callable[[], Uso] | None = None,
     ) -> None:
         super().__init__(title="Preferencias", search_enabled=False)
         self._config = config
@@ -66,6 +68,7 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         self._voz = voz
         self._memoria = memoria
         self._verificar_pin = verificar_pin
+        self._uso_de_claude = uso_de_claude
         # Verdadero mientras el código mueve un interruptor: no es la persona.
         self._moviendo = False
         pagina = Adw.PreferencesPage(title="Voz", icon_name="audio-speakers-symbolic")
@@ -345,6 +348,8 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         )
         avisos.add(self.bateria)
 
+        self._armar_claude(pagina)
+
         red = Adw.PreferencesGroup(
             title="Internet",
             description=(
@@ -495,6 +500,67 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
 
         dialogo.connect("response", al_responder)
         dialogo.present(self)
+
+    def _armar_claude(self, pagina: Adw.PreferencesPage) -> None:
+        """Pensar con Claude, con el plan del usuario (core/cerebro/claude.py)."""
+        grupo = Adw.PreferencesGroup(
+            title="Cerebro",
+            description=(
+                f"De fábrica, {NOMBRE_ASISTENTE} piensa con el modelo local y nada sale de la "
+                "computadora. Con Claude, la charla viaja a Anthropic por Claude Code, con tu "
+                "cuenta: gasta de los límites de tu plan Pro o Max, nunca crédito aparte. Las "
+                "acciones siguen pidiendo la contraseña. Si Claude no está o se agota el plan, "
+                "contesta el modelo local."
+            ),
+        )
+        pagina.add(grupo)
+        self.claude = Adw.SwitchRow(title="Pensar con Claude", active=self._config.claude.usar)
+        self.claude.connect(
+            "notify::active",
+            lambda f, _p: self._seccion_cambia("claude", usar=f.get_active()),
+        )
+        grupo.add(self.claude)
+        nombres = {"sonnet": "Sonnet (rápido)", "opus": "Opus (el más capaz, más lento)",
+                   "haiku": "Haiku (el más liviano)"}  # fmt: skip
+        self.modelo_claude = Adw.ComboRow(
+            title="Modelo",
+            model=Gtk.StringList.new([nombres[m] for m in MODELOS_DE_CLAUDE]),
+            selected=MODELOS_DE_CLAUDE.index(self._config.claude.modelo),
+        )
+        self.modelo_claude.connect(
+            "notify::selected",
+            lambda f, _p: self._seccion_cambia(
+                "claude", modelo=MODELOS_DE_CLAUDE[f.get_selected()]
+            ),
+        )
+        self.claude.bind_property("active", self.modelo_claude, "sensitive", 2)  # SYNC_CREATE
+        grupo.add(self.modelo_claude)
+        self.cuenta_claude = Adw.ActionRow(title="Cuenta", subtitle="Revisando Claude Code…")
+        grupo.add(self.cuenta_claude)
+        self._revisar_claude()
+
+    def _revisar_claude(self) -> None:
+        import threading
+
+        from ce_ce.core.cerebro.claude import revisar_cuenta
+
+        def revisar() -> None:
+            cuenta = revisar_cuenta()
+            if cuenta.lista:
+                texto = f"Plan {cuenta.plan.capitalize()}, con Claude Code"
+                uso = self._uso_de_claude() if self._uso_de_claude is not None else Uso()
+                if uso.decir():
+                    texto += f" · usado: {uso.decir()}"
+            else:
+                texto = cuenta.motivo
+
+            def mostrar() -> bool:
+                self.cuenta_claude.set_subtitle(texto)
+                return False
+
+            GLib.idle_add(mostrar)
+
+        threading.Thread(target=revisar, name="claude", daemon=True).start()
 
     def _armar_spotify(self, pagina: Adw.PreferencesPage) -> None:
         """Conectar la cuenta, para darle play a una playlist por su nombre."""

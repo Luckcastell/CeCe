@@ -18,6 +18,7 @@ from ce_ce import APP_TITULO, NOMBRE_ASISTENTE, VERSION
 from ce_ce.core import config as configuracion
 from ce_ce.core import paths
 from ce_ce.core.cerebro.agente import Agente
+from ce_ce.core.cerebro.claude import AgenteConClaude
 from ce_ce.core.cerebro.factory import crear_motor
 from ce_ce.core.cerebro.motor import MotorNoDisponible
 from ce_ce.core.herramientas.sistema import registro_de_fabrica
@@ -69,6 +70,10 @@ class OyenteDeConsola:
             self._escribiendo = True
         print(fragmento, end="", flush=True)
 
+    def al_avisar(self, texto: str) -> None:
+        self.cortar()
+        print(f"  ({texto})")
+
     def al_usar_herramienta(
         self,
         nombre: str,
@@ -108,7 +113,7 @@ def consola(cfg: configuracion.Config) -> int:
     from ce_ce.core.herramientas.todas import por_tema
     from ce_ce.sysint import equipo
 
-    agente = Agente(
+    local = Agente(
         crear_motor(cfg.cerebro),
         registro_de_fabrica(memoria),
         guardian,
@@ -125,8 +130,22 @@ def consola(cfg: configuracion.Config) -> int:
             )
         ),
     )
-    print(f"{APP_TITULO} {VERSION} — modelo {cfg.cerebro.modelo}. «salir» para terminar.\n")
+    # Con Claude apagado, el local hace todo (core/cerebro/claude.py).
+    agente = AgenteConClaude(
+        local,
+        usar=cfg.claude.usar,
+        modelo=cfg.claude.modelo,
+        recuerdos=lambda: para_el_prompt(memoria.recuerdos()),
+    )
+    cerebro = f"Claude {cfg.claude.modelo}" if cfg.claude.usar else f"modelo {cfg.cerebro.modelo}"
+    print(f"{APP_TITULO} {VERSION} — {cerebro}. «salir» para terminar.\n")
+    try:
+        return _charlar(agente)
+    finally:
+        agente.cerrar()
 
+
+def _charlar(agente: AgenteConClaude) -> int:
     while True:
         try:
             texto = input("Vos: ").strip()

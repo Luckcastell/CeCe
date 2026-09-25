@@ -4,7 +4,8 @@ Guía para Claude Code (claude.ai/code) al trabajar en este repositorio.
 
 **Ce.Ce** es un asistente personal al estilo «JARVIS» para Ubuntu/GNOME, que se
 llama **Cece**. Se le habla o se le escribe, piensa con un modelo **local**
-(Ollama) y actúa sobre la computadora con herramientas. Toda acción destructiva
+(Ollama) —o, si el usuario lo prende, con Claude por Claude Code y su plan Pro
+o Max— y actúa sobre la computadora con herramientas. Toda acción destructiva
 pide la contraseña **por escrito**.
 
 Ojo con el nombre: en Cece Personalizada, «Cece» es el apodo de Claude Code.
@@ -174,6 +175,19 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   así Ollama reusa lo leído), las del tema que nombra el pedido, las de los
   dos pedidos anteriores y, si nada encaja, internet y la terminal. Todas
   juntas ocupaban 5.709 tokens de 8.192.
+- `core/cerebro/claude.py` (Fase 9): **Claude como cerebro**, opcional
+  (`[claude] usar`). `AgenteConClaude` envuelve al `Agente` local con su misma
+  interfaz: la charla y la consola usan siempre ese. Con Claude prendido, un
+  `claude -p` abierto toda la charla (stream-json por stdin/stdout), con
+  `--tools ""` (ninguna herramienta de Claude Code) y las de Cece servidas
+  por MCP desde un servidor HTTP en 127.0.0.1 con token. Cada llamada se pasa
+  al hilo de la charla y corre con `Agente.ejecutar`: mismo guardián, misma
+  contraseña, misma transcripción. La memoria es la del local
+  (`Agente.anotar`); lo que Claude no vio le llega como contexto. Si no hay
+  `claude`, la cuenta no es Pro/Max, se agota el plan o aparece
+  `isUsingOverage`, contesta el local y se avisa (`al_avisar`, opcional en
+  el oyente). Se prueba con un `claude` de mentira (`tests/test_claude.py`);
+  `evaluar_modelos.py claude:sonnet` mide con Claude de verdad (gasta del plan).
 - `core/despertar.py`: quién despierta a Cece. Reconoce el nombre al principio
   de la frase, con tolerancia, y devuelve lo que sigue. También guarda
   `PISTA_PARA_WHISPER`, que es lo que hace que el nombre se escriba.
@@ -215,6 +229,11 @@ Invariantes que se rompen con facilidad:
 - Las herramientas devuelven **texto para el modelo**, también cuando fallan
   («No existe la carpeta…»): una excepción la ataja el agente, pero un mensaje
   claro le sirve más al modelo.
+- **Claude nunca puede cobrar aparte**: el proceso arranca sin
+  `ANTHROPIC_*`/`CLAUDE*` en el entorno (`claude.entorno()`), sólo con cuenta
+  de claude.ai Pro o Max (`revisar_cuenta`), y se corta si Claude Code avisa
+  crédito extra. Y **nunca con las herramientas propias de Claude Code**: sus
+  comandos y ediciones andarían por fuera del guardián.
 - Los motores se eligen por `cerebro.motor`, validado contra `MOTORES_VALIDOS` en
   `core/config.py`. Nada fuera de `factory.py` importa un motor concreto.
 - Las rutas salen de `core/paths.py` (XDG, resueltas en cada llamada).
@@ -223,6 +242,27 @@ Invariantes que se rompen con facilidad:
   de fábrica sino que bloquea lo destructivo.
 
 ## Trampas encontradas
+
+- **Llamarla con la ventana cerrada tiene que mostrarla.** El dictado sólo le
+  pasaba el pedido a la charla, y Cece contestaba escondida. `al_despertar`
+  la muestra; con «Cece» sola, `al_no_pidieron_nada` la vuelve a cerrar
+  (`close()`, como la X) si nadie pidió nada ni empezó a escribir.
+- **En libadwaita, la barra de abajo de un `ToolbarView` también es una barra
+  de título**: con doble clic maximizaba. **`gtk-titlebar-double-click` no
+  sirve en Wayland**: GTK 4.10+ le pasa el gesto a GNOME
+  (`Gdk.Toplevel.titlebar_gesture`), que usa su configuración, la de todas las
+  ventanas (se probó y el usuario lo vio seguir pasando). Cada barra atrapa el
+  segundo clic en la fase de captura, salvo sobre botones y campos
+  (`ui/barras.py`).
+- **Claude Code desde un programa** (`claude -p`, 24/09/2026): arrancarlo
+  cuesta ~2 s, por eso queda abierto con `--input-format stream-json`. Sin
+  `--setting-sources ""` cargaría los hooks, MCP y ajustes del usuario; sin
+  `--no-session-persistence`, cada charla de Cece quedaría en el historial de
+  Claude Code. Con `--system-prompt` igual agrega el mail de la cuenta, la
+  carpeta y el sistema. Cada turno trae un `rate_limit_event` con lo usado
+  del plan (ventana de 5 horas y semanal). Las variables `CLAUDE*` de un
+  Claude Code que esté corriendo a Cece se quitan por las dudas (no se vio
+  que molestaran).
 
 - **El usuario escribe en tuteo, en voseo y con errores de tipeo.** Las
   palabras del enrutador y los disparadores estaban sólo en voseo («cerrá»), y

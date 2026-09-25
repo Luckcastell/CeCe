@@ -47,6 +47,7 @@ from ce_ce.sysint.eco import CancelacionDeEco, EcoNoDisponible  # noqa: E402
 from ce_ce.sysint.notificaciones import notificar  # noqa: E402
 from ce_ce.ui.actualizacion import ControlDeActualizacion  # noqa: E402
 from ce_ce.ui.avisos import ControlDeAvisos  # noqa: E402
+from ce_ce.ui.barras import sin_maximizar_con_doble_clic  # noqa: E402
 from ce_ce.ui.charlas import (  # noqa: E402
     PanelDeCharlas,
     confirmar_borrado,
@@ -102,6 +103,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._siguiendo = True
         self._desplazando_yo = False
         self._preparando = True
+        # La ventana apareció porque la llamaron por su nombre con la ventana
+        # cerrada: si después no piden nada, se vuelve a cerrar sola.
+        self._abierta_por_la_voz = False
         self._ajuste_pendiente = False
         # Verdadero una vez resuelto qué hacer con lo no guardado: el cierre sigue.
         self._cierre_resuelto = False
@@ -124,6 +128,8 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             al_cambiar=self._actualizar_dictado,
             al_fallar=self._avisar,
             al_oir_una_voz=self._al_oir_una_voz,
+            al_despertar=self._al_despertar,
+            al_no_pidieron_nada=self._al_no_pidieron_nada,
         )
         # Con parlantes, para poder cortarla hablándole encima (Fase 5).
         self._eco = CancelacionDeEco()
@@ -140,6 +146,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             autoguardado=config.charlas.autoguardado,
             recuerdos=lambda: para_el_prompt(self.memoria.recuerdos()),
             enrutador=enrutador,
+            claude=config.claude,
         )
         self._con_enrutador = enrutador is not None
         self.actualizacion = ControlDeActualizacion(
@@ -235,7 +242,12 @@ class VentanaDeCharla(Adw.ApplicationWindow):
 
         vista = Adw.ToolbarView(content=self._desplazable)
         vista.add_top_bar(cabecera)
-        vista.add_bottom_bar(self._armar_entrada())
+        abajo = self._armar_entrada()
+        vista.add_bottom_bar(abajo)
+        # El doble clic en las barras maximizaba la ventana (ui/barras.py).
+        self._barras = (cabecera, abajo)
+        for barra in self._barras:
+            sin_maximizar_con_doble_clic(barra)
 
         self.panel = PanelDeCharlas(self._cambiar_autoguardado)
         self.panel.interruptor.set_active(self.charla.autoguardado)
@@ -383,6 +395,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
 
     def recibir_dictado(self, texto: str) -> None:
         """Una frase dictada: se manda sola, o va a la caja para revisarla."""
+        self._abierta_por_la_voz = False  # pidieron algo: queda abierta
         if self._config.dictado.enviar_solo and not self.charla.ocupada:
             # Una frase, un mensaje: el micrófono se cierra y Cece contesta.
             self.dictado.detener()
@@ -391,6 +404,24 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         buffer = self._texto.get_buffer()
         separador = " " if buffer.get_char_count() else ""
         buffer.insert(buffer.get_end_iter(), separador + texto)
+
+    def _al_despertar(self) -> None:
+        """La llamaron por su nombre: si la ventana estaba cerrada, aparece."""
+        if not self.get_visible():
+            self._abierta_por_la_voz = True
+            self.present()
+
+    def _al_no_pidieron_nada(self) -> None:
+        """La llamaron sola y no dijeron nada: se cierra como con la X (no Ctrl+Q).
+
+        Sólo si la abrió la voz y nadie empezó a usarla mientras tanto.
+        """
+        if not self._abierta_por_la_voz:
+            return
+        self._abierta_por_la_voz = False
+        escribiendo = self._texto.get_buffer().get_char_count() > 0
+        if self.get_visible() and not self.charla.ocupada and not escribiendo:
+            self.close()
 
     def _cambiar_modo_dictado(self, enviar_solo: bool) -> None:
         if enviar_solo != self._config.dictado.enviar_solo:
@@ -629,6 +660,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             self.dictado,
             self.memoria,
             verificar_pin=lambda escrito: pin.verificar(escrito, self._config.seguridad.pin_hash),
+            uso_de_claude=lambda: self.charla.uso_de_claude,
         )
         dialogo.present(self)
         return dialogo
@@ -642,6 +674,12 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             or anterior.terminal.permitir != self._config.terminal.permitir
         ):
             self.charla.cambiar_enrutador(self._armar_enrutador())
+        if anterior.claude != self._config.claude:
+            self.charla.cambiar_claude(self._config.claude)
+            if self._config.claude.usar:
+                self._preparando = True
+                threading.Thread(target=self._precargar, name="precarga", daemon=True).start()
+            self._actualizar_titulo()
         self.voz.aplicar(self._config)
         self.dictado.aplicar(self._config)
         self.avisos.aplicar(self._config)
@@ -922,7 +960,10 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         dictado = getattr(self, "dictado", None)
         if self.charla.estado is Estado.LISTA and dictado is not None and dictado.escuchando:
             partes = [f"Esperando «{PALABRA}»…" if dictado.dormida else "Escuchando…"]
-        partes.append(self._config.cerebro.modelo)
+        if self.charla.claude_activo:
+            partes.append(f"Claude {self._config.claude.modelo.capitalize()}")
+        else:
+            partes.append(self._config.cerebro.modelo)
         if self.charla.sin_guardar and self.charla.entradas and not self.charla.autoguardado:
             partes.append("sin guardar")
         self._titulo.set_subtitle(" · ".join(partes))

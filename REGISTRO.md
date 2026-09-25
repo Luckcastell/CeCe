@@ -811,3 +811,43 @@ Spotify. Con el modelo: la playlist 3/3, «poné algo de Spinetta» 2/2,
   número lo busca el código en la agenda: el modelo sólo da el nombre (una vez
   inventó un número). La agenda también completa el mail. Borrar un contacto
   pide la contraseña. Con el modelo: guardar 2/2, mandar al contacto 4/4.
+
+### 24-25/09: Fase 9, Claude como cerebro con el plan del usuario
+
+El usuario descartó consultarle a Claude por la API (se paga aparte) y pidió
+otra cosa: que Claude pueda ser el cerebro, **sólo si gasta de los límites de
+su plan Pro o Max**. La documentación del Agent SDK no deja que un programa
+ofrezca el inicio de sesión de claude.ai; lo que sí usa el plan es Claude
+Code. Prototipo primero (`claude -p` con stream-json y un servidor MCP de
+prueba): anduvo, así que se integró (`core/cerebro/claude.py`).
+
+- Medido con Sonnet 5 y el proceso ya abierto: 0,8 s sin herramienta, 1,6 s
+  con una; con las herramientas de verdad, entre 0,7 y 4 s por pedido. El
+  primer pedido, con el arranque, ~7 s: por eso se arranca al abrir.
+- Evaluación (`evaluaciones/2026-09-25-claude/`, una pasada, 89 casos): 88/89;
+  lo único que falló fue el evaluador, que no reconocía «Ana.» con punto
+  (corregido; el caso pasa). La del dólar se reescribió: «se vende a» Claude
+  lo entendió al revés («la compra por encima de la venta, que es raro»).
+- Con las herramientas reales: la contraseña se pide en pantalla igual, y
+  cancelada no se hizo nada. Lo gastado de su plan Max en todo el día de
+  pruebas: 7 % de las 5 horas.
+- Queda pendiente: preguntarle a Anthropic si está bien ofrecerlo en el
+  proyecto publicado; el mensaje de error real al agotarse el plan no se
+  pudo ver (se probó con un `claude` de mentira).
+
+### 25/09: llamarla con la ventana cerrada, y el doble clic
+
+- «Cece, hola» con la ventana cerrada contestaba sin que la ventana
+  apareciera: el dictado le mandaba el pedido a la charla y a la ventana no
+  le avisaba nada. Ahora aparece. Y «Cece» sola esperaba el pedido para
+  siempre: ahora aparece, espera 6 s (20 si empezaron a hablar) y, si no se
+  dijo nada, se vuelve a cerrar como con la X (sigue viva, no es Ctrl+Q).
+  Si en ese rato alguien empezó a escribir, queda abierta.
+- El doble clic en la barra de arriba o en la de abajo maximizaba la ventana
+  (GNOME lo hace en toda barra; en libadwaita las dos lo son). Primer intento,
+  `gtk-titlebar-double-click = none`: el usuario lo probó y seguía pasando.
+  En Wayland, GTK 4.22 le pasa el gesto a GNOME, que usa su propia
+  configuración (`action-double-click-titlebar`, de todas las ventanas: no se
+  toca). Ahora cada barra atrapa el segundo clic antes que su asa
+  (`ui/barras.py`), salvo sobre botones y campos. El doble clic real no se
+  pudo simular sin mover el mouse del usuario: lo prueba él.
