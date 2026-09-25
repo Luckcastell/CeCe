@@ -12,7 +12,7 @@ from gi.repository import Adw, Gio, GLib  # noqa: E402
 
 from ce_ce import APP_ID, APP_TITULO, NOMBRE_ASISTENTE, VERSION  # noqa: E402
 from ce_ce.core import config as configuracion  # noqa: E402
-from ce_ce.ui import estilo  # noqa: E402
+from ce_ce.ui import estilo, tema  # noqa: E402
 from ce_ce.ui.ventana import VentanaDeCharla  # noqa: E402
 
 log = logging.getLogger(__name__)
@@ -41,6 +41,8 @@ class Aplicacion(Adw.Application):
         estilo.aplicar()
         _usar_el_icono()
         self._leer_la_configuracion()
+        # Antes de crear la ventana: que ya aparezca con sus colores.
+        tema.aplicar(self._config.general.tema)
         # Salir cierra la ventana en vez de terminar de golpe: así pasa por la
         # pregunta de guardar la charla.
         for nombre, funcion in (

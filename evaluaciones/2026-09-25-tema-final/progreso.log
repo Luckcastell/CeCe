@@ -1,0 +1,26 @@
+19:13:19 Empieza: 1 modelos; libres 26.8 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+19:13:19 qwen3:4b-instruct: cargando
+19:13:59 qwen3:4b-instruct p1 modo_oscuro: ✓
+19:14:18 qwen3:4b-instruct p1 oscuro_compu: ✓
+19:14:53 qwen3:4b-instruct p1 oscuro_escritorio: ✓
+19:15:11 qwen3:4b-instruct p1 oscuro_cece: ✓
+19:15:26 qwen3:4b-instruct p1 tus_colores: ✓
+19:15:55 qwen3:4b-instruct p1 tema_sistema_cece: ✓
+19:16:35 qwen3:4b-instruct p1 oscuro_despues: ✓
+19:16:50 qwen3:4b-instruct p2 modo_oscuro: ✓
+19:17:09 qwen3:4b-instruct p2 oscuro_compu: ✓
+19:17:44 qwen3:4b-instruct p2 oscuro_escritorio: ✓
+19:18:02 qwen3:4b-instruct p2 oscuro_cece: ✓
+19:18:16 qwen3:4b-instruct p2 tus_colores: ✓
+19:18:42 qwen3:4b-instruct p2 tema_sistema_cece: ✓
+19:19:21 qwen3:4b-instruct p2 oscuro_despues: ✓
+19:19:36 qwen3:4b-instruct p3 modo_oscuro: ✓
+19:19:55 qwen3:4b-instruct p3 oscuro_compu: ✓
+19:20:30 qwen3:4b-instruct p3 oscuro_escritorio: ✓
+19:20:48 qwen3:4b-instruct p3 oscuro_cece: ✓
+19:21:03 qwen3:4b-instruct p3 tus_colores: ✓
+19:21:31 qwen3:4b-instruct p3 tema_sistema_cece: ✓
+19:22:10 qwen3:4b-instruct p3 oscuro_despues: ✓
+19:22:11 qwen3:4b-instruct: {"acierto": 1.0, "corridas": 21, "latencia_mediana": 18.43888779000008, "latencia_p90": 28.922255231000236, "primer_texto_mediana": 17.66109935250006, "estilo_limpio": 1.0, "por_caso": {"modo_oscuro": 1.0, "oscuro_compu": 1.0, "oscuro_escritorio": 1.0, "oscuro_cece": 1.0, "tus_colores": 1.0, "tema_sistema_cece": 1.0, "oscuro_despues": 1.0}, "genera_tps": 8.43269185980208, "memoria_gb": 3.817385234}
+19:22:11 Nuevo mejor: qwen3:4b-instruct (False, 1.0, -18.43888779000008)
+19:22:11 Terminó. Mejor: ('qwen3:4b-instruct', (False, 1.0, -18.43888779000008)). Libres 26.8 GB

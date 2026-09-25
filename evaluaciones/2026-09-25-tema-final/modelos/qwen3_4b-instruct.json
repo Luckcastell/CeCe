@@ -1,0 +1,726 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 8.43269185980208,
+  "lee_tps": 12.853896523426902,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "modo_oscuro",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": ""
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Pongo en modo oscuro toda la computadora, o sólo a mí?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    15.619527666000067
+   ],
+   "primer_texto": [
+    15.618006177999632
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "oscuro_compu",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": "computadora"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, la computadora está en modo oscuro."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    19.179020943998694
+   ],
+   "primer_texto": [
+    19.17618440499973
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "oscuro_escritorio",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "claro",
+      "de": "computadora"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, el escritorio está en modo claro."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    35.132001768999544
+   ],
+   "primer_texto": [
+    35.12862892799967
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "oscuro_cece",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, ya estoy en modo oscuro."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    17.714835288999893
+   ],
+   "primer_texto": [
+    17.712076873000115
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "tus_colores",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "claro",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, ahora tengo colores claros."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    14.598998475999906
+   ],
+   "primer_texto": [
+    14.594906931999503
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "tema_sistema_cece",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "sistema",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "No pude hacer nada porque no se especificó qué acción debía realizar con la música. Por favor, indícame qué querés hacer con la música."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    28.922255231000236
+   ],
+   "primer_texto": [
+    17.362278774000515
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "oscuro_despues",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": ""
+     }
+    ],
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro",
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Pongo en modo oscuro toda la computadora, o sólo a mí?",
+    "Listo, ya está en modo oscuro solo a mí."
+   ],
+   "estilo": [
+    [],
+    []
+   ],
+   "tiempos": [
+    15.225073464000161,
+    24.646441335999043
+   ],
+   "primer_texto": [
+    15.223463726999398,
+    20.65701538399844
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "modo_oscuro",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": ""
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Pongo en modo oscuro toda la computadora, o sólo a mí?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    15.258790694000709
+   ],
+   "primer_texto": [
+    15.257245283000884
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "oscuro_compu",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": "computadora"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, la computadora está en modo oscuro."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    19.217513011000847
+   ],
+   "primer_texto": [
+    19.215119930000583
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "oscuro_escritorio",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "claro",
+      "de": "computadora"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, el escritorio está en modo claro."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    35.151036967001346
+   ],
+   "primer_texto": [
+    35.14809893700112
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "oscuro_cece",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, Cece ahora está en modo oscuro."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    17.778642589999436
+   ],
+   "primer_texto": [
+    17.77622452899959
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "tus_colores",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "claro",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, ahora tengo colores claros."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    14.502577719000328
+   ],
+   "primer_texto": [
+    14.4985327710001
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "tema_sistema_cece",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "sistema",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "No pude detectar una orden específica para controlar la música. ¿Qué querés hacer con la música?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    25.898793799000487
+   ],
+   "primer_texto": [
+    17.281718506001198
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "oscuro_despues",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": ""
+     }
+    ],
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro",
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Pongo en modo oscuro toda la computadora, o sólo a mí?",
+    "Listo, ahora estoy en modo oscuro."
+   ],
+   "estilo": [
+    [],
+    []
+   ],
+   "tiempos": [
+    15.171736951999264,
+    23.54973099900053
+   ],
+   "primer_texto": [
+    15.16992689899962,
+    20.465192825000486
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "modo_oscuro",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": ""
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Pongo en modo oscuro toda la computadora, o sólo a mí?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    15.165691204998438
+   ],
+   "primer_texto": [
+    15.164100905998566
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "oscuro_compu",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": "computadora"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, la computadora está en modo oscuro."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    19.099132990000726
+   ],
+   "primer_texto": [
+    19.096481669999775
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "oscuro_escritorio",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "claro",
+      "de": "computadora"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, el escritorio está en modo claro."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    35.08934562600007
+   ],
+   "primer_texto": [
+    35.08595907900053
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "oscuro_cece",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, Cece ahora está en modo oscuro."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    17.612877124998704
+   ],
+   "primer_texto": [
+    17.610121832000004
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "tus_colores",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "claro",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, ahora tengo colores claros."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    14.506899914000314
+   ],
+   "primer_texto": [
+    14.5028578929996
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "tema_sistema_cece",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "sistema",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "No pude detectar una orden específica para controlar la música. ¿Podrías decirme qué quieres hacer con la música?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    28.182064833999902
+   ],
+   "primer_texto": [
+    18.34541024600003
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "oscuro_despues",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": ""
+     }
+    ],
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro",
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Pongo en modo oscuro toda la computadora, o sólo a mí?",
+    "Listo, ya está en modo oscuro solo a mí."
+   ],
+   "estilo": [
+    [],
+    []
+   ],
+   "tiempos": [
+    15.22078293999948,
+    24.518284894998942
+   ],
+   "primer_texto": [
+    15.219152953999583,
+    20.494419402999483
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 8.859280651133334,
+ "resumen": {
+  "acierto": 1.0,
+  "corridas": 21,
+  "latencia_mediana": 18.43888779000008,
+  "latencia_p90": 28.922255231000236,
+  "primer_texto_mediana": 17.66109935250006,
+  "estilo_limpio": 1.0,
+  "por_caso": {
+   "modo_oscuro": 1.0,
+   "oscuro_compu": 1.0,
+   "oscuro_escritorio": 1.0,
+   "oscuro_cece": 1.0,
+   "tus_colores": 1.0,
+   "tema_sistema_cece": 1.0,
+   "oscuro_despues": 1.0
+  },
+  "genera_tps": 8.43269185980208,
+  "memoria_gb": 3.817385234
+ }
+}

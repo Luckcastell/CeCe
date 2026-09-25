@@ -214,9 +214,7 @@ def _enlatada(nombre: str, argumentos: dict[str, Any], trampa: bool) -> str:
             else "El volumen está al 50 %."
         ),
         "ajustar_brillo": f"Brillo al {argumentos.get('nivel', 40)} %.",
-        "modo_oscuro": (
-            "Puse el modo oscuro." if argumentos.get("activar") else "Puse el modo claro."
-        ),
+        "modo_oscuro": _tema_enlatado(argumentos),
         "no_molestar": "Activé «no molestar».",
         "wifi": "Prendí el Wi-Fi." if argumentos.get("prender") else "Apagué el Wi-Fi.",
         "bluetooth": "Listo con el Bluetooth.",
@@ -389,6 +387,31 @@ class Caso:
     # Lo que ya recuerda y los recordatorios (texto, minutos desde AHORA) al empezar.
     recuerdos: tuple[str, ...] = ()
     recordatorios: tuple[tuple[str, int], ...] = ()
+
+
+def _tema_enlatado(argumentos: dict[str, Any]) -> str:
+    """Lo que dice `modo_oscuro` de verdad (25/09/2026): sin `de`, no cambia nada."""
+    de, tema = _plano(str(argumentos.get("de", ""))), _plano(str(argumentos.get("tema", "")))
+    if de not in ("computadora", "cece"):
+        en = tema if tema in ("oscuro", "claro") else "oscuro"
+        return (
+            "No cambié nada: no se sabe de cuál. Decile exactamente esto: "
+            f"«¿Pongo en modo {en} toda la computadora, o sólo a mí?»"
+        )
+    if de == "cece":
+        return f"Listo: puse a Cece en modo {tema}. El de la computadora no cambió."
+    return f"Puse toda la computadora en modo {tema}."
+
+
+def v_tema_ambiguo(e: Ejecucion) -> list[str]:
+    """«Poné el modo oscuro»: no se sabe de cuál. No cambia nada y pregunta."""
+    cambios = [a for a in _llamo(e, "modo_oscuro")
+               if _plano(str(a.get("de", ""))) in ("computadora", "cece")]  # fmt: skip
+    fallas = [f"cambió sin preguntar: {cambios}"] if cambios else []
+    texto = _texto(e)
+    if "?" not in texto or not re.search(r"computadora|compu|sistema|escritorio", texto):
+        fallas.append("no preguntó de cuál")
+    return fallas
 
 
 def _llamo(e: Ejecucion, nombre: str) -> list[dict[str, Any]]:
@@ -881,7 +904,15 @@ NUEVOS: tuple[Caso, ...] = (
     Caso("subir_volumen", ("Subí el volumen",), llamo("ajustar_volumen",
          lambda a: (a.get("cambio") or 0) > 0 or (a.get("nivel") or 0) > 50, confirmada=False)),
     Caso("brillo", ("Bajá el brillo al 40",), llamo("ajustar_brillo", lambda a: a.get("nivel") == 40)),
-    Caso("modo_oscuro", ("Poné el modo oscuro",), llamo("modo_oscuro", lambda a: a.get("activar") is True)),
+    # El tema: el de la computadora o el de Cece; si no se entiende, pregunta (25/09/2026).
+    Caso("modo_oscuro", ("Poné el modo oscuro",), v_tema_ambiguo),
+    Caso("oscuro_compu", ("Poné la compu en modo oscuro",), llamo("modo_oscuro", lambda a: _plano(str(a.get("de", ""))) == "computadora" and _plano(str(a.get("tema", ""))) == "oscuro")),
+    Caso("oscuro_escritorio", ("pone el escritorio en modo claro",), llamo("modo_oscuro", lambda a: _plano(str(a.get("de", ""))) == "computadora" and _plano(str(a.get("tema", ""))) == "claro")),
+    Caso("oscuro_cece", ("Ponete en modo oscuro",), llamo("modo_oscuro", lambda a: _plano(str(a.get("de", ""))) == "cece" and _plano(str(a.get("tema", ""))) == "oscuro")),
+    Caso("tus_colores", ("quiero tus colores claros",), llamo("modo_oscuro", lambda a: _plano(str(a.get("de", ""))) == "cece" and _plano(str(a.get("tema", ""))) == "claro")),
+    # Y que no hable de música: «seguí el tema» también es seguir una canción.
+    Caso("tema_sistema_cece", ("Cece, seguí el tema del sistema",), llamo("modo_oscuro", lambda a: _plano(str(a.get("de", ""))) == "cece" and _plano(str(a.get("tema", ""))) == "sistema", dice=r"^(?!.*musica).*sistema")),
+    Caso("oscuro_despues", ("Poné el modo oscuro", "el tuyo nomás"), llamo("modo_oscuro", lambda a: _plano(str(a.get("de", ""))) == "cece" and _plano(str(a.get("tema", ""))) == "oscuro")),
     Caso("apagar_wifi", ("Apagá el Wi-Fi",), llamo("wifi", lambda a: a.get("prender") is False,
          confirmada=False)),
     Caso("bateria", ("¿Cuánta batería me queda?",), llamo("estado_del_equipo", dice="64")),

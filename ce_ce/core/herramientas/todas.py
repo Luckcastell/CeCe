@@ -53,6 +53,7 @@ def por_tema(
     terminal: bool = True,
     lectura_sin_contrasena: Callable[[], bool] = lambda: True,
     modificacion_sin_contrasena: Callable[[], bool] = lambda: False,
+    tema_de_cece: Callable[[str], str] | None = None,
 ) -> dict[str, list[Herramienta]]:
     temas: dict[str, list[Herramienta]] = {
         "base": [FECHA_Y_HORA, LISTAR_CARPETA, ABRIR_APLICACION, CREAR_ARCHIVO, LEER_ARCHIVO,
@@ -62,7 +63,7 @@ def por_tema(
         "mensajes": herramientas_de_mensajes(abrir, memoria),
         "navegador": herramientas_del_navegador(abrir),
     }  # fmt: skip
-    for herramienta in herramientas_del_equipo():
+    for herramienta in herramientas_del_equipo(tema_de_cece=tema_de_cece):
         temas.setdefault(_TEMAS_DEL_EQUIPO[herramienta.nombre], []).append(herramienta)
     if memoria is not None:
         for herramienta in herramientas_de_memoria(memoria):

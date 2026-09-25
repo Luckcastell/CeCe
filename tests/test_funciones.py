@@ -344,6 +344,40 @@ def test_volumen_brillo_y_cerrar_aplicaciones() -> None:
     assert h["apagar_o_reiniciar"].destructiva and not h["suspender"].destructiva
 
 
+def test_el_tema_pregunta_de_cual_si_no_esta_claro() -> None:
+    """El de toda la computadora o el de Cece: si no se sabe, no cambia nada
+    y le dice al modelo que pregunte (pedido del usuario, 25/09/2026)."""
+    oscuro: list[bool] = []
+    de_cece: list[str] = []
+
+    def tema_de_cece(tema: str) -> str:
+        de_cece.append(tema)
+        return "Listo."
+
+    class Equipo(SimpleNamespace):
+        def __getattr__(self, _nombre: str) -> Any:  # lo que esta prueba no usa
+            return lambda *_a, **_k: None
+
+    equipo = Equipo(ErrorDelEquipo=Exception, fijar_modo_oscuro=oscuro.append)
+    h = _por_nombre(
+        herramientas_del_equipo(equipo=equipo, musica=SimpleNamespace(), tema_de_cece=tema_de_cece)
+    )["modo_oscuro"]
+    pregunta = "«¿Pongo en modo oscuro toda la computadora, o sólo a mí?»"
+    assert pregunta in h.ejecutar(tema="oscuro")
+    assert pregunta in h.ejecutar(tema="oscuro", de="")
+    assert oscuro == [] and de_cece == []
+    assert h.ejecutar(tema="Oscuro", de="Computadora") == "Puse toda la computadora en modo oscuro."
+    assert oscuro == [True]
+    h.ejecutar(tema="sistema", de="cece")
+    assert de_cece == ["sistema"]
+    assert "claro u oscuro" in h.ejecutar(tema="sistema", de="computadora")
+    assert h.describir_accion({"tema": "oscuro"}) == "Preguntar qué tema cambiar"
+    assert h.describir_accion({"tema": "claro", "de": "cece"}) == "Poner a Cece en modo claro"
+    # Sin ventana (la consola), el de Cece no se puede.
+    sin_ventana = _por_nombre(herramientas_del_equipo(equipo=equipo, musica=SimpleNamespace()))
+    assert "ventana abierta" in sin_ventana["modo_oscuro"].ejecutar(tema="oscuro", de="cece")
+
+
 # --- El enrutador -------------------------------------------------------------------------------
 
 
@@ -551,3 +585,39 @@ def test_whatsapp_abre_el_chat_del_contacto_de_la_agenda(tmp_path: Path) -> None
     comprobar = h["borrar_contacto"].comprobar
     assert h["borrar_contacto"].destructiva and comprobar is not None
     assert comprobar(nombre="Nadie")
+
+
+def test_de_quien_es_el_tema_sale_del_pedido() -> None:
+    """qwen3:4b adivinaba «computadora» con «poné el modo oscuro» (25/09/2026)."""
+    from ce_ce.core.cerebro.normalizar import normalizar
+    from ce_ce.core.herramientas.equipo import _de_quien_es_el_tema
+
+    def de(argumentos: dict[str, Any], *pedidos: str) -> str:
+        return str(_de_quien_es_el_tema(argumentos, normalizar("\n".join(pedidos)))["de"])
+
+    oscuro_pc = {"tema": "oscuro", "de": "computadora"}
+    oscuro_cece = {"tema": "oscuro", "de": "cece"}
+    assert de(oscuro_pc, "Poné el modo oscuro") == ""  # no lo dijo: se pregunta
+    assert de(oscuro_cece, "Poné el modo oscuro") == ""
+    assert de(oscuro_cece, "Cece, poné el modo oscuro") == ""  # llamarla no es «el de Cece»
+    assert de(oscuro_pc, "Poné la compu en modo oscuro") == "computadora"
+    assert de(oscuro_pc, "pone el escritorio en modo oscuro") == "computadora"
+    assert de(oscuro_cece, "Ponete en modo oscuro") == "cece"
+    assert de(oscuro_cece, "quiero tus colores oscuros") == "cece"
+    assert de(oscuro_cece, "Poné el modo oscuro", "el tuyo nomás") == "cece"
+    assert de({"tema": "sistema", "de": ""}, "Cece, seguí el tema del sistema") == "cece"
+    ajustado = _de_quien_es_el_tema(
+        {"tema": "claro", "de": ""}, normalizar("seguí el tema del sistema")
+    )
+    assert ajustado == {"tema": "sistema", "de": "cece"}
+
+
+def test_el_tema_del_sistema_es_de_cece_aunque_la_llamen_por_su_nombre() -> None:
+    """qwen3:4b pasaba de=cece y tema=claro; el ajuste sacaba «Cece,» del
+    principio (es llamarla) y dejaba `de` vacío (25/09/2026)."""
+    from ce_ce.core.cerebro.normalizar import normalizar
+    from ce_ce.core.herramientas.equipo import _de_quien_es_el_tema
+
+    pedido = normalizar("Cece, seguí el tema del sistema")
+    ajustado = _de_quien_es_el_tema({"tema": "claro", "de": "cece"}, pedido)
+    assert ajustado == {"tema": "sistema", "de": "cece"}

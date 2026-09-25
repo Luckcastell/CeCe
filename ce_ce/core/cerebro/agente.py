@@ -177,6 +177,7 @@ class Agente:
         self._recuerdos = recuerdos
         self._historial: list[Mensaje] = []
         self._inicio_del_turno = 0
+        self._pedido = ""
 
     @property
     def _sistema(self) -> Mensaje:
@@ -225,9 +226,25 @@ class Agente:
     def registro(self) -> Registro:
         return self._registro
 
-    def ejecutar(self, llamada: LlamadaHerramienta, oyente: Oyente) -> str:
-        """Una herramienta que pidió otro cerebro (Claude), con el mismo guardián."""
-        return self._ejecutar(llamada, oyente)
+    def ejecutar(self, llamada: LlamadaHerramienta, oyente: Oyente, pedido: str = "") -> str:
+        """Una herramienta que pidió otro cerebro (Claude), con el mismo guardián.
+
+        `pedido`: lo que dijo el usuario en este turno (Claude todavía no lo
+        anotó en la memoria), para `Herramienta.ajustar`.
+        """
+        anterior = self._pedido
+        self._pedido = normalizar(f"{self._ultimo_pedido()}\n{pedido}")
+        try:
+            return self._ejecutar(llamada, oyente)
+        finally:
+            self._pedido = anterior
+
+    def _ultimo_pedido(self) -> str:
+        """El último mensaje del usuario en la memoria (no los avisos del programa)."""
+        for mensaje in reversed(self._historial):
+            if mensaje.rol == "user" and not mensaje.contenido.startswith("[Aviso del programa"):
+                return mensaje.contenido
+        return ""
 
     def anotar(self, mensajes: list[Mensaje]) -> None:
         """Suma a la memoria un turno que contestó otro cerebro, para que el
@@ -280,6 +297,9 @@ class Agente:
         Bloquea hasta terminar: la interfaz lo llama desde un hilo de trabajo.
         """
         oyente = oyente or OyenteMudo()
+        # Lo que dijo el usuario, éste y el anterior («¿cuál?» «el tuyo»), para
+        # `Herramienta.ajustar`.
+        self._pedido = normalizar(f"{self._ultimo_pedido()}\n{texto}")
         self._historial.append(Mensaje("user", texto))
         self._recortar()
         self._inicio_del_turno = len(self._historial) - 1
@@ -343,6 +363,11 @@ class Agente:
             argumentos = herramienta.validar(llamada.argumentos)
         except ArgumentosInvalidos as error:
             return f"Error en los argumentos de {llamada.nombre}: {error}."
+        if herramienta.ajustar is not None:
+            try:
+                argumentos = herramienta.ajustar(argumentos, self._pedido)
+            except Exception:
+                log.exception("Falló el ajuste de %s", llamada.nombre)
 
         if herramienta.comprobar is not None:
             try:

@@ -42,7 +42,8 @@ PALABRAS: dict[str, str] = {
     r"|contacto|agenda|numero de|telefono de",
     "navegador": r"pagina|\bweb\b|sitio|\blink\b|\burl\b|claude|youtube|navegador|\.com\b|\.ar\b",
     "sonido": r"volumen|silenci|\bmute|sonido|mas fuerte|mas bajo|no se escucha",
-    "pantalla": r"brillo|pantalla|modo (oscuro|claro|noche)|tema (oscuro|claro)|no molestar"
+    "pantalla": r"brillo|pantalla|modo (oscuro|claro|noche)|tema (oscuro|claro|del sistema)"
+    r"|tus colores|apariencia|no molestar"
     r"|notificacion|captura|screenshot",
     "redes": r"wi-?fi|\bred\b|bluetooth|conectad|conexion|\bip\b|internet anda",
     "estado": r"bateria|\bcpu\b|procesador|\bram\b|memoria (ram|libre|usada)|disco|espacio"
@@ -50,7 +51,9 @@ PALABRAS: dict[str, str] = {
     "energia": r"\bapaga|reinicia|suspend|bloquea|cerra(r)? (la )?sesion|hibern",
     "portapapeles": r"portapapeles|copie|copiado|\bpega|lo que tengo copiado",
     "aplicaciones": r"\bcerra|abiert[ao]s|programas|aplicaciones|ventanas",
-    "musica": r"musica|cancion|\btema\b|spotify|pausa|siguiente|anterior|reproduc|suena|sonando"
+    # «El tema» es una canción, salvo el de los colores («el tema del sistema»).
+    "musica": r"musica|cancion|\btema\b(?! (del sistema|oscuro|claro))|spotify|pausa|siguiente"
+    r"|anterior|reproduc|suena|sonando"
     r"|playlist|album|artista|disco de|pone(me)? algo de|quiero escuchar|pone(me)? (un tema|una"
     r" cancion|musica)",
     "listas": r"\blista|compras|pendientes|super(mercado)?\b",

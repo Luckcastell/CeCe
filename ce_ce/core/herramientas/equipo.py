@@ -11,11 +11,14 @@ probar las herramientas sin tocar la computadora.
 
 from __future__ import annotations
 
+import re
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+from ce_ce.core.cerebro.normalizar import plano
 from ce_ce.core.herramientas.base import Herramienta, Parametro
 from ce_ce.sysint import equipo as equipo_real
 from ce_ce.sysint import musica as musica_real
@@ -44,9 +47,49 @@ def carpeta_de_capturas() -> Path:
     return Path.home() / "Capturas de pantalla"
 
 
+# A quién se refiere un pedido de tema, en minúsculas, sin tildes y en voseo
+# (`normalizar`). «Cece» al principio es llamarla, no «el tema de Cece».
+_DE_LA_COMPUTADORA = re.compile(
+    r"\b(compu|computadora|pc|notebook|laptop|maquina|escritorio|ubuntu|gnome|todo|toda"
+    r"|sistema operativo|pantalla)\b"
+)
+_DE_CECE = re.compile(
+    r"\b(ponete|pasate|cambiate|tu|tus|tuyo|tuya|tuyos|vos|ventana|cece|aca|esta app"
+    r"|la app|este programa)\b"
+)
+
+
+def _de_quien_es_el_tema(argumentos: dict[str, Any], pedido: str) -> dict[str, Any]:
+    """Que `de` salga del pedido, no de la imaginación del modelo: con «poné el
+    modo oscuro» qwen3:4b elegía «computadora» (0 de 3 preguntaba, 25/09/2026).
+
+    - «El del sistema» sólo puede ser de Cece: la computadora es claro u oscuro.
+    - Si el pedido no nombra lo que el modelo eligió, `de` queda vacío: la
+      herramienta no cambia nada y pide preguntar.
+    """
+    tema, de = plano(str(argumentos.get("tema", ""))), plano(str(argumentos.get("de", "")))
+    sin_vocativo = re.sub(r"(^|\n)\s*cece\b[\s,.:]*", r"\1", pedido)
+    # «Seguí el tema del sistema»: qwen3:4b pasaba tema=claro (25/09/2026).
+    if re.search(r"\bdel sistema\b", pedido) and not re.search(r"\b(oscuro|claro)", pedido):
+        tema = "sistema"
+    if tema == "sistema":
+        # Sólo Cece puede seguir al sistema: no hace falta que el pedido la nombre.
+        if not _DE_LA_COMPUTADORA.search(sin_vocativo):
+            de = "cece"
+    elif de == "computadora" and not _DE_LA_COMPUTADORA.search(sin_vocativo):
+        de = ""
+    elif de == "cece" and not _DE_CECE.search(sin_vocativo):
+        de = ""
+    return {**argumentos, "tema": tema, "de": de}
+
+
 def herramientas_del_equipo(
-    equipo: ModuleType | Any = equipo_real, musica: ModuleType | Any = musica_real
+    equipo: ModuleType | Any = equipo_real,
+    musica: ModuleType | Any = musica_real,
+    tema_de_cece: Callable[[str], str] | None = None,
 ) -> list[Herramienta]:
+    """`tema_de_cece`: cambia los colores de la ventana de Cece (lo da la
+    ventana; la consola no tiene)."""
     Error = equipo.ErrorDelEquipo
 
     def _intentar(funcion: Any) -> Any:
@@ -79,9 +122,28 @@ def herramientas_del_equipo(
         destino = nivel if nivel is not None else actual + (cambio or 0)
         return f"Brillo al {equipo.fijar_brillo(destino)} %."
 
-    def modo_oscuro(activar: bool) -> str:
-        equipo.fijar_modo_oscuro(activar)
-        return "Puse el modo oscuro." if activar else "Puse el modo claro."
+    def modo_oscuro(tema: str, de: str = "") -> str:
+        """El de toda la computadora o el de Cece. Si el pedido no dice cuál,
+        no se cambia nada: se pregunta (pedido del usuario, 25/09/2026)."""
+        tema, de = plano(tema).strip(), plano(de).strip()
+        if de not in ("computadora", "cece"):
+            # Con «preguntale cuál», qwen3:4b repetía la instrucción («Preguntale si
+            # quiere…», 25/09/2026): se le da la pregunta, en primera persona.
+            en = tema if tema in ("oscuro", "claro") else "oscuro"
+            return (
+                "No cambié nada: no se sabe de cuál. Decile exactamente esto: "
+                f"«¿Pongo en modo {en} toda la computadora, o sólo a mí?»"
+            )
+        if tema not in ("oscuro", "claro", "sistema"):
+            return "El tema tiene que ser oscuro, claro o sistema."
+        if de == "cece":
+            if tema_de_cece is None:
+                return "El tema de Cece sólo se cambia con la ventana abierta."
+            return tema_de_cece(tema)
+        if tema == "sistema":
+            return "La computadora no tiene «el del sistema»: es claro u oscuro."
+        equipo.fijar_modo_oscuro(tema == "oscuro")
+        return f"Puse toda la computadora en modo {tema}."
 
     def no_molestar(activar: bool) -> str:
         equipo.fijar_no_molestar(activar)
@@ -254,12 +316,30 @@ def herramientas_del_equipo(
         ),
         Herramienta(
             nombre="modo_oscuro",
-            descripcion="Pone el escritorio en modo oscuro (true) o claro (false).",
-            parametros=(Parametro("activar", "boolean", "true oscuro, false claro."),),
+            descripcion=(
+                "Cambia el tema: el de toda la computadora (de=computadora) o sólo el de "
+                "Cece, esta ventana (de=cece). «Ponete en modo oscuro», «tu tema», «tus "
+                "colores» es cece; «la compu», «el escritorio», «Ubuntu», «todo» es "
+                "computadora. Si no se entiende cuál, dejá de vacío: no adivines."
+            ),
+            parametros=(
+                Parametro(
+                    "tema", "string", "oscuro, claro, o sistema («seguí el tema del sistema»)."
+                ),
+                Parametro("de", "string", "computadora, cece, o vacío si no está claro.", False),
+            ),
             ejecutar=_intentar(modo_oscuro),
             destructiva=False,
-            disparadores=(r"\bmodo (oscuro|claro|noche)\b", r"\btema (oscuro|claro)\b"),
-            describir=lambda activar: f"Poner el modo {'oscuro' if activar else 'claro'}",
+            ajustar=_de_quien_es_el_tema,
+            disparadores=(
+                r"\bmodo (oscuro|claro|noche)\b",
+                r"\btema (oscuro|claro|del sistema)\b",
+            ),
+            describir=lambda tema, de="": (
+                f"Poner {'toda la computadora' if de == 'computadora' else 'a Cece'} en modo {tema}"
+                if de in ("computadora", "cece")
+                else "Preguntar qué tema cambiar"
+            ),
         ),
         Herramienta(
             nombre="no_molestar",
@@ -395,7 +475,10 @@ def herramientas_del_equipo(
             ejecutar=_intentar(controlar_musica),
             destructiva=False,
             disparadores=(
-                r"\b(pausa|para|segui|pone|pasa)(la|lo)? (la musica|el tema|la cancion)\b",
+                # «El tema» es una canción, salvo el de los colores: «seguí el tema
+                # del sistema» hacía insistir con la música (25/09/2026).
+                r"\b(pausa|para|segui|pone|pasa)(la|lo)? (la musica|el tema"
+                r"(?! (del sistema|oscuro|claro))|la cancion)\b",
                 r"\b(siguiente|anterior) (tema|cancion)\b",
             ),
             describir=lambda accion: f"Música: {accion}",

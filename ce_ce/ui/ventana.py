@@ -45,6 +45,7 @@ from ce_ce.sysint import autoarranque, equipo  # noqa: E402
 from ce_ce.sysint.comando import este_comando  # noqa: E402
 from ce_ce.sysint.eco import CancelacionDeEco, EcoNoDisponible  # noqa: E402
 from ce_ce.sysint.notificaciones import notificar  # noqa: E402
+from ce_ce.ui import tema as temas  # noqa: E402
 from ce_ce.ui.actualizacion import ControlDeActualizacion  # noqa: E402
 from ce_ce.ui.avisos import ControlDeAvisos  # noqa: E402
 from ce_ce.ui.barras import atrapar_en_asas, sin_maximizar_con_doble_clic  # noqa: E402
@@ -108,6 +109,8 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         # Cómo estaba la ventana cuando la llamaron por su nombre («escondida» o
         # «minimizada»): si después no piden nada, vuelve a quedar así.
         self._abierta_por_la_voz = ""
+        # Preferencias, mientras está abierta.
+        self._preferencias: PreferenciasDeVoz | None = None
         self._ajuste_pendiente = False
         # Verdadero una vez resuelto qué hacer con lo no guardado: el cierre sigue.
         self._cierre_resuelto = False
@@ -192,6 +195,15 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         cabecera.pack_start(self._boton_nueva)
 
         menu = Gtk.PopoverMenu.new_from_model(_menu_principal())
+        # Arriba del menú, los tres botones del tema, como en las aplicaciones
+        # de GNOME. Los mismos que en Preferencias → General.
+        self._moviendo_tema = False
+        self._tema_del_menu = temas.selector(self._config.general.tema)
+        self._tema_del_menu.set_halign(Gtk.Align.CENTER)
+        self._tema_del_menu.connect(
+            "notify::active-name", lambda _g, _p: self._elegir_tema_en_el_menu()
+        )
+        menu.add_child(self._tema_del_menu, "tema")
         cabecera.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", popover=menu))
 
         # Por dónde habla Cece; tocándolo, las preferencias de la voz.
@@ -711,6 +723,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             al_cambiar_autoguardado=self._autoguardado_desde_preferencias,
             actualizar=self._actualizar,
         )
+        # Para mostrarle un tema que cambie mientras está abierta (por la voz).
+        self._preferencias = dialogo
+        dialogo.connect("closed", lambda _d: setattr(self, "_preferencias", None))
         dialogo.present(self)
         return dialogo
 
@@ -731,6 +746,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
                 self._preparando = True
                 threading.Thread(target=self._precargar, name="precarga", daemon=True).start()
             self._actualizar_titulo()
+        if anterior.general.tema != self._config.general.tema:
+            temas.aplicar(self._config.general.tema)
+            self._mostrar_tema(self._config.general.tema)
         if anterior.seguridad.intentos != self._config.seguridad.intentos:
             self.charla.cambiar_intentos(self._config.seguridad.intentos)
         if self._con_enrutador and (
@@ -763,8 +781,44 @@ class VentanaDeCharla(Adw.ApplicationWindow):
                 modificacion_sin_contrasena=(
                     lambda: self._config.terminal.modificacion_sin_contrasena
                 ),
+                tema_de_cece=self._tema_desde_la_charla,
             )
         )
+
+    # --- El tema: oscuro, claro o el del sistema ---------------------------------
+
+    def cambiar_tema(self, tema: str) -> None:
+        """Desde el menú o desde la charla. Preferencias pasa por `_cambiar_preferencias`."""
+        if tema != self._config.general.tema:
+            self._cambiar_preferencias(
+                replace(self._config, general=replace(self._config.general, tema=tema))
+            )
+
+    def _tema_desde_la_charla(self, tema: str) -> str:
+        """Lo pide la herramienta `modo_oscuro` (de=cece), desde el hilo de la charla."""
+
+        def cambiar() -> bool:
+            self.cambiar_tema(tema)
+            return False
+
+        GLib.idle_add(cambiar)
+        if tema == "sistema":
+            return "Listo: Cece sigue el tema del sistema. El de la computadora no cambió."
+        return f"Listo: puse a Cece en modo {tema}. El de la computadora no cambió."
+
+    def _mostrar_tema(self, tema: str) -> None:
+        """Que el menú y Preferencias (si está abierta) muestren el elegido."""
+        self._moviendo_tema = True
+        try:
+            self._tema_del_menu.set_active_name(tema)
+        finally:
+            self._moviendo_tema = False
+        if self._preferencias is not None:
+            self._preferencias.mostrar_tema(tema)
+
+    def _elegir_tema_en_el_menu(self) -> None:
+        if not self._moviendo_tema:
+            self.cambiar_tema(self._tema_del_menu.get_active_name() or "sistema")
 
     def _ajustar_autoarranque(self) -> None:
         """Que el `.desktop` de ~/.config/autostart diga lo mismo que Preferencias."""
@@ -1156,6 +1210,11 @@ def _una_vez(funcion: Callable[[], None]) -> Callable[[], bool]:
 
 def _menu_principal() -> Gio.Menu:
     menu = Gio.Menu()
+    tema = Gio.MenuItem()
+    tema.set_attribute_value("custom", GLib.Variant.new_string("tema"))
+    arriba = Gio.Menu()
+    arriba.append_item(tema)
+    menu.append_section(None, arriba)
     menu.append("Nueva charla", "win.nueva-charla")
     menu.append("Guardar la charla", "win.guardar")
     menu.append("Charlas guardadas", "win.mostrar-charlas")

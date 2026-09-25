@@ -441,7 +441,7 @@ class AgenteConClaude:
                     turno.append(Mensaje("assistant", "".join(escrito), llamadas=(llamada,)))
                     escrito = []
                     try:
-                        resultado = self._local.ejecutar(llamada, oyente)
+                        resultado = self._local.ejecutar(llamada, oyente, pedido=texto)
                     except BaseException:
                         dato.respuesta.put("Se cortó el pedido; no se hizo nada.")
                         raise

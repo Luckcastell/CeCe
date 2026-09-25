@@ -67,6 +67,10 @@ class Herramienta:
     inofensiva_si: Callable[..., bool] | None = field(default=None)
     # Sale a internet (sólo la consulta, nunca la charla).
     internet: bool = False
+    # Corrige los argumentos con lo que dijo el usuario (el pedido de ahora y
+    # el anterior, en minúsculas y sin tildes): un modelo chico adivina datos
+    # que el pedido no dice. El agente lo corre antes de todo lo demás.
+    ajustar: Callable[[dict[str, Any], str], dict[str, Any]] | None = field(default=None)
 
     def la_piden(self, texto_plano: str) -> bool:
         return any(re.search(patron, texto_plano) for patron in self.disparadores)

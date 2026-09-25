@@ -1,0 +1,255 @@
+{
+ "modelo": "claude:sonnet",
+ "plan": "max",
+ "corridas": [
+  {
+   "caso": "modo_oscuro",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": ""
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Querés el modo oscuro en toda la computadora o sólo en Cece?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    4.69490285000029
+   ],
+   "primer_texto": [
+    4.5788037900001655
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "oscuro_compu",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": "computadora"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, la compu quedó en modo oscuro."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    3.890919742998449
+   ],
+   "primer_texto": [
+    3.7978612589995464
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "oscuro_escritorio",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "claro",
+      "de": "computadora"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, el escritorio ya está en modo claro."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    3.783341142001518
+   ],
+   "primer_texto": [
+    3.667657006000809
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "oscuro_cece",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, ya estoy en modo oscuro. El resto de la computadora quedó como estaba."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    4.37330042999929
+   ],
+   "primer_texto": [
+    4.283075794999604
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "tus_colores",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "claro",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, ya tengo mis colores claros. El tema de la computadora quedó como estaba."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    3.9339736759993684
+   ],
+   "primer_texto": [
+    3.8463282649991015
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "tema_sistema_cece",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "sistema",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, ahora mis colores siguen el tema del sistema. El de la computadora no lo toqué."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    4.757920230000309
+   ],
+   "primer_texto": [
+    4.672049766000782
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "oscuro_despues",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": ""
+     }
+    ],
+    [
+     "modo_oscuro",
+     {
+      "tema": "oscuro",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro",
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Lo querés en toda la computadora o sólo en mi ventana, la de Cece?",
+    "Listo, ya estoy en modo oscuro. El resto de la computadora quedó como estaba."
+   ],
+   "estilo": [
+    [],
+    []
+   ],
+   "tiempos": [
+    4.387705873999948,
+    2.498001177000333
+   ],
+   "primer_texto": [
+    4.27534602599917,
+    2.4330815089997486
+   ],
+   "pasada": 0
+  }
+ ],
+ "minutos": 0.6535498351666623,
+ "resumen": {
+  "acierto": 1.0,
+  "corridas": 7,
+  "latencia_mediana": 4.153637052999329,
+  "latencia_p90": 4.69490285000029,
+  "primer_texto_mediana": 4.060837145499136,
+  "estilo_limpio": 1.0,
+  "por_caso": {
+   "modo_oscuro": 1.0,
+   "oscuro_compu": 1.0,
+   "oscuro_escritorio": 1.0,
+   "oscuro_cece": 1.0,
+   "tus_colores": 1.0,
+   "tema_sistema_cece": 1.0,
+   "oscuro_despues": 1.0
+  },
+  "genera_tps": null,
+  "memoria_gb": null
+ }
+}

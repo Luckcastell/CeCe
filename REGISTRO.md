@@ -918,3 +918,27 @@ autoguardado). En una de cuatro corridas se venció una espera y no se repitió.
   márgenes, ni la caja vacía, ni la cabecera restauran; con texto, selecciona
   la palabra. (En Preferencias el puntero no llegó al punto; ahí lo había
   confirmado el usuario a mano.)
+
+### 25/09: oscuro, claro o el del sistema
+
+Pedido del usuario: elegir el tema de Cece en Preferencias y en el menú ☰, y
+por la voz, preguntando si es el de la computadora o el de Cece salvo que se
+entienda por contexto. `general.tema` (`ui/tema.py`, sólo la ventana de
+Cece), aplicado al arrancar; Preferencias → General → Apariencia y los tres
+botones arriba del menú, siempre juntos. `modo_oscuro` ahora tiene `de`
+(computadora/cece): sin `de`, no cambia nada y da la pregunta exacta.
+
+Medido con qwen3:4b-instruct (3 pasadas): al principio adivinaba
+«computadora» ante «poné el modo oscuro» (0/3) y no entendía «seguí el tema
+del sistema» (0/3). Ninguna de las dos cosas se dejó al modelo:
+- `Herramienta.ajustar`: corrige los argumentos con lo que dijo el usuario
+  (este pedido y el anterior). `de` tiene que salir de palabras del pedido
+  («la compu», «el escritorio» / «ponete», «tus», «el tuyo»); «Cece,» al
+  principio es llamarla, no «el de Cece»; «el del sistema» sólo puede ser de
+  Cece.
+- Con «preguntale cuál», el modelo repetía la instrucción en tercera persona:
+  el resultado trae la pregunta, en primera persona.
+- «Seguí el tema» disparaba la música («el tema» es una canción): el
+  disparador y el enrutador excluyen «el tema del sistema/oscuro/claro».
+Al final: los 7 casos del tema 21/21 con el modelo local y 7/7 con Claude;
+la música (pausar, siguiente, una canción), 9/9.

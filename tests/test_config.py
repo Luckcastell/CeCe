@@ -129,3 +129,9 @@ def test_la_espera_despues_de_cece_se_acota(tmp_path: Path) -> None:
     assert Config().dictado.espera_del_pedido == 6
     leida = cargar(escribir(tmp_path, "[dictado]\nespera_del_pedido = 120\n"))
     assert leida.dictado.espera_del_pedido == 30
+
+
+def test_el_tema_de_cece(tmp_path: Path) -> None:
+    assert Config().general.tema == "sistema"
+    assert cargar(escribir(tmp_path, '[general]\ntema = "oscuro"\n')).general.tema == "oscuro"
+    assert cargar(escribir(tmp_path, '[general]\ntema = "violeta"\n')).general.tema == "sistema"

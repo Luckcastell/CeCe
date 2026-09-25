@@ -128,6 +128,9 @@ class ConfigGeneral:
     # Abrir Cece sola al iniciar la sesión, sin ventana. Se refleja en
     # ~/.config/autostart/ce-ce.desktop (sysint/autoarranque.py).
     arrancar_al_iniciar_sesion: bool = False
+    # Los colores de la ventana de Cece (no los del escritorio): «sistema»
+    # sigue a GNOME, «claro» y «oscuro» lo fijan. Ver `TEMAS`.
+    tema: str = "sistema"
 
 
 @dataclass(frozen=True)
@@ -189,6 +192,8 @@ class Config:
     claude: ConfigClaude = ConfigClaude()
 
 
+# Los temas de la ventana de Cece (`general.tema`).
+TEMAS = ("sistema", "claro", "oscuro")
 # Los alias de Claude Code: siempre el último modelo de cada familia.
 MODELOS_DE_CLAUDE = ("sonnet", "opus", "haiku")
 RESPALDOS_DE_SALIDA = frozenset({"callar", "predeterminada"})
@@ -355,6 +360,11 @@ def _validar(config: Config) -> Config:
         bateria_baja=int(_acotar(config.avisos.bateria_baja, 0, 50, "avisos.bateria_baja")),
     )
 
+    general = config.general
+    if general.tema not in TEMAS:
+        log.warning("Tema desconocido «%s»; se usa el del sistema.", general.tema)
+        general = replace(general, tema="sistema")
+
     claude = config.claude
     if claude.modelo not in MODELOS_DE_CLAUDE:
         log.warning("Modelo de Claude desconocido «%s»; se usa sonnet.", claude.modelo)
@@ -367,7 +377,7 @@ def _validar(config: Config) -> Config:
         audio=audio,
         seguridad=seguridad,
         charlas=config.charlas,
-        general=config.general,
+        general=general,
         avisos=avisos,
         terminal=config.terminal,
         internet=config.internet,

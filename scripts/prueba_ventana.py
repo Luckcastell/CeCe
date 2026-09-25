@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 import tempfile
 import time
@@ -359,6 +360,45 @@ class Prueba:
             len(asas) >= 2 and all(tiene_bloqueo(a.get_parent()) for a in asas),
             f"en Preferencias, las {len(asas)} asas (la hoja y sus barras) atrapan el doble clic",
         )
+
+        # El tema de Cece (25/09/2026): Preferencias, el menú ☰ y la voz, juntos.
+        estilo = Adw.StyleManager.get_default()
+        preferencias.tema.set_active_name("oscuro")
+        yield 0.3
+        self.comprobar(
+            ventana._config.general.tema == "oscuro"  # noqa: SLF001
+            and 'tema = "oscuro"' in config.read_text()
+            and estilo.get_dark()
+            and ventana._tema_del_menu.get_active_name() == "oscuro",  # noqa: SLF001
+            "elegir Oscuro en Preferencias oscurece a Cece, se guarda y el menú lo muestra",
+        )
+        for pagina in _descendientes(preferencias):
+            if isinstance(pagina, Adw.PreferencesPage) and pagina.get_title() == "General":
+                preferencias.set_visible_page(pagina)
+        yield 0.5
+        self.captura(ventana, "6c-preferencias-oscuro")
+        ventana._tema_del_menu.set_active_name("claro")  # noqa: SLF001
+        yield 0.3
+        self.comprobar(
+            ventana._config.general.tema == "claro"  # noqa: SLF001
+            and not estilo.get_dark()
+            and preferencias.tema.get_active_name() == "claro",
+            "elegir Claro en el menú aclara a Cece, y Preferencias abierta lo muestra",
+        )
+        respuesta = ventana._tema_desde_la_charla("sistema")  # noqa: SLF001
+        yield 0.3
+        self.comprobar(
+            ventana._config.general.tema == "sistema"  # noqa: SLF001
+            and estilo.get_color_scheme() == Adw.ColorScheme.DEFAULT
+            and preferencias.tema.get_active_name() == "sistema"
+            and ventana._tema_del_menu.get_active_name() == "sistema"  # noqa: SLF001
+            and "no cambió" in respuesta,
+            "pedido por la voz, «seguí el tema del sistema» cambia sólo a Cece",
+        )
+        # De vuelta al tema de la prueba (--tema), para las capturas que siguen.
+        esquemas = {"claro": Adw.ColorScheme.FORCE_LIGHT, "oscuro": Adw.ColorScheme.FORCE_DARK}
+        if self.tema in esquemas:
+            estilo.set_color_scheme(esquemas[self.tema])
 
         # Voz: cuánto espera después de «Cece».
         preferencias.espera.set_value(10)
@@ -757,6 +797,21 @@ class Prueba:
         yield from self.probar_preferencias_nuevas(ventana, preferencias, config)
         preferencias.force_close()
         yield 0.4
+        # El menú ☰, con los botones del tema arriba.
+        boton_menu = next(
+            w
+            for w in _descendientes(ventana)
+            if isinstance(w, Gtk.MenuButton) and w.get_icon_name() == "open-menu-symbolic"
+        )
+        boton_menu.popup()
+        yield 0.6
+        self.comprobar(
+            ventana._tema_del_menu.get_ancestor(Gtk.PopoverMenu) is not None  # noqa: SLF001
+            and ventana._tema_del_menu.get_mapped(),  # noqa: SLF001
+            "el menú ☰ muestra los botones del tema",
+        )
+        boton_menu.popdown()
+        yield 0.3
 
         # El dictado: el micrófono calla a Cece, y lo dictado se envía solo con 🎤.
         dictado = ventana.dictado
@@ -1060,7 +1115,10 @@ class Prueba:
         )
         todo = Path(self.historial_ruta).read_bytes()
         self.comprobar(
-            b"2020" not in todo and b"1111" not in todo, "ninguna contraseña quedó guardada"
+            # Como número suelto: «2020» aparecía en los microsegundos de una hora
+            # guardada (17:47:35.202097), y la prueba fallaba sin razón.
+            not re.search(rb"(?<!\d)(2020|1111|4321)(?!\d)", todo),
+            "ninguna contraseña quedó guardada",
         )
 
         # Con autoguardado, salir no pregunta.

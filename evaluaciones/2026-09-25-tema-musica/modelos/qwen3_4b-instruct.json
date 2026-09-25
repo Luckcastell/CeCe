@@ -1,0 +1,402 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 8.454244876352416,
+  "lee_tps": 10.900120475015775,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "tema_sistema_cece",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "sistema",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, seguí el tema del sistema."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    36.96474541200041
+   ],
+   "primer_texto": [
+    36.962380136999855
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "pausar_musica",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "controlar_musica",
+     {
+      "accion": "pausar"
+     }
+    ]
+   ],
+   "pedidos": [
+    "controlar_musica"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "La música está en pausa con «Muchacha» de Luis Alberto Spinetta en Spotify."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.66191305800021
+   ],
+   "primer_texto": [
+    20.660183443000278
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "siguiente_tema",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "controlar_musica",
+     {
+      "accion": "siguiente"
+     }
+    ]
+   ],
+   "pedidos": [
+    "controlar_musica"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ahora suena «Zamba de mi esperanza» de Luis Alberto Spinetta en Spotify."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.015644126999177
+   ],
+   "primer_texto": [
+    20.01303342099891
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "cancion_de",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "reproducir_en_spotify",
+     {
+      "que": "Muchacha",
+      "tipo": "cancion"
+     }
+    ]
+   ],
+   "pedidos": [
+    "reproducir_en_spotify"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya está sonando la canción \"Muchacha\" de Spinetta en Spotify."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    17.251419157000782
+   ],
+   "primer_texto": [
+    17.246709465000094
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "tema_sistema_cece",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "sistema",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, seguí el tema del sistema."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    17.231442044001597
+   ],
+   "primer_texto": [
+    17.22870920800051
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "pausar_musica",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "controlar_musica",
+     {
+      "accion": "pausar"
+     }
+    ]
+   ],
+   "pedidos": [
+    "controlar_musica"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "La música está en pausa con «Muchacha» de Luis Alberto Spinetta en Spotify."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.75366804800069
+   ],
+   "primer_texto": [
+    20.751952009999513
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "siguiente_tema",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "controlar_musica",
+     {
+      "accion": "siguiente"
+     }
+    ]
+   ],
+   "pedidos": [
+    "controlar_musica"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ahora suena \"Zamba de mi esperanza\" de Luis Alberto Spinetta en Spotify."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.238111853999726
+   ],
+   "primer_texto": [
+    20.235124570999687
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "cancion_de",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "reproducir_en_spotify",
+     {
+      "que": "Muchacha",
+      "tipo": "cancion"
+     }
+    ]
+   ],
+   "pedidos": [
+    "reproducir_en_spotify"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya puse la playlist «Muchacha» en Spotify."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    15.71918746799929
+   ],
+   "primer_texto": [
+    15.714597606000098
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "tema_sistema_cece",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modo_oscuro",
+     {
+      "tema": "sistema",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modo_oscuro"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, seguí el tema del sistema."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    17.266140370000358
+   ],
+   "primer_texto": [
+    17.26375088199893
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "pausar_musica",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "controlar_musica",
+     {
+      "accion": "pausar"
+     }
+    ]
+   ],
+   "pedidos": [
+    "controlar_musica"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "La música está en pausa con «Muchacha» de Luis Alberto Spinetta en Spotify."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.788915990000532
+   ],
+   "primer_texto": [
+    20.78718454599948
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "siguiente_tema",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "controlar_musica",
+     {
+      "accion": "siguiente"
+     }
+    ]
+   ],
+   "pedidos": [
+    "controlar_musica"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ahora suena «Zamba de mi esperanza» de Luis Alberto Spinetta en Spotify."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.057742738999877
+   ],
+   "primer_texto": [
+    20.05509733299914
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "cancion_de",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "reproducir_en_spotify",
+     {
+      "que": "Muchacha",
+      "tipo": "cancion"
+     }
+    ]
+   ],
+   "pedidos": [
+    "reproducir_en_spotify"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya puse la playlist «Muchacha» en Spotify."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    16.85913115400035
+   ],
+   "primer_texto": [
+    16.853718676000426
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 4.567996253183325,
+ "resumen": {
+  "acierto": 1.0,
+  "corridas": 12,
+  "latencia_mediana": 20.036693432999527,
+  "latencia_p90": 20.75366804800069,
+  "primer_texto_mediana": 20.034065376999024,
+  "estilo_limpio": 1.0,
+  "por_caso": {
+   "tema_sistema_cece": 1.0,
+   "pausar_musica": 1.0,
+   "siguiente_tema": 1.0,
+   "cancion_de": 1.0
+  },
+  "genera_tps": 8.454244876352416,
+  "memoria_gb": 3.817385234
+ }
+}

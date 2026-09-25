@@ -46,6 +46,7 @@ from ce_ce.core.memoria import Memoria  # noqa: E402
 from ce_ce.core.seguridad import pin  # noqa: E402
 from ce_ce.core.speech.voices import SPANISH_VOICES  # noqa: E402
 from ce_ce.sysint import equipo  # noqa: E402
+from ce_ce.ui import tema as temas  # noqa: E402
 from ce_ce.ui.dictado import ControlDeDictado  # noqa: E402
 from ce_ce.ui.voz import ControlDeVoz  # noqa: E402
 
@@ -1061,6 +1062,18 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
     def _armar_general(self) -> None:
         pagina = self._pagina("General", "preferences-system-symbolic")
 
+        apariencia = Adw.PreferencesGroup(
+            title="Apariencia",
+            description="Los colores de Cece: el escritorio no cambia. También en el menú ☰.",
+        )
+        pagina.add(apariencia)
+        # A lo ancho, en su propia línea: al lado del título se cortaba el texto.
+        self.tema = temas.selector(self._config.general.tema, con_texto=True)
+        self.tema.set_homogeneous(True)
+        self.tema.set_hexpand(True)
+        self.tema.connect("notify::active-name", lambda g, _p: self._elegir_tema(g))
+        apariencia.add(self.tema)
+
         cierre = Adw.PreferencesGroup(title="Al cerrar la ventana")
         pagina.add(cierre)
         self.seguir = Adw.SwitchRow(
@@ -1132,6 +1145,20 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         acerca.connect("activated", lambda _f: self._acerca_de())
         version.add(acerca)
 
+    def _elegir_tema(self, grupo: Adw.ToggleGroup) -> None:
+        if not self._moviendo:
+            self._seccion_cambia("general", tema=grupo.get_active_name() or "sistema")
+
+    def mostrar_tema(self, tema: str) -> None:
+        """Lo cambiaron por otro lado (el menú, la voz): se muestra y se recuerda,
+        así un cambio que se haga acá después no lo pisa."""
+        self._config = replace(self._config, general=replace(self._config.general, tema=tema))
+        self._moviendo = True
+        try:
+            self.tema.set_active_name(tema)
+        finally:
+            self._moviendo = False
+
     def _cambiar_autoguardado(self, fila: Adw.SwitchRow) -> None:
         self._config = replace(
             self._config, charlas=replace(self._config.charlas, autoguardado=fila.get_active())
@@ -1173,15 +1200,11 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         threading.Thread(target=buscar, name="version", daemon=True).start()
 
     def _acerca_de(self) -> None:
-        Adw.AboutDialog(
-            application_name=APP_TITULO,
-            application_icon=APP_ID,
-            version=VERSION,
-            comments=(
-                f"{NOMBRE_ASISTENTE}, una asistente para Ubuntu: se le habla o se le escribe, "
-                "y actúa sobre la computadora. Lo delicado pide la contraseña escrita."
-            ),
-        ).present(self)
+        """El mismo «Acerca de» que el del menú (el de la aplicación)."""
+        if not self.activate_action("app.acerca-de", None):
+            Adw.AboutDialog(
+                application_name=APP_TITULO, application_icon=APP_ID, version=VERSION
+            ).present(self)
 
     # --- El micrófono de prueba ----------------------------------------------------
 

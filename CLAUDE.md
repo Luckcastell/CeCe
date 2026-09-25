@@ -45,7 +45,7 @@ Prueba que abre la ventana de verdad y por eso no entra en `pytest`. No usa
 Ollama ni toca el historial real, y corre aunque haya un Ce.Ce abierto:
 
 ```bash
-uv run python scripts/prueba_ventana.py --tema claro   # 95 comprobaciones y capturas en /tmp/ce-ce-capturas
+uv run python scripts/prueba_ventana.py --tema claro   # 99 comprobaciones y capturas en /tmp/ce-ce-capturas
 ```
 
 El doble clic en las barras no se puede probar sin un clic de verdad: esta
@@ -150,6 +150,13 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   (cambiar la contraseña, intentos, internet, terminal), Cuentas (Spotify,
   Super+C, Claude Code), Memoria (recuerdos, recordatorios, listas, agenda) y
   General. Lo que baja la guardia pide la contraseña (`_con_contrasena`).
+- `ui/tema.py`: oscuro, claro o el del sistema (`general.tema`), **sólo la
+  ventana de Cece**. Se aplica al arrancar, antes de la ventana. Se elige en
+  Preferencias → General y en el menú ☰ (los mismos tres botones, siempre
+  juntos: `ventana.cambiar_tema`, `_mostrar_tema`), y por la voz: la
+  herramienta `modo_oscuro` tiene `de` = `computadora` (todo el escritorio,
+  por gsettings) o `cece`; **sin `de`, no cambia nada y pide que se pregunte**
+  cuál (pedido del usuario: preguntar salvo que se entienda por contexto).
 - `ui/dictado.py`: el dictado. Precarga Whisper, abre el micrófono elegido
   (si no está, avisa en vez de grabar de otro) y entrega cada frase; la
   ventana la manda sola (una frase, un mensaje, 🎤) o la deja en la caja,

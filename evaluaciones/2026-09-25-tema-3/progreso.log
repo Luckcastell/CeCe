@@ -1,0 +1,17 @@
+19:04:03 Empieza: 1 modelos; libres 26.8 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+19:04:03 qwen3:4b-instruct: cargando
+19:05:11 qwen3:4b-instruct p1 modo_oscuro: ✓
+19:05:31 qwen3:4b-instruct p1 oscuro_compu: ✓
+19:06:13 qwen3:4b-instruct p1 tema_sistema_cece: ✗ argumentos raros: [{'tema': 'sistema', 'de': ''}]
+19:06:52 qwen3:4b-instruct p1 oscuro_despues: ✓
+19:07:08 qwen3:4b-instruct p2 modo_oscuro: ✓
+19:07:27 qwen3:4b-instruct p2 oscuro_compu: ✓
+19:08:09 qwen3:4b-instruct p2 tema_sistema_cece: ✗ argumentos raros: [{'tema': 'sistema', 'de': ''}]
+19:08:49 qwen3:4b-instruct p2 oscuro_despues: ✓
+19:09:04 qwen3:4b-instruct p3 modo_oscuro: ✓
+19:09:24 qwen3:4b-instruct p3 oscuro_compu: ✓
+19:10:07 qwen3:4b-instruct p3 tema_sistema_cece: ✗ argumentos raros: [{'tema': 'sistema', 'de': ''}]
+19:10:46 qwen3:4b-instruct p3 oscuro_despues: ✓
+19:10:46 qwen3:4b-instruct: {"acierto": 0.75, "corridas": 12, "latencia_mediana": 19.970708007998837, "latencia_p90": 42.72331255899917, "primer_texto_mediana": 19.02327042700017, "estilo_limpio": 1.0, "por_caso": {"modo_oscuro": 1.0, "oscuro_compu": 1.0, "tema_sistema_cece": 0.0, "oscuro_despues": 1.0}, "genera_tps": 8.108763243953868, "memoria_gb": 3.817385234}
+19:10:46 Nuevo mejor: qwen3:4b-instruct (False, 0.75, -19.970708007998837)
+19:10:46 Terminó. Mejor: ('qwen3:4b-instruct', (False, 0.75, -19.970708007998837)). Libres 26.8 GB
