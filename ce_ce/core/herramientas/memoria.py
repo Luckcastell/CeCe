@@ -222,6 +222,9 @@ def herramientas_de_memoria(memoria: Memoria, reloj: Reloj = datetime.now) -> li
             # correo en vez de decir que no puede: 0/5 contra 4/4 así redactada
             # (REGISTRO.md, 22/09/2026, noche).
             descripcion=(
+                "Sólo cuando el usuario pide que le recuerdes o le avises algo más tarde. "
+                "Nunca en lugar de hacer algo que se puede hacer ya (cerrar una aplicación, "
+                "mandar un mensaje): para eso están sus herramientas. "
                 "Programa un recordatorio: a la hora indicada, se lo decís al usuario en voz "
                 "alta en esta computadora. Pasá cuánto falta en minutos (30 para «en media "
                 "hora», 120 para «en dos horas») y/o segundos (30 para «en 30 segundos»), o "

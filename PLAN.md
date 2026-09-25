@@ -354,6 +354,28 @@ protegería casi nada. Flatpak queda para si algún día se comparte.
   `es_AR-cece`, que no se puede volver a bajar.
 Ollama sigue **afuera**, como servicio del sistema.
 
+**Fase 8 — Muchas funciones, pocas cosas «no disponibles».**
+Pedido del usuario (23/09/2026): preparar funciones diversas e intentar no dejar
+pedidos sin respuesta. Decidido por él:
+- **Internet**: clima (Open-Meteo), buscar en la web (DuckDuckGo), el dólar
+  (dolarapi.com), Wikipedia, leer una página y consultarle a Claude (abre
+  claude.ai con la pregunta escrita). Sólo viaja la consulta; se marca con 🌐;
+  se apaga desde Preferencias.
+- **Terminal**: dos tipos de comandos, cada uno con su preferencia. Los de sólo
+  lectura (una lista cerrada, con reglas por comando): sin contraseña de
+  fábrica. Los que modifican: con contraseña de fábrica, mostrando el comando
+  exacto; ponerlos sin contraseña pide la contraseña (24/09/2026). Nunca sudo.
+- **Contraseña** sólo para lo irreversible o lo peligroso aunque se deshaga:
+  apagar, reiniciar, cerrar sesión, cerrar una aplicación, vaciar la papelera,
+  mover una carpeta entera, borrar una lista, comandos que modifican.
+- **Mensajes**: mails y WhatsApp quedan escritos; los manda el usuario.
+Además: volumen, brillo, modo oscuro, no molestar, Wi-Fi, Bluetooth, estado de
+la computadora y de la red, bloquear, suspender, portapapeles, capturas,
+aplicaciones abiertas, música (MPRIS), buscar archivos y dentro de ellos,
+abrir, copiar, mover, carpetas, papelera, cuentas exactas, fechas y listas.
+Son 55 herramientas: un **enrutador** elige cuáles ofrecer en cada pedido
+(`core/cerebro/enrutador.py`).
+
 ---
 
 ## 10. Riesgos conocidos, antes de tropezar

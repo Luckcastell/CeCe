@@ -22,6 +22,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango  # noqa: E402
 
 from ce_ce import APP_TITULO, NOMBRE_ASISTENTE  # noqa: E402
 from ce_ce.core import config as configuracion  # noqa: E402
+from ce_ce.core.cerebro.enrutador import Enrutador  # noqa: E402
 from ce_ce.core.cerebro.factory import crear_motor  # noqa: E402
 from ce_ce.core.cerebro.motor import Motor  # noqa: E402
 from ce_ce.core.charla import Charla, Estado  # noqa: E402
@@ -34,12 +35,13 @@ from ce_ce.core.conversacion import (  # noqa: E402
 from ce_ce.core.despertar import PALABRA  # noqa: E402
 from ce_ce.core.herramientas.registro import Registro  # noqa: E402
 from ce_ce.core.herramientas.sistema import registro_de_fabrica  # noqa: E402
+from ce_ce.core.herramientas.todas import por_tema  # noqa: E402
 from ce_ce.core.historial import Historial  # noqa: E402
 from ce_ce.core.memoria import Memoria, para_el_prompt  # noqa: E402
 from ce_ce.core.seguridad import pin  # noqa: E402
 from ce_ce.core.seguridad.guardian import PedidoConfirmacion  # noqa: E402
 from ce_ce.core.vigilancia import Vigilancias  # noqa: E402
-from ce_ce.sysint import autoarranque  # noqa: E402
+from ce_ce.sysint import autoarranque, equipo  # noqa: E402
 from ce_ce.sysint.comando import este_comando  # noqa: E402
 from ce_ce.sysint.eco import CancelacionDeEco, EcoNoDisponible  # noqa: E402
 from ce_ce.sysint.notificaciones import notificar  # noqa: E402
@@ -125,6 +127,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         )
         # Con parlantes, para poder cortarla hablándole encima (Fase 5).
         self._eco = CancelacionDeEco()
+        # Sin un registro a mano (las pruebas traen el suyo), todas las
+        # herramientas, y el enrutador elige cuáles ofrecer en cada pedido.
+        enrutador = None if registro is not None else self._armar_enrutador()
         self.charla = Charla(
             motor or crear_motor(config.cerebro),
             registro or registro_de_fabrica(self.memoria, self.vigilancias),
@@ -134,7 +139,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             intentos=config.seguridad.intentos,
             autoguardado=config.charlas.autoguardado,
             recuerdos=lambda: para_el_prompt(self.memoria.recuerdos()),
+            enrutador=enrutador,
         )
+        self._con_enrutador = enrutador is not None
         self.actualizacion = ControlDeActualizacion(
             self._ofrecer_actualizacion, self._actualizacion_terminada
         )
@@ -616,20 +623,46 @@ class VentanaDeCharla(Adw.ApplicationWindow):
 
     def mostrar_preferencias(self) -> PreferenciasDeVoz:
         dialogo = PreferenciasDeVoz(
-            self._config, self.voz, self._cambiar_preferencias, self.dictado, self.memoria
+            self._config,
+            self.voz,
+            self._cambiar_preferencias,
+            self.dictado,
+            self.memoria,
+            verificar_pin=lambda escrito: pin.verificar(escrito, self._config.seguridad.pin_hash),
         )
         dialogo.present(self)
         return dialogo
 
     def _cambiar_preferencias(self, nueva: Config) -> None:
+        anterior = self._config
         self._config = replace(nueva, charlas=self._config.charlas)
         configuracion.guardar(self._config)
+        if self._con_enrutador and (
+            anterior.internet.permitir != self._config.internet.permitir
+            or anterior.terminal.permitir != self._config.terminal.permitir
+        ):
+            self.charla.cambiar_enrutador(self._armar_enrutador())
         self.voz.aplicar(self._config)
         self.dictado.aplicar(self._config)
         self.avisos.aplicar(self._config)
         self._ajustar_autoarranque()
         self._ajustar_eco()
         self._actualizar_voz()
+
+    def _armar_enrutador(self) -> Enrutador:
+        return Enrutador(
+            por_tema(
+                self.memoria,
+                self.vigilancias,
+                abrir=equipo.abrir,
+                internet=self._config.internet.permitir,
+                terminal=self._config.terminal.permitir,
+                lectura_sin_contrasena=lambda: self._config.terminal.lectura_sin_contrasena,
+                modificacion_sin_contrasena=(
+                    lambda: self._config.terminal.modificacion_sin_contrasena
+                ),
+            )
+        )
 
     def _ajustar_autoarranque(self) -> None:
         """Que el `.desktop` de ~/.config/autostart diga lo mismo que Preferencias."""

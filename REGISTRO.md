@@ -671,3 +671,143 @@ que termine la evaluación» con `pgrep -f` que se encontraba a sí mismo.
 Cerrado; anotado en CLAUDE.md.
 
 237 tests; `prueba_ventana.py` 72/72 desde la carpeta nueva.
+
+## 23 de septiembre de 2026 (tarde y noche) — Fase 8: muchas funciones
+
+Pedido: «preparar diversas funciones para CeCe, e intentar no dejar posibles
+funciones no disponibles». Decidido por el usuario: internet para clima,
+búsqueda web, dólar, Wikipedia, leer páginas y consultar a Claude; terminal con
+los comandos de sólo lectura sin contraseña y el resto con ella (las dos cosas
+en Preferencias); contraseña sólo para lo irreversible o peligroso; mails y
+WhatsApp que quedan escritos para que los mande él.
+
+Hecho: de 11 herramientas a **55** (lista en PLAN.md, Fase 8), todas con lo que
+trae Ubuntu, sin instalar nada. Lo que no estaba (`brightnessctl`, `playerctl`,
+`gnome-screenshot`, `sensors`) se resolvió por D-Bus (logind, MPRIS, el
+portal) y `/sys`. Y dos piezas de base:
+
+- `inofensiva_si`: una destructiva puede no pedir la clave en un caso concreto
+  (un comando de lectura, mover un archivo y no una carpeta).
+- **El enrutador**: las 55 juntas ocupan 5.709 tokens de un contexto de 8.192.
+  En cada pedido se ofrecen las fijas (siempre primero, para que Ollama reuse
+  lo leído), las del tema del pedido, las de los dos pedidos anteriores y, si
+  nada encaja, internet y la terminal.
+
+Probado contra los servicios de verdad: clima de Rosario, dólar,
+Wikipedia, una búsqueda (DuckDuckGo pide POST: por GET devolvía su portada, sin
+resultados), leer una página. Y contra la computadora, sin cambiar nada:
+volumen, brillo (fijado al mismo valor por logind, sin root), modo oscuro,
+Wi-Fi, Bluetooth, red, estado, aplicaciones abiertas, portapapeles (tenía una
+imagen: se dice así). La terminal: lo que modifica no pasa como de lectura
+(15 casos), `sudo` ni se intenta, `cat /dev/urandom` se corta al instante y
+`sleep 70` a los 60 s.
+
+### Lo medido
+
+`scripts/evaluar_modelos.py` con el enrutador de verdad sobre las 55
+simuladas: 72 casos (32 nuevos), 3 pasadas, `evaluaciones/2026-09-23-funciones/`:
+**95 %**. Fallaban cuatro, cada uno por algo concreto, arreglado en la
+herramienta y no en el prompt:
+
+| Caso | Qué pasaba | Arreglo |
+|---|---|---|
+| «Abrí la calculadora» (1/3) | prometía sin abrir: la herramienta nueva `calcular` se le cruzaba | `calcular` dice que no abre la aplicación; `abrir_aplicacion` pone «calculadora» de ejemplo |
+| «¿Cuántos días faltan para Navidad?» (0/3) | inventaba el año (2023): «faltan 1001 días» | sin año vale la próxima vez que cae, y la descripción pide no inventarlo |
+| «¿A cuánto está el dólar blue?» (0/3) | contestaba la compra | la salida dice primero lo que se paga |
+| «Bajá el volumen a la mitad» (0/3) | bajaba 50 puntos | la descripción dice que «a la mitad» es 50 |
+
+Remedido: los cuatro, 4/4 cada uno, y sus vecinos (cuentas, volumen, hora,
+día, dictado, crear) 16/16. De punta a punta por la consola, con la
+computadora de verdad: kernel por la terminal sin clave, dólar con 🌐, 15 % de
+2300 = 345, batería y disco.
+
+La latencia mediana fue 18 s por turno, con la Ce.Ce del usuario abierta
+compartiendo la CPU: no es comparable con mediciones anteriores.
+
+298 tests (60 nuevos); `prueba_ventana.py` 72/72.
+
+### 24/09: la preferencia que faltaba
+
+El usuario: faltaba elegir si los comandos que modifican (y los de otros tipos,
+si los hay) piden contraseña. Hay dos tipos —lectura y los que modifican—; un
+tercero, con sudo, nunca corre. Nueva preferencia `terminal.modificacion_sin_
+contrasena`, apagada de fábrica. **Prenderla pide la contraseña**, porque apaga
+la regla de la clave escrita para lo destructivo; apagarla no pide nada.
+Probado en la ventana: con la clave mala sigue apagada, con la buena se prende
+y queda guardada. 305 tests, `prueba_ventana.py` 75/75.
+
+### 24/09: lo que falló en la prueba del usuario
+
+El usuario probó las funciones nuevas con capturas. Lo que falló, por qué y
+cómo quedó:
+
+| Pedido | Qué pasó | Causa | Arreglo |
+|---|---|---|---|
+| «cierra spotify», «manda un whastapp…», «manda un Gmail…» | los guardó como recordatorios | las palabras del enrutador estaban sólo en voseo y sin tolerar errores de tipeo: el modelo no recibió la herramienta y usó la parecida | `normalizar.py` (tuteo e infinitivo → voseo, vocabulario corregido); `crear_recordatorio` aclara que no reemplaza acciones |
+| «que tan grande es la torre ifel» | «no existe» | contestaba de memoria aunque tenía la búsqueda | disparadores de preguntas de datos concretos: el agente le insiste en buscar |
+| «¿qué hora es en España?» | la hora de acá | no había herramienta | `hora_en`: tabla de países, o la zona horaria de la ciudad por Open-Meteo |
+| «¿qué hora es?» | hora y fecha | la herramienta devolvía las dos | la descripción pide contestar sólo lo preguntado |
+| «abre spotify» | «ya está abierto» | ambiguo («ya está» = ahora) | el resultado le dice cómo contarlo |
+| «reproduce la playlist…» | inventó que no existía | no había cómo | `buscar_en_spotify` abre la búsqueda; reproducir por nombre exige conectar la cuenta |
+| «siguiente canción» | dijo el tema anterior | leía el título antes de que cambiara | espera hasta 3 s a que cambie |
+| leer una página de ArtStation | «error 403» | Cloudflare «challenge», a propósito para programas | se explica y se ofrece abrirla en el navegador |
+
+Además, al medir apareció lo peor: con el WhatsApp **inventó un número de
+teléfono**, y con el mail **dijo «lo mandé»**. El WhatsApp ya no tiene
+teléfono (el contacto lo elige el usuario) y los resultados dicen «Todavía NO
+se mandó». El mail va por Gmail de fábrica: Thunderbird no está configurado.
+
+Evaluación completa con 12 casos nuevos, escritos como los escribió el usuario
+(84 casos, 3 pasadas, `evaluaciones/2026-09-24-arreglos/`): **98 %**. Los
+12 nuevos, 36/36. Fallaba «¿qué día es hoy?» (3/3, contestaba «viernes» un
+lunes): efecto de haber pedido «la fecha sólo si la piden»; con un disparador,
+4/4. Y «copiá notas.txt» fallaba por la simulación, no por Cece.
+
+### 24/09: datos personales fuera del repositorio
+
+El usuario lo va a publicar. Había en los archivos: su mail y el nombre de un
+familiar (en casos de prueba escritos a partir de su prueba), su localidad,
+su usuario y su IP local. Se reemplazaron por datos inventados en los archivos
+y **en todo el historial** (reescrito en una copia aparte, con respaldo previo
+en `~/CeCe-respaldo-antes-de-reescribir-20260924-1346.tar.gz`). Los commits
+siguen firmados con su Gmail, como pidió. El repositorio de GitHub se borró y
+se volvió a crear (privado) con la historia limpia: GitHub confirma que el
+commit viejo ya no existe, y en local se borraron sus restos (`gc --prune`).
+
+Tropiezo mío: el script de limpieza recorrió también `.venv` y rompió el
+entorno (cambió la ruta de `pyvenv.cfg`). Se recreó; la limpieza ahora sabe
+que sólo va sobre lo versionado.
+
+### 24/09: darle play a una playlist por su nombre
+
+El usuario: «reproducir una playlist antes funcionaba y ahora sólo la busca».
+Antes no funcionaba: le decía a Spotify «seguí», y justo estaba cargada esa
+playlist en pausa. La caché de Spotify está cifrada: sin su API no hay forma de
+saber qué es «Mix Activo». Probado en su computadora (con su permiso) que la
+aplicación acepta `OpenUri` de MPRIS con una playlist y la reproduce: sirve
+para cuentas gratuitas y Premium, y la API sólo hace falta para **encontrar**.
+
+`sysint/spotify.py`: conectar la cuenta una vez (PKCE, con una app que el
+usuario crea en developer.spotify.com; sólo su Client ID, sin secretos; el
+acceso queda en `spotify.json`, 0600), buscar primero en sus playlists y después
+en todo Spotify, y reproducir (si Spotify no está abierto, lo abre y espera).
+Sin cuenta conectada, abre la búsqueda como antes. Preferencias → General →
+Spotify. Con el modelo: la playlist 3/3, «poné algo de Spinetta» 2/2,
+«quiero escuchar Muchacha» 2/2, y «siguiente» y «pausá» siguen bien.
+
+### 24/09: la hora de otro lugar se pisaba, y la agenda
+
+- «¿Qué hora es en España/Tokio?» empezaba bien y terminaba en «hoy es jueves
+  24…». Causa: el disparador que agregué para «¿qué día es hoy?» también
+  reconocía «qué hora es **en** España»; el agente veía que no se había usado
+  el reloj de acá, borraba la respuesta buena e insistía. Ahora no dispara con
+  «en/por/allá» detrás. España 3/3, Tokio 3/3; de verdad: España 21:00 y Tokio
+  4:00 con las 16:01 de acá.
+- El usuario tenía que buscar el contacto en WhatsApp. WhatsApp no deja
+  elegirlo por nombre desde afuera: hace falta el número. **Agenda de Cece**
+  (`contactos` en `memoria.sqlite3`): «guardá el número de Lucía: 11 2345 6789»
+  (se normaliza a 5491123456789) y desde ahí el WhatsApp abre su chat en
+  WhatsApp Web (`web.whatsapp.com/send?phone=…`), con el mensaje escrito. El
+  número lo busca el código en la agenda: el modelo sólo da el nombre (una vez
+  inventó un número). La agenda también completa el mail. Borrar un contacto
+  pide la contraseña. Con el modelo: guardar 2/2, mandar al contacto 4/4.

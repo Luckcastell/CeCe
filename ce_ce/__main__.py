@@ -104,11 +104,26 @@ def consola(cfg: configuracion.Config) -> int:
     # La consola también recuerda; los recordatorios se agendan, pero los avisa
     # la ventana (la consola no tiene reloj propio).
     memoria = Memoria()
+    from ce_ce.core.cerebro.enrutador import Enrutador
+    from ce_ce.core.herramientas.todas import por_tema
+    from ce_ce.sysint import equipo
+
     agente = Agente(
         crear_motor(cfg.cerebro),
         registro_de_fabrica(memoria),
         guardian,
         recuerdos=lambda: para_el_prompt(memoria.recuerdos()),
+        enrutador=Enrutador(
+            por_tema(
+                memoria,
+                None,
+                abrir=equipo.abrir,
+                internet=cfg.internet.permitir,
+                terminal=cfg.terminal.permitir,
+                lectura_sin_contrasena=lambda: cfg.terminal.lectura_sin_contrasena,
+                modificacion_sin_contrasena=lambda: cfg.terminal.modificacion_sin_contrasena,
+            )
+        ),
     )
     print(f"{APP_TITULO} {VERSION} — modelo {cfg.cerebro.modelo}. «salir» para terminar.\n")
 

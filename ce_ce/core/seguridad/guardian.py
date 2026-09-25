@@ -74,6 +74,15 @@ class Guardian:
     def autorizar(self, herramienta: Herramienta, argumentos: dict[str, Any]) -> Autorizacion:
         if not herramienta.destructiva:
             return Autorizacion.NO_HACE_FALTA
+        if herramienta.inofensiva_si is not None:
+            try:
+                if herramienta.inofensiva_si(**argumentos):
+                    return Autorizacion.NO_HACE_FALTA
+            except Exception:
+                # Si no se puede saber, se pide la clave: el error barato.
+                log.exception(
+                    "Falló inofensiva_si de %s; se pide la contraseña", herramienta.nombre
+                )
 
         try:
             accion = herramienta.describir_accion(argumentos)

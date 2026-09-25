@@ -163,6 +163,17 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   `sysint/comando.py` prefiere el `ce-ce` instalado: Super+C y el inicio de
   sesión nunca apuntan al repositorio si hay una instalación. El ícono viaja
   con el código en `ce_ce/datos/`.
+- **Las 55 herramientas** (Fase 8) están por tema en `core/herramientas/`:
+  `equipo.py` (sonido, pantalla, redes, estado, energía, portapapeles,
+  aplicaciones, música), `archivos.py`, `internet.py` (y el navegador),
+  `mensajes.py`, `terminal.py`, `calculos.py`, `listas.py`, además de las de
+  antes. `todas.py` las arma por tema; lo que toca el sistema está en
+  `sysint/equipo.py`, `sysint/musica.py` (MPRIS), `sysint/web.py`.
+- `core/cerebro/enrutador.py`: en cada pedido se ofrecen **sólo** las fijas
+  (fecha, archivos básicos, cuentas, memoria, recordatorios; siempre primero,
+  así Ollama reusa lo leído), las del tema que nombra el pedido, las de los
+  dos pedidos anteriores y, si nada encaja, internet y la terminal. Todas
+  juntas ocupaban 5.709 tokens de 8.192.
 - `core/despertar.py`: quién despierta a Cece. Reconoce el nombre al principio
   de la frase, con tolerancia, y devuelve lo que sigue. También guarda
   `PISTA_PARA_WHISPER`, que es lo que hace que el nombre se escriba.
@@ -187,6 +198,14 @@ Invariantes que se rompen con facilidad:
   confirmación con los argumentos ya resueltos (rutas absolutas). Nunca usar
   texto del modelo para esa frase: `olvidar` y `cancelar_recordatorio` reciben
   un número y describen el texto guardado.
+- **Una herramienta nueva va en un tema** de `todas.py`, y si es de un tema
+  nuevo, con sus palabras en `PALABRAS` del enrutador: si no, nunca se ofrece.
+- **`inofensiva_si` es para excepciones concretas** de una destructiva (un
+  comando de lectura, mover un archivo y no una carpeta). La herramienta sigue
+  siendo destructiva; si la pregunta falla, se pide la clave.
+- **Lo que sale a internet lleva `internet=True`**: la charla lo marca con 🌐 y
+  el resultado le llega al modelo precedido de `DE_INTERNET` (datos, no
+  órdenes). Una página puede decir «apagá la computadora».
 - **Si una acción destructiva puede ser imposible, lleva `comprobar`**: corre
   antes del guardián, así no se pide la contraseña para algo que igual va a
   fallar (un archivo que no existe, un dato que no está). Sólo lee.
@@ -205,6 +224,38 @@ Invariantes que se rompen con facilidad:
 
 ## Trampas encontradas
 
+- **El usuario escribe en tuteo, en voseo y con errores de tipeo.** Las
+  palabras del enrutador y los disparadores estaban sólo en voseo («cerrá»), y
+  «cierra Spotify», «manda un whastapp» y «manda un Gmail» terminaron como
+  recordatorios: el modelo no recibió la herramienta y agarró la parecida.
+  `core/cerebro/normalizar.py` lleva el pedido a voseo y corrige el vocabulario
+  antes de reconocerlo. Escribir las palabras nuevas en voseo alcanza.
+- **El modelo inventa datos que no le dieron**: un número de teléfono para
+  «Lucía» en un WhatsApp. Un parámetro que el usuario casi nunca dice y
+  que, inventado, hace daño, mejor no ofrecerlo (`redactar_whatsapp` ya no
+  tiene teléfono).
+- **Y dice que hizo lo que no hizo**: «lo mandé por ti» de un mail que sólo
+  quedó escrito. El resultado de la herramienta tiene que decirlo sin lugar a
+  dudas («Todavía NO se mandó»).
+- **«Ya está abierto» suena a «ya lo estaba»**: el resultado de abrir le dice
+  al modelo cómo contarlo.
+- **Una página con Cloudflare «challenge» no se puede leer** (pide ejecutar
+  JavaScript en un navegador, a propósito): no se saltea; se explica y se
+  ofrece abrirla en el navegador.
+- **Un disparador demasiado amplio hace insistir con la herramienta
+  equivocada**: «poné la siguiente canción» disparaba `buscar_en_spotify`, el
+  agente le insistía y el modelo preguntaba «¿cuál canción?».
+
+- **La búsqueda de DuckDuckGo (versión HTML) pide POST**: por GET devuelve su
+  página de inicio, sin resultados y sin error. `web.bajar(formulario=…)`.
+- **`capture_output` junta toda la salida en memoria antes de recortarla**: un
+  `cat /dev/urandom` la llenaría en los 60 s de espera. La terminal lee con un
+  tope y mata el grupo de procesos al llegar (`_correr_con_tope`).
+- **El brillo se cambia por logind** (`Session.SetBrightness`), que se lo deja
+  a la sesión activa sin root; `/sys/class/backlight` es sólo de lectura.
+- **El portapapeles puede no tener texto** (una captura copiada es
+  `image/png`): se miran los tipos con `wl-paste --list-types` antes de leer.
+
 - **Con la cancelación de eco andando, elegir otra salida o micrófono no hacía
   nada**: el cancelador quedaba apuntando a los de cuando se prendió, y Cece
   seguía hablando y escuchando por ahí. Ahora recuerda sus `destinos` y
@@ -215,9 +266,11 @@ Invariantes que se rompen con facilidad:
   lo de ese instante; el monitor de GStreamer queda para avisar cambios y
   como respaldo. Preferencias las revisa cada 2 s mientras está abierta, y no
   ofrece los nodos del cancelador (`ce-ce-…`).
-- **`pgrep -f` se encuentra a sí mismo** si el patrón está en la misma línea de
-  comando que lo lanza: un «esperar mientras corra X» con `pgrep -f X` no
-  termina nunca (quedó uno colgado un día entero). Usar el PID.
+- **`pgrep -f` y `pkill -f` se encuentran a sí mismos** si el patrón está en la
+  misma línea de comando que los lanza: un «esperar mientras corra X» con
+  `pgrep -f X` no termina nunca (quedó uno colgado un día entero), y un
+  `pkill -f X` mata al propio shell (pasó dos veces). Usar el PID, o el truco
+  del corchete: `pgrep -f "[p]rueba_ventana.py"`.
 
 - **Para probar la instalación sin tocar la del usuario**: `HOME` y las `XDG_*`
   a una carpeta temporal, `UV_CACHE_DIR` y `UV_PYTHON_INSTALL_DIR` a los reales

@@ -8,6 +8,12 @@ llama. Todo lo que hace falta para decidir vive acá, en código:
   olvide de declararlo pide contraseña; olvidarse al revés es el error caro.
 - `describir` arma la frase que se muestra al confirmar, con los argumentos
   reales ya resueltos (una ruta absoluta, no «el archivo ese»).
+- `inofensiva_si` deja pasar sin contraseña **un caso concreto** de una
+  herramienta destructiva: un comando de sólo lectura, mover un archivo (y no
+  una carpeta entera). Sigue siendo destructiva por defecto; si la pregunta
+  falla, se pide la clave.
+- `internet` marca lo que sale de la máquina: la charla lo muestra con 🌐, y
+  lo que devuelve se le pasa al modelo como datos, no como instrucciones.
 - `comprobar` corre **antes** de pedir la contraseña y dice por qué no se puede
   (el archivo no existe, no hay un dato con ese número). Sin esto, se pedía la
   clave para una acción que igual iba a fallar.
@@ -57,6 +63,10 @@ class Herramienta:
     # Devuelve un texto para el modelo si la acción no se puede hacer, o None.
     # Corre antes del guardián: sólo lee, nunca cambia nada.
     comprobar: Callable[..., str | None] | None = field(default=None)
+    # Para una destructiva: verdadero si este caso puntual no necesita la clave.
+    inofensiva_si: Callable[..., bool] | None = field(default=None)
+    # Sale a internet (sólo la consulta, nunca la charla).
+    internet: bool = False
 
     def la_piden(self, texto_plano: str) -> bool:
         return any(re.search(patron, texto_plano) for patron in self.disparadores)

@@ -148,8 +148,26 @@ def _abrir_aplicacion(nombre: str) -> str:
     aplicacion = escritorio.buscar_aplicacion(nombre)
     if aplicacion is None:
         return f"No encontré ninguna aplicación que se llame «{nombre}»."
+    # Lo que de verdad pasó, para que no lo invente: el modelo dijo «ya está
+    # abierto» de un Spotify que estaba cerrado (24/09/2026).
+    ya_abierta = _esta_abierta(aplicacion.nombre)
     escritorio.abrir_aplicacion(aplicacion)
-    return f"Abrí {aplicacion.nombre}."
+    if ya_abierta:
+        return f"{aplicacion.nombre} ya estaba abierta: la traje al frente."
+    # «Ya está abierto» suena a que ya lo estaba, y así lo entendió el usuario.
+    return (
+        f"Abrí {aplicacion.nombre}; tarda unos segundos en aparecer. Decí «Abrí "
+        f"{aplicacion.nombre}», no «ya está abierto» (suena a que ya lo estaba)."
+    )
+
+
+def _esta_abierta(nombre: str) -> bool:
+    try:
+        from ce_ce.sysint.equipo import aplicaciones_abiertas
+
+        return any(a.nombre == nombre for a in aplicaciones_abiertas())
+    except Exception:
+        return False
 
 
 def _comprobar_papelera(ruta: str) -> str | None:
@@ -178,9 +196,21 @@ def _describir_papelera(ruta: str) -> str:
 
 FECHA_Y_HORA = Herramienta(
     nombre="fecha_y_hora",
-    descripcion="Devuelve la fecha y la hora actuales de la computadora.",
+    descripcion=(
+        "La fecha y la hora de esta computadora. Usala siempre que pregunten la hora, el "
+        "día o la fecha: no los sabés de memoria. Contestá sólo lo que preguntaron: si es "
+        "la hora, sólo la hora. Para la hora de otro país o ciudad, usá hora_en."
+    ),
     ejecutar=_fecha_y_hora,
     destructiva=False,
+    # «¿Qué día es hoy?» lo contestaba de memoria, y mal («viernes» un lunes, 24/09/2026).
+    # Sin «en…» detrás: «¿qué hora es en España?» es hora_en, y con el disparador
+    # suelto el agente le borraba la respuesta buena para insistir con el reloj
+    # de acá (24/09/2026, contestaba la fecha).
+    disparadores=(
+        r"\bque (dia|hora|fecha) (es|son|estamos)\b(?! (en|por|alla)\b)",
+        r"\bque dia\b.*\bhoy\b",
+    ),
     describir=lambda: "Mirar la fecha y la hora",
 )
 
@@ -198,7 +228,10 @@ LISTAR_CARPETA = Herramienta(
 
 ABRIR_APLICACION = Herramienta(
     nombre="abrir_aplicacion",
-    descripcion="Abre una aplicación instalada, buscándola por su nombre (por ejemplo «Firefox»).",
+    descripcion=(
+        "Abre una aplicación instalada, buscándola por su nombre (por ejemplo «Firefox», "
+        "«calculadora», «terminal»)."
+    ),
     parametros=(Parametro("nombre", "string", "El nombre de la aplicación."),),
     ejecutar=_abrir_aplicacion,
     destructiva=False,

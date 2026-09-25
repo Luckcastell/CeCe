@@ -22,6 +22,7 @@ from enum import Enum
 from typing import Protocol
 
 from ce_ce.core.cerebro.agente import Agente
+from ce_ce.core.cerebro.enrutador import Enrutador
 from ce_ce.core.cerebro.motor import Motor, MotorNoDisponible
 from ce_ce.core.conversacion import Entrada, Origen, Quien
 from ce_ce.core.herramientas.registro import Registro
@@ -74,6 +75,7 @@ class Charla:
         intentos: int = 3,
         autoguardado: bool = False,
         recuerdos: Callable[[], str] | None = None,
+        enrutador: Enrutador | None = None,
     ) -> None:
         self._oyente = oyente
         self._historial = historial
@@ -85,12 +87,20 @@ class Charla:
         self.sin_guardar = False
         self._puente = PuenteDeConfirmacion(self._pedir_confirmacion)
         self._agente = Agente(
-            motor, registro, Guardian(self._puente, verificar, intentos), recuerdos=recuerdos
+            motor,
+            registro,
+            Guardian(self._puente, verificar, intentos),
+            recuerdos=recuerdos,
+            enrutador=enrutador,
         )
         self._candado = threading.Lock()
         self._cortar = threading.Event()
         self._segmento: list[str] | None = None
         self.estado = Estado.LISTA
+
+    def cambiar_enrutador(self, enrutador: Enrutador) -> None:
+        with self._candado:
+            self._agente.cambiar_enrutador(enrutador)
 
     def pide_una_accion(self, texto: str) -> bool:
         """Si el mensaje pide hacer algo: la voz espera al final del turno para hablar."""

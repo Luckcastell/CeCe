@@ -35,6 +35,7 @@ from ce_ce.core.lectura.velocidad import (  # noqa: E402
 )
 from ce_ce.core.memoria import Memoria  # noqa: E402
 from ce_ce.core.speech.voices import SPANISH_VOICES  # noqa: E402
+from ce_ce.sysint import equipo  # noqa: E402
 from ce_ce.ui.dictado import ControlDeDictado  # noqa: E402
 from ce_ce.ui.voz import ControlDeVoz  # noqa: E402
 
@@ -57,12 +58,16 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         al_cambiar: Callable[[Config], None],
         dictado: ControlDeDictado | None = None,
         memoria: Memoria | None = None,
+        verificar_pin: Callable[[str], bool] = lambda _escrito: False,
     ) -> None:
         super().__init__(title="Preferencias", search_enabled=False)
         self._config = config
         self._al_cambiar = al_cambiar
         self._voz = voz
         self._memoria = memoria
+        self._verificar_pin = verificar_pin
+        # Verdadero mientras el código mueve un interruptor: no es la persona.
+        self._moviendo = False
         pagina = Adw.PreferencesPage(title="Voz", icon_name="audio-speakers-symbolic")
         self.add(pagina)
 
@@ -340,6 +345,64 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         )
         avisos.add(self.bateria)
 
+        red = Adw.PreferencesGroup(
+            title="Internet",
+            description=(
+                "Clima, buscar en la web, el dólar, Wikipedia y leer páginas. Sólo viaja la "
+                "consulta, nunca la charla; en la charla se marca con 🌐."
+            ),
+        )
+        pagina.add(red)
+        self.internet = Adw.SwitchRow(
+            title="Dejar que Cece use internet", active=self._config.internet.permitir
+        )
+        self.internet.connect(
+            "notify::active",
+            lambda f, _p: self._seccion_cambia("internet", permitir=f.get_active()),
+        )
+        red.add(self.internet)
+
+        self._armar_spotify(pagina)
+
+        comandos = Adw.PreferencesGroup(
+            title="Terminal",
+            description=(
+                "Para lo que no tiene una función propia. Cada comando se muestra completo "
+                "antes de correr, y nunca usa sudo."
+            ),
+        )
+        pagina.add(comandos)
+        self.terminal = Adw.SwitchRow(
+            title="Dejar que Cece ejecute comandos", active=self._config.terminal.permitir
+        )
+        self.terminal.connect(
+            "notify::active",
+            lambda f, _p: self._seccion_cambia("terminal", permitir=f.get_active()),
+        )
+        comandos.add(self.terminal)
+        self.lectura = Adw.SwitchRow(
+            title="Los de sólo lectura, sin contraseña",
+            subtitle="ls, df, uptime, git status…",
+            active=self._config.terminal.lectura_sin_contrasena,
+        )
+        self.lectura.connect(
+            "notify::active",
+            lambda f, _p: self._seccion_cambia("terminal", lectura_sin_contrasena=f.get_active()),
+        )
+        self.terminal.bind_property("active", self.lectura, "sensitive", 2)  # SYNC_CREATE
+        comandos.add(self.lectura)
+        self.modificacion = Adw.SwitchRow(
+            title="Los que modifican, sin contraseña",
+            subtitle=(
+                "Borrar, instalar, cambiar archivos… Apagado, piden la contraseña. "
+                "Para prenderlo hace falta la contraseña"
+            ),
+            active=self._config.terminal.modificacion_sin_contrasena,
+        )
+        self.modificacion.connect("notify::active", lambda f, _p: self._cambiar_modificacion(f))
+        self.terminal.bind_property("active", self.modificacion, "sensitive", 2)
+        comandos.add(self.modificacion)
+
         self.grupo_recuerdos = Adw.PreferencesGroup(
             title=f"Lo que {NOMBRE_ASISTENTE} recuerda",
             description=(
@@ -432,6 +495,139 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
 
         dialogo.connect("response", al_responder)
         dialogo.present(self)
+
+    def _armar_spotify(self, pagina: Adw.PreferencesPage) -> None:
+        """Conectar la cuenta, para darle play a una playlist por su nombre."""
+        from ce_ce.sysint import spotify
+
+        grupo = Adw.PreferencesGroup(
+            title="Spotify",
+            description=(
+                "Para que Cece ponga una playlist, canción o artista por su nombre. Una sola "
+                "vez: en developer.spotify.com creá una app (Web API) con la dirección de "
+                f"redirección {spotify.REDIRECCION}, pegá acá su Client ID y conectá."
+            ),
+        )
+        pagina.add(grupo)
+        panel = Gtk.Button(label="Abrir el panel", valign=Gtk.Align.CENTER)
+        panel.connect("clicked", lambda _b: equipo.abrir("https://developer.spotify.com/dashboard"))
+        grupo.set_header_suffix(panel)
+        self.spotify_id = Adw.EntryRow(title="Client ID", show_apply_button=True)
+        self.spotify_id.set_text(self._config.spotify.client_id)
+        self.spotify_id.connect(
+            "apply",
+            lambda f: self._seccion_cambia("spotify", client_id=f.get_text().strip()),
+        )
+        grupo.add(self.spotify_id)
+        self.spotify_estado = Adw.ActionRow(title="Cuenta")
+        self._boton_spotify = Gtk.Button(valign=Gtk.Align.CENTER)
+        self._boton_spotify.connect("clicked", lambda _b: self._alternar_spotify())
+        self.spotify_estado.add_suffix(self._boton_spotify)
+        grupo.add(self.spotify_estado)
+        self._mostrar_spotify()
+
+    def _mostrar_spotify(self, detalle: str = "") -> None:
+        from ce_ce.sysint import spotify
+
+        conectada = spotify.conectada()
+        self.spotify_estado.set_subtitle(
+            detalle or ("Conectada" if conectada else "Sin conectar: abre la búsqueda y elegís vos")
+        )
+        self._boton_spotify.set_label("Desconectar" if conectada else "Conectar")
+        self._boton_spotify.set_sensitive(True)
+
+    def _alternar_spotify(self) -> None:
+        import threading
+
+        from ce_ce.sysint import spotify
+
+        if spotify.conectada():
+            spotify.desconectar()
+            self._mostrar_spotify()
+            return
+        client_id = self.spotify_id.get_text().strip()
+        if not client_id:
+            self.add_toast(Adw.Toast(title="Primero pegá el Client ID de tu app de Spotify."))
+            return
+        self._seccion_cambia("spotify", client_id=client_id)
+        self._boton_spotify.set_sensitive(False)
+        self.spotify_estado.set_subtitle("Esperando que autorices en el navegador…")
+
+        def conectar() -> None:
+            try:
+                cuenta = spotify.iniciar_sesion(client_id, equipo.abrir)
+                resultado = f"Conectada: {cuenta}"
+            except spotify.SinSpotify as error:
+                resultado = str(error)
+            except OSError as error:  # el puerto ocupado, por ejemplo
+                resultado = f"No se pudo esperar la respuesta de Spotify: {error}"
+
+            def mostrar() -> bool:
+                self._mostrar_spotify(resultado)
+                return False
+
+            GLib.idle_add(mostrar)
+
+        threading.Thread(target=conectar, name="spotify", daemon=True).start()
+
+    def _cambiar_modificacion(self, fila: Adw.SwitchRow) -> None:
+        """Prenderlo apaga la regla de la clave escrita: se pide la contraseña.
+
+        Apagarlo no la pide: volver a lo seguro no tiene riesgo.
+        """
+        if self._moviendo:
+            return
+        if not fila.get_active():
+            self._seccion_cambia("terminal", modificacion_sin_contrasena=False)
+            return
+        # Queda apagado hasta que la contraseña sea correcta.
+        self._mover(fila, False)
+        clave = Gtk.PasswordEntry(show_peek_icon=True, placeholder_text="Contraseña")
+        dialogo = Adw.AlertDialog(
+            heading="¿Comandos que modifican, sin contraseña?",
+            body=(
+                f"{NOMBRE_ASISTENTE} va a poder borrar, instalar o cambiar cosas por la "
+                "terminal sin preguntarte. Escribí la contraseña para confirmarlo."
+            ),
+            extra_child=clave,
+        )
+        dialogo.add_response("no", "Cancelar")
+        dialogo.add_response("si", "Prender")
+        dialogo.set_response_appearance("si", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialogo.set_default_response("no")
+        dialogo.set_close_response("no")
+
+        def al_responder(_d: Adw.AlertDialog, respuesta: str) -> None:
+            escrito = clave.get_text()
+            clave.set_text("")
+            if respuesta != "si":
+                return
+
+            # Un instante después de «response», como todos los diálogos de Ce.Ce.
+            def decidir() -> bool:
+                if self._verificar_pin(escrito):
+                    self._mover(fila, True)
+                    self._seccion_cambia("terminal", modificacion_sin_contrasena=True)
+                else:
+                    self.add_toast(Adw.Toast(title="Contraseña incorrecta: sigue pidiéndola."))
+                return False
+
+            GLib.idle_add(decidir)
+
+        dialogo.connect("response", al_responder)
+        dialogo.present(self)
+
+    def _mover(self, fila: Adw.SwitchRow, activo: bool) -> None:
+        self._moviendo = True
+        try:
+            fila.set_active(activo)
+        finally:
+            self._moviendo = False
+
+    def _seccion_cambia(self, seccion: str, **cambios: object) -> None:
+        nueva = replace(getattr(self._config, seccion), **cambios)
+        self._config = replace(self._config, **{seccion: nueva})
+        self._al_cambiar(self._config)
 
     def _general_cambia(self, **cambios: object) -> None:
         self._config = replace(self._config, general=replace(self._config.general, **cambios))  # type: ignore[arg-type]

@@ -52,6 +52,19 @@ CREATE TABLE IF NOT EXISTS recordatorios (
     avisado INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS recordatorios_pendientes ON recordatorios(avisado, cuando);
+CREATE TABLE IF NOT EXISTS listas (
+    id INTEGER PRIMARY KEY,
+    lista TEXT NOT NULL,
+    elemento TEXT NOT NULL,
+    creado TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS listas_por_nombre ON listas(lista, id);
+CREATE TABLE IF NOT EXISTS contactos (
+    id INTEGER PRIMARY KEY,
+    nombre TEXT NOT NULL,
+    telefono TEXT NOT NULL DEFAULT '',
+    mail TEXT NOT NULL DEFAULT ''
+);
 """
 
 
@@ -68,6 +81,14 @@ class Recuerdo:
     numero: int
     texto: str
     creado: datetime
+
+
+@dataclass(frozen=True)
+class Contacto:
+    numero: int
+    nombre: str
+    telefono: str = ""
+    mail: str = ""
 
 
 @dataclass(frozen=True)
@@ -175,6 +196,128 @@ class Memoria:
     def cancelar(self, numero: int) -> bool:
         return self._borrar("recordatorios", numero)
 
+    # --- Listas (la de compras, la de pendientes…) --------------------------------
+
+    def agregar_a_lista(self, lista: str, elementos: list[str]) -> list[str]:
+        """Agrega lo que no estaba; devuelve lo agregado."""
+        nombre = _nombre_de_lista(lista)
+        existentes = {e.casefold() for e in self.lista(nombre)}
+        nuevos = []
+        for elemento in elementos:
+            limpio = " ".join(elemento.split())[:LARGO_MAXIMO]
+            if limpio and limpio.casefold() not in existentes:
+                existentes.add(limpio.casefold())
+                nuevos.append(limpio)
+        conexion = self._exigir()
+        with self._candado, conexion:
+            conexion.executemany(
+                "INSERT INTO listas (lista, elemento, creado) VALUES (?, ?, ?)",
+                [(nombre, e, datetime.now().isoformat()) for e in nuevos],
+            )
+        return nuevos
+
+    def lista(self, lista: str) -> list[str]:
+        conexion = self._conexion
+        if conexion is None:
+            return []
+        with self._candado:
+            return [
+                fila[0]
+                for fila in conexion.execute(
+                    "SELECT elemento FROM listas WHERE lista = ? ORDER BY id",
+                    (_nombre_de_lista(lista),),
+                )
+            ]
+
+    def listas(self) -> dict[str, int]:
+        """Cada lista con cuántas cosas tiene."""
+        conexion = self._conexion
+        if conexion is None:
+            return {}
+        with self._candado:
+            return dict(
+                conexion.execute(
+                    "SELECT lista, COUNT(*) FROM listas GROUP BY lista ORDER BY MIN(id)"
+                ).fetchall()
+            )
+
+    def quitar_de_lista(self, lista: str, elemento: str) -> str | None:
+        """Quita el elemento (sin distinguir mayúsculas); devuelve cuál, o None."""
+        nombre = _nombre_de_lista(lista)
+        buscado = " ".join(elemento.split()).casefold()
+        conexion = self._conexion
+        if conexion is None:
+            return None
+        with self._candado, conexion:
+            for numero, texto in conexion.execute(
+                "SELECT id, elemento FROM listas WHERE lista = ? ORDER BY id", (nombre,)
+            ).fetchall():
+                if texto.casefold() == buscado:
+                    conexion.execute("DELETE FROM listas WHERE id = ?", (numero,))
+                    return str(texto)
+        return None
+
+    def borrar_lista(self, lista: str) -> int:
+        conexion = self._conexion
+        if conexion is None:
+            return 0
+        with self._candado, conexion:
+            cursor = conexion.execute(
+                "DELETE FROM listas WHERE lista = ?", (_nombre_de_lista(lista),)
+            )
+        return cursor.rowcount
+
+    # --- La agenda (24/09/2026) ----------------------------------------------------
+    # El número de un WhatsApp sale de acá, buscado por el código, y no del
+    # modelo: una vez inventó uno.
+
+    def contactos(self) -> list[Contacto]:
+        conexion = self._conexion
+        if conexion is None:
+            return []
+        with self._candado:
+            filas = conexion.execute(
+                "SELECT id, nombre, telefono, mail FROM contactos ORDER BY nombre"
+            ).fetchall()
+        return [Contacto(*fila) for fila in filas]
+
+    def guardar_contacto(self, nombre: str, telefono: str = "", mail: str = "") -> Contacto:
+        """Agrega o completa un contacto (lo que no se pasa, se conserva)."""
+        nombre = " ".join(nombre.split())[:LARGO_MAXIMO]
+        if not nombre:
+            raise ValueError("Falta el nombre del contacto.")
+        existente = self.contacto(nombre, exacto=True)
+        conexion = self._exigir()
+        with self._candado, conexion:
+            if existente is None:
+                cursor = conexion.execute(
+                    "INSERT INTO contactos (nombre, telefono, mail) VALUES (?, ?, ?)",
+                    (nombre, telefono, mail),
+                )
+                return Contacto(int(cursor.lastrowid or 0), nombre, telefono, mail)
+            telefono, mail = telefono or existente.telefono, mail or existente.mail
+            conexion.execute(
+                "UPDATE contactos SET telefono = ?, mail = ? WHERE id = ?",
+                (telefono, mail, existente.numero),
+            )
+        return Contacto(existente.numero, existente.nombre, telefono, mail)
+
+    def contacto(self, nombre: str, exacto: bool = False) -> Contacto | None:
+        """Por nombre completo, o por el de pila si es uno solo el que coincide."""
+        buscado = _plano_de(nombre)
+        if not buscado:
+            return None
+        todos = self.contactos()
+        iguales = [c for c in todos if _plano_de(c.nombre) == buscado]
+        if iguales or exacto:
+            return iguales[0] if iguales else None
+        palabras = set(buscado.split())
+        parecidos = [c for c in todos if palabras & set(_plano_de(c.nombre).split())]
+        return parecidos[0] if len(parecidos) == 1 else None
+
+    def borrar_contacto(self, numero: int) -> bool:
+        return self._borrar("contactos", numero)
+
     # --- Internos ---------------------------------------------------------------
 
     def _exigir(self) -> sqlite3.Connection:
@@ -196,6 +339,22 @@ class Memoria:
         with self._candado, conexion:
             cursor = conexion.execute(f"DELETE FROM {tabla} WHERE id = ?", (numero,))  # noqa: S608
         return cursor.rowcount > 0
+
+
+def _plano_de(texto: str) -> str:
+    import unicodedata
+
+    descompuesto = unicodedata.normalize("NFKD", texto.casefold())
+    sin_tildes = "".join(c for c in descompuesto if not unicodedata.combining(c))
+    return " ".join(sin_tildes.split())
+
+
+def _nombre_de_lista(lista: str) -> str:
+    """«la lista de compras», «Compras» y «compras» son la misma lista."""
+    plano = " ".join(lista.casefold().split())
+    for prefijo in ("la lista de ", "lista de ", "la lista ", "lista "):
+        plano = plano.removeprefix(prefijo)
+    return plano or "general"
 
 
 def para_el_prompt(recuerdos: list[Recuerdo]) -> str:

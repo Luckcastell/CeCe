@@ -134,6 +134,33 @@ class ConfigAvisos:
 
 
 @dataclass(frozen=True)
+class ConfigTerminal:
+    # Que Cece pueda ejecutar comandos: cubre lo que no tiene herramienta propia.
+    permitir: bool = True
+    # Los de sólo lectura (una lista cerrada: ls, df, uptime…) sin contraseña.
+    # Todo lo demás la pide siempre. Decidido por el usuario el 23/09/2026.
+    lectura_sin_contrasena: bool = True
+    # Los que modifican, sin contraseña. Apagado de fábrica: prenderlo apaga la
+    # regla de que lo destructivo pide la clave escrita, y por eso Preferencias
+    # pide la contraseña para prenderlo (pedido del usuario, 24/09/2026).
+    modificacion_sin_contrasena: bool = False
+
+
+@dataclass(frozen=True)
+class ConfigInternet:
+    # Las herramientas que salen a internet: clima, búsqueda, dólar, Wikipedia,
+    # leer una página. Sólo viaja la consulta, nunca la charla.
+    permitir: bool = True
+
+
+@dataclass(frozen=True)
+class ConfigSpotify:
+    # El Client ID de la app que el usuario creó en developer.spotify.com. No
+    # es secreto (el flujo PKCE no usa uno); los permisos van en spotify.json.
+    client_id: str = ""
+
+
+@dataclass(frozen=True)
 class Config:
     cerebro: ConfigCerebro = ConfigCerebro()
     voz: ConfigVoz = ConfigVoz()
@@ -143,6 +170,9 @@ class Config:
     charlas: ConfigCharlas = ConfigCharlas()
     general: ConfigGeneral = ConfigGeneral()
     avisos: ConfigAvisos = ConfigAvisos()
+    terminal: ConfigTerminal = ConfigTerminal()
+    internet: ConfigInternet = ConfigInternet()
+    spotify: ConfigSpotify = ConfigSpotify()
 
 
 RESPALDOS_DE_SALIDA = frozenset({"callar", "predeterminada"})
@@ -196,6 +226,9 @@ def _combinar(crudo: dict[str, Any]) -> Config:
             charlas=_seccion(ConfigCharlas(), crudo.get("charlas"), "charlas"),
             general=_seccion(ConfigGeneral(), crudo.get("general"), "general"),
             avisos=_seccion(ConfigAvisos(), crudo.get("avisos"), "avisos"),
+            terminal=_seccion(ConfigTerminal(), crudo.get("terminal"), "terminal"),
+            internet=_seccion(ConfigInternet(), crudo.get("internet"), "internet"),
+            spotify=_seccion(ConfigSpotify(), crudo.get("spotify"), "spotify"),
         )
     )
 
@@ -310,6 +343,9 @@ def _validar(config: Config) -> Config:
         charlas=config.charlas,
         general=config.general,
         avisos=avisos,
+        terminal=config.terminal,
+        internet=config.internet,
+        spotify=config.spotify,
     )
 
 

@@ -594,6 +594,28 @@ class Prueba:
         preferencias.al_iniciar.set_active(False)
         yield 0.2
         self.comprobar(not autoarranque.instalado(), "y apagarlo lo saca")
+
+        # Comandos que modifican sin contraseña: prenderlo pide la contraseña.
+        for clave, queda in (("1111", False), ("2020", True)):
+            preferencias.modificacion.set_active(True)
+            # El diálogo se apila sobre Preferencias, pero lo tiene la ventana.
+            yield lambda: isinstance(ventana.get_visible_dialog(), Adw.AlertDialog)
+            dialogo = ventana.get_visible_dialog()
+            dialogo.get_extra_child().set_text(clave)
+            responder(dialogo, "Prender")
+            yield 0.3
+            self.comprobar(
+                preferencias.modificacion.get_active() is queda
+                and ventana._config.terminal.modificacion_sin_contrasena is queda,  # noqa: SLF001
+                f"«los que modifican, sin contraseña» con la clave {'buena' if queda else 'mala'}: "
+                f"{'se prende' if queda else 'sigue apagado'}",
+            )
+        preferencias.modificacion.set_active(False)
+        yield 0.2
+        self.comprobar(
+            not ventana._config.terminal.modificacion_sin_contrasena,  # noqa: SLF001
+            "apagarlo no pide nada",
+        )
         preferencias.force_close()
         yield 0.4
 
