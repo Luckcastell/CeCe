@@ -851,3 +851,13 @@ prueba): anduvo, así que se integró (`core/cerebro/claude.py`).
   toca). Ahora cada barra atrapa el segundo clic antes que su asa
   (`ui/barras.py`), salvo sobre botones y campos. El doble clic real no se
   pudo simular sin mover el mouse del usuario: lo prueba él.
+
+### 25/09: la voz Cece de la época 176
+
+Ce.Ce tenía la de la época 123. En Cece Personalizada la más nueva es la 176
+(su commit 94a20de; en `~/.cache/cece/models/piper/`). El repositorio de
+checkpoints en Hugging Face es privado y no había sesión iniciada: si hubo
+épocas posteriores, no se vieron. `es_AR-cece` pasa a ser la 176 (misma
+configuración, cambia el modelo). Carga en ~2,6 s y dice una frase en menos
+de un segundo. La 123 se sacó de Ce.Ce a pedido del usuario (sigue en la
+caché de Cece Personalizada).

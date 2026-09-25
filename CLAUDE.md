@@ -58,7 +58,8 @@ uv run python scripts/comparar_dictado.py  # los modelos de Whisper, con ruido y
 
 ### La voz
 
-Piper con la voz propia `es_AR-cece`, entrenada en Cece Personalizada. **Ce.Ce
+Piper con la voz propia `es_AR-cece`, entrenada en Cece Personalizada: siempre
+la época más nueva (hoy la 176). **Ce.Ce
 tiene su copia** en `~/.local/share/ce-ce/voces` (datos, no caché: no se puede
 volver a bajar de ningún lado) y no depende de aquel proyecto. Si falta, el
 error lo dice y explica dónde copiarla; las voces del catálogo de Piper

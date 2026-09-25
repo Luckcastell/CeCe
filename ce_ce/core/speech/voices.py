@@ -13,6 +13,8 @@ SPANISH_VOICES: list[Voice] = [
     # La propia, entrenada en Kaggle desde OpenSLR 61 en Cece Personalizada: la
     # de fábrica, elegida por el usuario. No está en el catálogo de Piper; Ce.Ce
     # tiene su copia en `paths.voces_dir()` y no depende del otro proyecto.
+    # `es_AR-cece` es siempre la época más nueva (hoy la 176, desde el 25/09/2026):
+    # una época nueva sólo reemplaza sus archivos.
     Voice("es_AR-cece", "Cece (Argentina)", "es_AR", "media", 61),
     Voice("es_AR-daniela-high", "Daniela (Argentina)", "es_AR", "alta", 114),
     # Tampoco está en el catálogo: se exportó de un checkpoint de la comunidad.
