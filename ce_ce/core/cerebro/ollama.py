@@ -26,6 +26,18 @@ _ESPERA_SEGUNDOS = 600
 _MANTENER_CARGADO = "30m"
 
 
+def modelos_instalados(direccion: str) -> list[str]:
+    """Los modelos que tiene Ollama, para elegir en Preferencias → Cerebro."""
+    try:
+        with urllib.request.urlopen(f"{direccion}/api/tags", timeout=5) as respuesta:  # noqa: S310
+            datos = json.load(respuesta)
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as error:
+        raise MotorNoDisponible(
+            f"Ollama no responde en {direccion}. ¿Está instalado y andando?"
+        ) from error
+    return sorted(str(m.get("name", "")) for m in datos.get("models", []) if m.get("name"))
+
+
 def a_formato_ollama(mensajes: Sequence[Mensaje]) -> list[dict[str, Any]]:
     convertidos: list[dict[str, Any]] = []
     for mensaje in mensajes:

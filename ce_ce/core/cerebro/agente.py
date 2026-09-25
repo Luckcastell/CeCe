@@ -188,6 +188,10 @@ class Agente:
     def historial(self) -> tuple[Mensaje, ...]:
         return (self._sistema, *self._historial)
 
+    def cambiar_motor(self, motor: Motor) -> None:
+        """Otro modelo local (Preferencias → Cerebro). La charla sigue."""
+        self._motor = motor
+
     def cambiar_enrutador(self, enrutador: Enrutador) -> None:
         """Otras herramientas (se prendió o apagó internet o la terminal)."""
         self._enrutador = enrutador

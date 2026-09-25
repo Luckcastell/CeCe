@@ -89,13 +89,14 @@ class Charla:
         self.nombre = ""
         self.sin_guardar = False
         self._puente = PuenteDeConfirmacion(self._pedir_confirmacion)
+        self._guardian = Guardian(self._puente, verificar, intentos)
         claude = claude or ConfigClaude()
         # Con Claude apagado, el agente local hace todo (core/cerebro/claude.py).
         self._agente = AgenteConClaude(
             Agente(
                 motor,
                 registro,
-                Guardian(self._puente, verificar, intentos),
+                self._guardian,
                 recuerdos=recuerdos,
                 enrutador=enrutador,
             ),
@@ -111,6 +112,13 @@ class Charla:
     def cambiar_enrutador(self, enrutador: Enrutador) -> None:
         with self._candado:
             self._agente.cambiar_enrutador(enrutador)
+
+    def cambiar_motor(self, motor: Motor) -> None:
+        with self._candado:
+            self._agente.cambiar_motor(motor)
+
+    def cambiar_intentos(self, intentos: int) -> None:
+        self._guardian.cambiar_intentos(intentos)
 
     def cambiar_claude(self, claude: ConfigClaude) -> None:
         with self._candado:

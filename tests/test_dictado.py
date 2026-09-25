@@ -54,6 +54,9 @@ def _dictado(monkeypatch: pytest.MonkeyPatch) -> tuple[Any, _Reloj, list[str]]:
     monkeypatch.setattr(dictado, "GLib", reloj)
     eventos: list[str] = []
     control = dictado.ControlDeDictado.__new__(dictado.ControlDeDictado)
+    from ce_ce.core.config import Config
+
+    control._config = Config()
     control.continua = True
     control._esperando_el_pedido = False
     control._espera = 0

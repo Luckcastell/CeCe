@@ -82,6 +82,9 @@ class ConfigDictado:
     # Silencio que cierra una frase: por debajo de medio segundo corta a mitad
     # de oración; por encima de dos, la espera se hace incómoda.
     silencio_ms: int = 800
+    # Llamada sola («Cece»), cuántos segundos espera el pedido antes de volver
+    # a dormirse (y, si la ventana la abrió la voz, de cerrarla).
+    espera_del_pedido: int = 6
     # Escuchar todo el tiempo y despertar al oír «Cece». Arranca apagada: el
     # micrófono abierto gasta CPU y batería.
     escucha_continua: bool = False
@@ -322,7 +325,11 @@ def _validar(config: Config) -> Config:
         )
         dictado = replace(dictado, modelo=MODELO_POR_DEFECTO)
     dictado = replace(
-        dictado, silencio_ms=int(_acotar(dictado.silencio_ms, 300, 3000, "dictado.silencio_ms"))
+        dictado,
+        silencio_ms=int(_acotar(dictado.silencio_ms, 300, 3000, "dictado.silencio_ms")),
+        espera_del_pedido=int(
+            _acotar(dictado.espera_del_pedido, 3, 30, "dictado.espera_del_pedido")
+        ),
     )
 
     audio = config.audio

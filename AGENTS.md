@@ -45,7 +45,16 @@ Prueba que abre la ventana de verdad y por eso no entra en `pytest`. No usa
 Ollama ni toca el historial real, y corre aunque haya un Ce.Ce abierto:
 
 ```bash
-uv run python scripts/prueba_ventana.py --tema claro   # 62 comprobaciones y capturas en /tmp/ce-ce-capturas
+uv run python scripts/prueba_ventana.py --tema claro   # 95 comprobaciones y capturas en /tmp/ce-ce-capturas
+```
+
+El doble clic en las barras no se puede probar sin un clic de verdad: esta
+prueba **mueve el mouse** (con `ydotool`) y pide un clic en la ventana de
+prueba cuando aparece la notificación. Tiene un control: sin los bloqueos,
+la ventana se tiene que restaurar.
+
+```bash
+uv run python scripts/prueba_doble_clic.py   # doble clic real en la cabecera, la barra y la caja de escribir
 ```
 
 Mediciones con audio de verdad (suenan por los parlantes; no entran en `pytest`):
@@ -137,7 +146,10 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   de acción, el aviso de la contraseña, callar). Se prueba con un lector de
   mentira. `ui/voz.py` le da el de verdad: carga Piper en segundo plano y
   vigila las salidas con un `DeviceMonitor`. `ui/preferencias.py`, la ventana
-  de preferencias.
+  de preferencias, en seis páginas: Voz, Cerebro (Ollama y Claude), Permisos
+  (cambiar la contraseña, intentos, internet, terminal), Cuentas (Spotify,
+  Super+C, Claude Code), Memoria (recuerdos, recordatorios, listas, agenda) y
+  General. Lo que baja la guardia pide la contraseña (`_con_contrasena`).
 - `ui/dictado.py`: el dictado. Precarga Whisper, abre el micrófono elegido
   (si no está, avisa en vez de grabar de otro) y entrega cada frase; la
   ventana la manda sola (una frase, un mensaje, 🎤) o la deja en la caja,
@@ -244,17 +256,41 @@ Invariantes que se rompen con facilidad:
 
 ## Trampas encontradas
 
+- **Un `Adw.ComboRow` con `use_subtitle` sólo muestra el valor si la lista le
+  llega con el subtítulo ya prendido**: con la primera opción elegida, el
+  subtítulo quedaba vacío. `_valor_como_subtitulo` le vuelve a poner la lista
+  (antes de conectar «notify::selected», que cambia al medio).
+- **La ventana verificaba la contraseña de cuando se abrió** (`config`, no
+  `self._config`): cambiarla desde Preferencias no habría valido hasta
+  reiniciar. Lo que se cambia en vivo se lee de `self._config`.
+- **`Adw.PreferencesDialog` con búsqueda tiene una página más, sin título**
+  (la de resultados): las pruebas que cuentan páginas la saltean.
 - **Llamarla con la ventana cerrada tiene que mostrarla.** El dictado sólo le
   pasaba el pedido a la charla, y Cece contestaba escondida. `al_despertar`
-  la muestra; con «Cece» sola, `al_no_pidieron_nada` la vuelve a cerrar
-  (`close()`, como la X) si nadie pidió nada ni empezó a escribir.
+  la muestra; con «Cece» sola, `al_no_pidieron_nada` la devuelve a como
+  estaba (`close()` como la X, o `minimize()`) si nadie pidió nada ni empezó a
+  escribir. **Minimizada, `present()` no alcanza en Wayland** (una aplicación
+  no puede desminimizarse; queda suspendida): `traer_al_frente()` la esconde y
+  la vuelve a mostrar. Lo usan el despertar, la contraseña y Super+C.
 - **En libadwaita, la barra de abajo de un `ToolbarView` también es una barra
   de título**: con doble clic maximizaba. **`gtk-titlebar-double-click` no
   sirve en Wayland**: GTK 4.10+ le pasa el gesto a GNOME
   (`Gdk.Toplevel.titlebar_gesture`), que usa su configuración, la de todas las
   ventanas (se probó y el usuario lo vio seguir pasando). Cada barra atrapa el
   segundo clic en la fase de captura, salvo sobre botones y campos
-  (`ui/barras.py`).
+  (`ui/barras.py`). **En un diálogo, la hoja entera es un asa**
+  (`WindowHandle < AdwFloatingSheet`), además de sus barras: la ventana, con
+  cada diálogo que se abre (`notify::visible-dialog`), pone el bloqueo en el
+  padre de cada `Gtk.WindowHandle` (`atrapar_en_asas`). Lo mismo en la
+  ventana misma: **el asa es más grande que la barra** (el margen alrededor
+  de la caja de escribir maximizaba con el bloqueo puesto sólo en la barra).
+  Un bloqueo en la ventana entera que mirara si el clic caía en un asa no
+  anduvo. **Y la caja de escribir vacía deja pasar el doble clic** hasta el
+  asa: el bloqueo de captura la excluye (para seleccionar palabras), así que
+  hay otro en la fase de burbuja, en el hijo de cada asa, que atrapa lo que
+  la caja no usó. Confirmado con `prueba_doble_clic.py`: sin él, la caja
+  vacía restauraba la ventana; con él, no, y el doble clic sigue
+  seleccionando la palabra.
 - **Claude Code desde un programa** (`claude -p`, 24/09/2026): arrancarlo
   cuesta ~2 s, por eso queda abierto con `--input-format stream-json`. Sin
   `--setting-sources ""` cargaría los hooks, MCP y ajustes del usuario; sin

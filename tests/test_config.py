@@ -123,3 +123,9 @@ def test_claude_viene_apagado_y_con_un_modelo_conocido(tmp_path: Path) -> None:
     assert leida.claude.usar
     assert leida.claude.modelo == "sonnet"
     assert cargar(escribir(tmp_path, '[claude]\nmodelo = "opus"\n')).claude.modelo == "opus"
+
+
+def test_la_espera_despues_de_cece_se_acota(tmp_path: Path) -> None:
+    assert Config().dictado.espera_del_pedido == 6
+    leida = cargar(escribir(tmp_path, "[dictado]\nespera_del_pedido = 120\n"))
+    assert leida.dictado.espera_del_pedido == 30

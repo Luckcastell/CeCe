@@ -27,6 +27,9 @@ from typing import Any
 _TEMPORAL = tempfile.mkdtemp(prefix="ce-ce-prueba-")
 for variable in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME"):
     os.environ[variable] = f"{_TEMPORAL}/{variable.lower()}"
+# Los atajos de GNOME viven en dconf, no en HOME: Preferencias → Cuentas los
+# lee (y podría escribirlos). Que sean de mentira.
+os.environ["GSETTINGS_BACKEND"] = "memory"
 
 import gi  # noqa: E402
 
@@ -42,6 +45,7 @@ from ce_ce.core.herramientas.base import Herramienta, Parametro  # noqa: E402
 from ce_ce.core.herramientas.registro import Registro  # noqa: E402
 from ce_ce.core.herramientas.sistema import MOVER_A_PAPELERA  # noqa: E402
 from ce_ce.core.historial import Historial  # noqa: E402
+from ce_ce.core.seguridad import pin  # noqa: E402
 from ce_ce.core.seguridad.guardian import PedidoConfirmacion  # noqa: E402
 from ce_ce.core.voz import AVISO_DE_CONTRASENA, VozDeCece  # noqa: E402
 from ce_ce.sysint import autoarranque  # noqa: E402
@@ -325,6 +329,137 @@ class Prueba:
         if not condicion:
             self.fallas.append(descripcion)
 
+    def probar_preferencias_nuevas(
+        self, ventana: Any, preferencias: Any, config: Path
+    ) -> Iterator[Any]:
+        """Las seis páginas (25/09/2026): lo que cambia se aplica, se guarda, y lo
+        que baja la guardia pide la contraseña."""
+        paginas = [
+            p.get_title()
+            for p in _descendientes(preferencias)
+            # La de los resultados de la búsqueda no tiene título: es de libadwaita.
+            if isinstance(p, Adw.PreferencesPage) and p.get_title()
+        ]
+        self.comprobar(
+            paginas == ["Voz", "Cerebro", "Permisos", "Cuentas", "Memoria", "General"],
+            f"Preferencias tiene sus seis páginas ({paginas})",
+        )
+        for pagina in _descendientes(preferencias):
+            if isinstance(pagina, Adw.PreferencesPage) and pagina.get_title():
+                preferencias.set_visible_page(pagina)
+                yield 0.5
+                self.captura(ventana, f"6b-preferencias-{pagina.get_title().lower()}")
+
+        # El doble clic en Preferencias también maximizaba: la hoja entera del
+        # diálogo es un asa, además de sus barras. Cada asa tiene el bloqueo.
+        from ce_ce.ui.barras import tiene_bloqueo
+
+        asas = [w for w in _descendientes(preferencias) if isinstance(w, Gtk.WindowHandle)]
+        self.comprobar(
+            len(asas) >= 2 and all(tiene_bloqueo(a.get_parent()) for a in asas),
+            f"en Preferencias, las {len(asas)} asas (la hoja y sus barras) atrapan el doble clic",
+        )
+
+        # Voz: cuánto espera después de «Cece».
+        preferencias.espera.set_value(10)
+        yield 0.1
+        self.comprobar(
+            ventana._config.dictado.espera_del_pedido == 10  # noqa: SLF001
+            and "espera_del_pedido = 10" in config.read_text(),
+            "la espera después de «Cece» se cambia y se guarda",
+        )
+        preferencias.espera.set_value(6)
+
+        # Permisos: bajar los intentos no pide nada; subirlos, la contraseña.
+        preferencias.intentos.set_value(2)
+        yield 0.1
+        self.comprobar(
+            ventana._config.seguridad.intentos == 2  # noqa: SLF001
+            and ventana.charla._guardian._intentos == 2,  # noqa: SLF001
+            "bajar los intentos no pide nada, y la charla ya los usa",
+        )
+        for clave, queda in (("1111", 2), ("2020", 4)):
+            preferencias.intentos.set_value(4)
+            yield lambda: isinstance(_dialogo(ventana), Adw.AlertDialog)
+            _dialogo(ventana).get_extra_child().set_text(clave)
+            responder(_dialogo(ventana), "Subir")
+            yield 0.3
+            self.comprobar(
+                ventana._config.seguridad.intentos == queda  # noqa: SLF001
+                and int(preferencias.intentos.get_value()) == queda,
+                f"subir los intentos con la clave {'buena' if queda == 4 else 'mala'}: "
+                f"quedan {queda}",
+            )
+        preferencias.intentos.set_value(3)
+        yield 0.1
+
+        # Permisos: cambiar la contraseña, con la actual mal y bien.
+        for actual, nueva, cambia in (("1111", "4321", False), ("2020", "4321", True)):
+            preferencias._cambiar_contrasena()  # noqa: SLF001
+            yield lambda: getattr(_dialogo(ventana), "entradas", None) is not None
+            entradas = _dialogo(ventana).entradas
+            for entrada, texto in zip(entradas, (actual, nueva, nueva), strict=True):
+                entrada.set_text(texto)
+            responder(_dialogo(ventana), "Cambiar")
+            yield 0.3
+            vale = pin.verificar("4321", ventana._config.seguridad.pin_hash)  # noqa: SLF001
+            self.comprobar(
+                vale is cambia,
+                f"cambiar la contraseña con la actual {'buena' if cambia else 'mala'}: "
+                f"{'cambia' if cambia else 'no cambia'}",
+            )
+        self.comprobar(
+            ventana.charla._guardian._verificar("4321"),  # noqa: SLF001
+            "y la charla ya pide la nueva, sin reiniciar",
+        )
+        # Se vuelve a la de siempre: lo que sigue la usa.
+        preferencias._cambiar_contrasena()  # noqa: SLF001
+        yield lambda: getattr(_dialogo(ventana), "entradas", None) is not None
+        volver = ("4321", "2020", "2020")
+        for entrada, texto in zip(_dialogo(ventana).entradas, volver, strict=True):
+            entrada.set_text(texto)
+        responder(_dialogo(ventana), "Cambiar")
+        yield 0.3
+        self.comprobar(
+            pin.verificar("2020", ventana._config.seguridad.pin_hash),  # noqa: SLF001
+            "y se puede volver a la anterior",
+        )
+
+        # Memoria: las listas y la agenda, con un contacto agregado a mano.
+        ventana.memoria.agregar_a_lista("súper", ["leche", "pan"])
+        preferencias._agregar_contacto()  # noqa: SLF001
+        yield lambda: getattr(_dialogo(ventana), "entradas", None) is not None
+        for entrada, texto in zip(
+            _dialogo(ventana).entradas, ("Lucía Pérez", "11 2345 6789", ""), strict=True
+        ):
+            entrada.set_text(texto)
+        responder(_dialogo(ventana), "Guardar")
+        yield 0.3
+        contacto = ventana.memoria.contacto("Lucía Pérez")
+        self.comprobar(
+            contacto is not None and contacto.telefono == "5491123456789",
+            "agregar un contacto a mano lo guarda, con el celular como lo usa WhatsApp",
+        )
+        self.comprobar(
+            "Lucía Pérez" in _textos(preferencias.grupo_contactos)
+            and "+54 9 11 2345-6789" in _textos(preferencias.grupo_contactos)
+            and "Súper" in _textos(preferencias.grupo_listas),
+            "la página Memoria muestra la agenda y las listas",
+        )
+
+        # General: el autoguardado es el mismo que el del panel. Prenderlo guarda
+        # lo hablado, y lo que sigue necesita la charla sin guardar: se aparta.
+        sin_guardar, ventana.charla.sin_guardar = ventana.charla.sin_guardar, False
+        preferencias.autoguardado.set_active(True)
+        yield 0.2
+        self.comprobar(
+            ventana.charla.autoguardado and ventana.panel.interruptor.get_active(),
+            "el autoguardado de Preferencias es el mismo que el del panel",
+        )
+        preferencias.autoguardado.set_active(False)
+        yield 0.2
+        ventana.charla.sin_guardar = sin_guardar
+
     def captura(self, ventana: Gtk.Window, nombre: str) -> None:
         ruta = self.capturas / f"{nombre}.png"
         capturar(ventana, ruta)
@@ -375,7 +510,9 @@ class Prueba:
         GLib.timeout_add(50, mirar)
 
     def nueva_ventana(
-        self, guion: tuple[tuple[list[str], LlamadaHerramienta | None], ...] = GUION
+        self,
+        guion: tuple[tuple[list[str], LlamadaHerramienta | None], ...] = GUION,
+        presentar: bool = True,
     ) -> VentanaDeCharla:
         ventana = VentanaDeCharla(
             self.app,
@@ -387,7 +524,8 @@ class Prueba:
             dictado=DictadoDeMentira(),
         )
         ventana.dictado.ventana = ventana
-        ventana.present()
+        if presentar:  # sin presentarla: como `ce-ce --segundo-plano`
+            ventana.present()
         return ventana
 
     def recorrido(self) -> Iterator[Callable[[], bool] | float | None]:
@@ -616,6 +754,7 @@ class Prueba:
             not ventana._config.terminal.modificacion_sin_contrasena,  # noqa: SLF001
             "apagarlo no pide nada",
         )
+        yield from self.probar_preferencias_nuevas(ventana, preferencias, config)
         preferencias.force_close()
         yield 0.4
 
@@ -754,22 +893,43 @@ class Prueba:
         yield 0.2
         self.comprobar(ventana.get_visible(), "pero si empezaron a escribir, queda abierta")
         caja.set_text("")
+
+        # Minimizada: en Wayland `present()` no la desminimiza (25/09/2026).
+        ventana.minimize()
+        yield lambda: _suspendida(ventana)
+        ventana._al_despertar()  # noqa: SLF001
+        yield lambda: not _suspendida(ventana)
+        self.comprobar(
+            ventana.get_visible() and not _suspendida(ventana),
+            "minimizada, la llaman por su nombre: vuelve a la pantalla",
+        )
+        ventana._al_no_pidieron_nada()  # noqa: SLF001
+        yield lambda: _suspendida(ventana)
+        self.comprobar(
+            _suspendida(ventana) and ventana.get_visible(),
+            "y si no piden nada, se vuelve a minimizar (no se cierra)",
+        )
         ventana.close()
         yield 0.3
         # El doble clic en las barras: lo atrapa cada barra (ui/barras.py). El
         # doble clic de verdad no se puede simular: esto mira que esté puesto.
-        from ce_ce.ui.barras import NOMBRE
+        from ce_ce.ui.barras import NOMBRE_DESPUES, tiene_bloqueo
 
-        def atrapa(barra: Gtk.Widget) -> bool:
-            controles = barra.observe_controllers()
-            return any(
-                controles.get_item(i).get_name() == NOMBRE for i in range(controles.get_n_items())
-            )
-
+        asas = [w for w in _descendientes(ventana) if isinstance(w, Gtk.WindowHandle)]
         self.comprobar(
-            all(atrapa(b) for b in ventana._barras),  # noqa: SLF001
-            "las barras de arriba y abajo atrapan el doble clic (no maximiza)",
+            all(tiene_bloqueo(b) for b in ventana._barras)  # noqa: SLF001
+            and len(asas) >= 2
+            and all(tiene_bloqueo(a.get_parent()) for a in asas)
+            and all(tiene_bloqueo(a.get_child(), NOMBRE_DESPUES) for a in asas),
+            f"las barras y las {len(asas)} asas de la ventana atrapan el doble clic, "
+            "antes y después de la caja de escribir",
         )
+        for a in asas:  # dónde están, para cuando haya que buscar otra
+            cadena, w = [], a
+            while w is not None and w is not ventana:
+                cadena.append(type(w).__name__)
+                w = w.get_parent()
+            print("    asa:", " < ".join(cadena[:5]), flush=True)
         ventana.pedir_confirmacion(PedidoConfirmacion("olvidar", "Olvidar «algo»", 3))
         yield 0.3
         self.comprobar(
@@ -909,6 +1069,41 @@ class Prueba:
         yield 0.5
         self.comprobar(not otra.get_visible(), "con autoguardado, cerrar no pregunta")
 
+        # Arrancó con la sesión (`--segundo-plano`): la ventana nunca se mostró.
+        # La llaman con un pedido: tiene que aparecer (25/09/2026).
+        print("Ventana que arrancó escondida", flush=True)
+        escondida = self.nueva_ventana(((["Hola."], None),), presentar=False)
+        yield 0.3
+        escondida._al_despertar()  # noqa: SLF001
+        escondida.recibir_dictado("hola")
+        yield 0.8
+        self.comprobar(
+            escondida.get_visible() and escondida.get_mapped(),
+            "arrancó escondida y la llaman con un pedido: aparece",
+        )
+        escondida.saliendo = True
+        escondida.charla.sin_guardar = False
+        escondida.close()
+        yield 0.3
+
+
+def _suspendida(ventana: Gtk.Window) -> bool:
+    """Minimizada: GNOME la marca suspendida (no la dibuja)."""
+    superficie = ventana.get_surface()
+    if not isinstance(superficie, Gdk.Toplevel):
+        return False
+    return bool(
+        superficie.get_state() & (Gdk.ToplevelState.MINIMIZED | Gdk.ToplevelState.SUSPENDED)
+    )
+
+
+def _descendientes(widget: Gtk.Widget) -> Iterator[Gtk.Widget]:
+    hijo = widget.get_first_child()
+    while hijo is not None:
+        yield hijo
+        yield from _descendientes(hijo)
+        hijo = hijo.get_next_sibling()
+
 
 def _textos(widget: Gtk.Widget) -> str:
     """Todo el texto de las etiquetas de un widget, para buscar en él."""
@@ -920,6 +1115,10 @@ def _textos(widget: Gtk.Widget) -> str:
         partes.append(_textos(hijo))
         hijo = hijo.get_next_sibling()
     return " ".join(p for p in partes if p)
+
+
+def _dialogo(ventana: Gtk.Window) -> Any:
+    return ventana.get_visible_dialog()
 
 
 def responder(dialogo: Adw.AlertDialog, boton: str) -> None:

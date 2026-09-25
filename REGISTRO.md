@@ -861,3 +861,60 @@ checkpoints en Hugging Face es privado y no había sesión iniciada: si hubo
 configuración, cambia el modelo). Carga en ~2,6 s y dice una frase en menos
 de un segundo. La 123 se sacó de Ce.Ce a pedido del usuario (sigue en la
 caché de Cece Personalizada).
+
+### 25/09: Preferencias en seis páginas
+
+Pedido del usuario: mejorar Preferencias. Estaba en dos páginas, y «General»
+juntaba de todo; había cosas que sólo se cambiaban a mano o por la terminal.
+Ahora: **Voz** (con «Llamarla por su nombre»: cuánto espera después de «Cece»
+y el silencio que cierra una frase), **Cerebro** (el modelo de Ollama, elegido
+entre los instalados, y Claude con el uso del plan), **Permisos** (cambiar la
+contraseña desde la ventana, los intentos, internet y la terminal),
+**Cuentas** (Spotify, Super+C, Claude Code), **Memoria** (recuerdos,
+recordatorios, listas y la agenda, con agregar contactos a mano) y **General**
+(al cerrar, avisos, autoguardado, versión y «Acerca de»). Búsqueda prendida,
+explicaciones largas detrás de un «?», y los valores de los combos como
+subtítulo (se cortaban).
+
+Subir los intentos o cambiar la contraseña la piden; bajarlos no. Arreglado
+de paso: la ventana verificaba contra la contraseña de cuando se abrió.
+Verificado: `prueba_ventana.py`, 91 comprobaciones (16 nuevas: seis páginas,
+espera, intentos con clave buena y mala, contraseña con la actual buena y
+mala, que la charla pida la nueva sin reiniciar, contacto a mano, listas,
+autoguardado). En una de cuatro corridas se venció una espera y no se repitió.
+
+### 25/09: el doble clic en Preferencias, y llamarla minimizada
+
+- El doble clic en la cabecera de Preferencias maximizaba: los diálogos tienen
+  su propia barra. Ahora la ventana entera atrapa el segundo clic que cae
+  sobre un asa (`Gtk.WindowHandle`), salvo sobre botones y campos: cubre
+  cualquier diálogo, sin tocar el doble clic del resto.
+- Llamarla con la ventana **minimizada** contestaba sin mostrarse: sólo se
+  mostraba si estaba escondida, y en Wayland `present()` no desminimiza
+  (probado en el escritorio del usuario: queda suspendida; esconderla y
+  volver a mostrarla sí la trae). `traer_al_frente()` lo hace, y si la
+  llamaron sola y no dijeron nada, vuelve a minimizarse. La computadora no
+  estuvo suspendida (journalctl); se entendió «suspendida» como minimizada.
+- Se probó también el arranque con la sesión (`--segundo-plano`, la ventana
+  nunca mostrada): la llaman y aparece. `prueba_ventana.py`: 95.
+- El bloqueo en la ventana entera no anduvo en Preferencias (el usuario lo
+  vio seguir pasando). Mirando los widgets: **la hoja entera del diálogo es un
+  asa** (`WindowHandle < AdwFloatingSheet`), además de sus barras: el doble
+  clic en cualquier lugar vacío maximizaba. Ahora, con cada diálogo que se
+  abre, la ventana pone el bloqueo en el padre de cada asa, como en las barras
+  de la ventana (que sí anduvo). Preferencias tiene 6 asas.
+- Después, el usuario lo vio en la barra de escribir: el bloqueo estaba en la
+  barra, y su asa (`Revealer < WindowHandle < barra`) es más grande. Ahora la
+  ventana pone el bloqueo en el padre de cada una de sus 6 asas (cabecera,
+  barra de escribir y las del panel de charlas), al armarse y al mostrarse.
+- Y seguía: tres arreglos que las pruebas daban por buenos y el doble clic
+  se escapaba igual. Se armó una prueba con doble clic real
+  (`scripts/prueba_doble_clic.py`, con `ydotool` y un clic del usuario para
+  darle foco a la ventana), con control: sin bloqueos, la ventana se
+  restaura. Con la versión anterior, **la caja de escribir vacía** restauraba
+  la ventana (los márgenes no): la caja no se queda con el doble clic si no
+  hay qué seleccionar, y el bloqueo de captura la excluía. Ahora hay otro en
+  la fase de burbuja, en el hijo de cada asa. Con doble clic real: ni los
+  márgenes, ni la caja vacía, ni la cabecera restauran; con texto, selecciona
+  la palabra. (En Preferencias el puntero no llegó al punto; ahí lo había
+  confirmado el usuario a mano.)

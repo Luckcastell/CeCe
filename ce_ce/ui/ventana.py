@@ -47,7 +47,7 @@ from ce_ce.sysint.eco import CancelacionDeEco, EcoNoDisponible  # noqa: E402
 from ce_ce.sysint.notificaciones import notificar  # noqa: E402
 from ce_ce.ui.actualizacion import ControlDeActualizacion  # noqa: E402
 from ce_ce.ui.avisos import ControlDeAvisos  # noqa: E402
-from ce_ce.ui.barras import sin_maximizar_con_doble_clic  # noqa: E402
+from ce_ce.ui.barras import atrapar_en_asas, sin_maximizar_con_doble_clic  # noqa: E402
 from ce_ce.ui.charlas import (  # noqa: E402
     PanelDeCharlas,
     confirmar_borrado,
@@ -105,7 +105,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._preparando = True
         # La ventana apareció porque la llamaron por su nombre con la ventana
         # cerrada: si después no piden nada, se vuelve a cerrar sola.
-        self._abierta_por_la_voz = False
+        # Cómo estaba la ventana cuando la llamaron por su nombre («escondida» o
+        # «minimizada»): si después no piden nada, vuelve a quedar así.
+        self._abierta_por_la_voz = ""
         self._ajuste_pendiente = False
         # Verdadero una vez resuelto qué hacer con lo no guardado: el cierre sigue.
         self._cierre_resuelto = False
@@ -139,7 +141,8 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self.charla = Charla(
             motor or crear_motor(config.cerebro),
             registro or registro_de_fabrica(self.memoria, self.vigilancias),
-            lambda escrito: pin.verificar(escrito, config.seguridad.pin_hash),
+            # La de ahora: se puede cambiar desde Preferencias.
+            lambda escrito: pin.verificar(escrito, self._config.seguridad.pin_hash),
             _OyenteGtk(self),
             historial=self._historial,
             intentos=config.seguridad.intentos,
@@ -244,10 +247,15 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         vista.add_top_bar(cabecera)
         abajo = self._armar_entrada()
         vista.add_bottom_bar(abajo)
-        # El doble clic en las barras maximizaba la ventana (ui/barras.py).
+        # El doble clic en las barras maximizaba la ventana (ui/barras.py). En
+        # la barra misma y en el padre de su asa: el asa es más grande que la
+        # barra (el margen alrededor de la caja de escribir también maximizaba).
         self._barras = (cabecera, abajo)
         for barra in self._barras:
             sin_maximizar_con_doble_clic(barra)
+        # Y cada diálogo que se abra (Preferencias, «¿Guardar la charla?»…): la
+        # hoja entera es un asa (ui/barras.py).
+        self.connect("notify::visible-dialog", lambda _v, _p: self._atrapar_en_el_dialogo())
 
         self.panel = PanelDeCharlas(self._cambiar_autoguardado)
         self.panel.interruptor.set_active(self.charla.autoguardado)
@@ -267,6 +275,10 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self.add_breakpoint(angosta)
         self._avisos = Adw.ToastOverlay(child=self._dividida)
         self.set_content(self._avisos)
+        # Todas las asas de la ventana (las barras, el panel), también las que
+        # libadwaita arme recién al mostrarla.
+        atrapar_en_asas(self)
+        self.connect("map", lambda _v: atrapar_en_asas(self))
 
         self._accion("nueva-charla", lambda: self.cambiar_de_charla(None))
         self._accion("guardar", lambda: self.guardar())
@@ -395,7 +407,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
 
     def recibir_dictado(self, texto: str) -> None:
         """Una frase dictada: se manda sola, o va a la caja para revisarla."""
-        self._abierta_por_la_voz = False  # pidieron algo: queda abierta
+        self._abierta_por_la_voz = ""  # pidieron algo: queda abierta
         if self._config.dictado.enviar_solo and not self.charla.ocupada:
             # Una frase, un mensaje: el micrófono se cierra y Cece contesta.
             self.dictado.detener()
@@ -406,21 +418,56 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         buffer.insert(buffer.get_end_iter(), separador + texto)
 
     def _al_despertar(self) -> None:
-        """La llamaron por su nombre: si la ventana estaba cerrada, aparece."""
+        """La llamaron por su nombre: la ventana aparece, esté cerrada o minimizada."""
+        como_estaba = self.traer_al_frente()
+        if como_estaba:
+            self._abierta_por_la_voz = como_estaba
+
+    def _atrapar_en_el_dialogo(self) -> None:
+        dialogo = self.get_visible_dialog()
+        if dialogo is None:
+            return
+
+        # Su hoja se arma al mostrarlo: un instante después.
+        def atrapar() -> bool:
+            atrapar_en_asas(dialogo)
+            return False
+
+        GLib.idle_add(atrapar)
+
+    def traer_al_frente(self) -> str:
+        """Que se vea: escondida, minimizada o tapada. Devuelve cómo estaba
+        («escondida», «minimizada» o vacío si ya estaba a la vista o sólo tapada).
+
+        En Wayland una aplicación no puede desminimizarse: `present()` no
+        alcanza (probado el 25/09/2026, queda suspendida). Una ventana que se
+        vuelve a mostrar, sí aparece.
+        """
         if not self.get_visible():
-            self._abierta_por_la_voz = True
             self.present()
+            return "escondida"
+        if self.is_active():
+            return ""
+        superficie = self.get_surface()
+        estado = superficie.get_state() if isinstance(superficie, Gdk.Toplevel) else 0
+        minimizada = bool(estado & (Gdk.ToplevelState.MINIMIZED | Gdk.ToplevelState.SUSPENDED))
+        self.set_visible(False)
+        self.present()
+        return "minimizada" if minimizada else ""
 
     def _al_no_pidieron_nada(self) -> None:
-        """La llamaron sola y no dijeron nada: se cierra como con la X (no Ctrl+Q).
+        """La llamaron sola y no dijeron nada: vuelve a como estaba. Escondida,
+        se cierra como con la X (no Ctrl+Q); minimizada, se minimiza.
 
-        Sólo si la abrió la voz y nadie empezó a usarla mientras tanto.
+        Sólo si la trajo la voz y nadie empezó a usarla mientras tanto.
         """
-        if not self._abierta_por_la_voz:
-            return
-        self._abierta_por_la_voz = False
+        como_estaba, self._abierta_por_la_voz = self._abierta_por_la_voz, ""
         escribiendo = self._texto.get_buffer().get_char_count() > 0
-        if self.get_visible() and not self.charla.ocupada and not escribiendo:
+        if not como_estaba or not self.get_visible() or self.charla.ocupada or escribiendo:
+            return
+        if como_estaba == "minimizada":
+            self.minimize()
+        else:
             self.close()
 
     def _cambiar_modo_dictado(self, enviar_solo: bool) -> None:
@@ -661,14 +708,31 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             self.memoria,
             verificar_pin=lambda escrito: pin.verificar(escrito, self._config.seguridad.pin_hash),
             uso_de_claude=lambda: self.charla.uso_de_claude,
+            al_cambiar_autoguardado=self._autoguardado_desde_preferencias,
+            actualizar=self._actualizar,
         )
         dialogo.present(self)
         return dialogo
 
+    def _autoguardado_desde_preferencias(self, activo: bool) -> None:
+        """El mismo interruptor que el del panel de charlas: los dos van juntos."""
+        self.panel.interruptor.set_active(activo)  # llama a _cambiar_autoguardado
+
     def _cambiar_preferencias(self, nueva: Config) -> None:
         anterior = self._config
+        # El autoguardado lo maneja el panel (y Preferencias, por él): el que
+        # trae Preferencias puede ser viejo.
         self._config = replace(nueva, charlas=self._config.charlas)
         configuracion.guardar(self._config)
+        if anterior.cerebro != self._config.cerebro and self._con_enrutador:
+            # Otro modelo local: se usa desde el próximo pedido.
+            self.charla.cambiar_motor(crear_motor(self._config.cerebro))
+            if not self._config.claude.usar:
+                self._preparando = True
+                threading.Thread(target=self._precargar, name="precarga", daemon=True).start()
+            self._actualizar_titulo()
+        if anterior.seguridad.intentos != self._config.seguridad.intentos:
+            self.charla.cambiar_intentos(self._config.seguridad.intentos)
         if self._con_enrutador and (
             anterior.internet.permitir != self._config.internet.permitir
             or anterior.terminal.permitir != self._config.terminal.permitir
@@ -926,10 +990,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._mostrar_pensando(self.charla.estado is Estado.PENSANDO)
 
     def pedir_confirmacion(self, pedido: PedidoConfirmacion) -> None:
-        # La contraseña se escribe en la ventana: si estaba escondida (le
-        # hablaron con la ventana cerrada), aparece.
-        if not self.get_visible():
-            self.present()
+        # La contraseña se escribe en la ventana: si estaba escondida o
+        # minimizada (le hablaron sin mirarla), aparece.
+        self.traer_al_frente()
         self._mostrar_pensando(False)
         if self._tarjeta is not None:
             self._tarjeta.actualizar(pedido)

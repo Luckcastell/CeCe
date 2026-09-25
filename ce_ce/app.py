@@ -100,9 +100,9 @@ class Aplicacion(Adw.Application):
             self._dictar_al_abrir = True
             self.activate()
             return
-        # Super+C con la ventana escondida: aparece, así se ve qué se dictó.
-        if not ventana.get_visible():
-            ventana.present()
+        # Super+C con la ventana escondida o minimizada: aparece, así se ve
+        # qué se dictó.
+        ventana.traer_al_frente()
         ventana.dictado.alternar()
 
     def _salir(self) -> None:

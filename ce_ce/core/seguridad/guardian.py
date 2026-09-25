@@ -71,6 +71,10 @@ class Guardian:
         self._verificar = verificar
         self._intentos = max(1, intentos)
 
+    def cambiar_intentos(self, intentos: int) -> None:
+        """Desde Preferencias: vale para la próxima contraseña que se pida."""
+        self._intentos = max(1, intentos)
+
     def autorizar(self, herramienta: Herramienta, argumentos: dict[str, Any]) -> Autorizacion:
         if not herramienta.destructiva:
             return Autorizacion.NO_HACE_FALTA

@@ -53,8 +53,6 @@ SEGUNDOS_ENTRE_MIRADAS_A_LA_BATERIA = 30
 log = logging.getLogger(__name__)
 
 
-# Llamada sola («Cece»), cuánto espera el pedido antes de volver a dormirse.
-ESPERA_DEL_PEDIDO_S = 6
 # Si empezaron a hablar, cuánto se le da a la frase para terminar.
 ESPERA_MIENTRAS_HABLA_S = 20
 
@@ -270,7 +268,7 @@ class ControlDeDictado:
         texto = segmento.text.strip()
         if not texto:
             if self._espera:  # era ruido: se sigue esperando, lo de siempre
-                self._esperar(ESPERA_DEL_PEDIDO_S)
+                self._esperar(self._config.dictado.espera_del_pedido)
             return False
         if not self.continua or self._esperando_el_pedido:
             self._esperando_el_pedido = False
@@ -290,7 +288,8 @@ class ControlDeDictado:
             # La llamaron y no pidieron nada: la frase que siga es el pedido,
             # si llega en unos segundos.
             self._esperando_el_pedido = True
-            self._esperar(ESPERA_DEL_PEDIDO_S)
+            # Cuánto, en Preferencias (`dictado.espera_del_pedido`).
+            self._esperar(self._config.dictado.espera_del_pedido)
         self._al_cambiar()
         return False
 

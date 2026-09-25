@@ -52,7 +52,7 @@ from ce_ce.core import paths
 from ce_ce.core.cerebro.agente import PROMPT_DE_SISTEMA, Agente, Oyente, OyenteMudo
 from ce_ce.core.cerebro.enrutador import Enrutador
 from ce_ce.core.cerebro.mensajes import LlamadaHerramienta, Mensaje
-from ce_ce.core.cerebro.motor import MotorNoDisponible
+from ce_ce.core.cerebro.motor import Motor, MotorNoDisponible
 from ce_ce.core.herramientas.registro import Registro
 
 log = logging.getLogger(__name__)
@@ -331,6 +331,9 @@ class AgenteConClaude:
 
     def memoria(self) -> list[Mensaje]:
         return self._local.memoria()
+
+    def cambiar_motor(self, motor: Motor) -> None:
+        self._local.cambiar_motor(motor)
 
     def cambiar_enrutador(self, enrutador: Enrutador) -> None:
         self._local.cambiar_enrutador(enrutador)
