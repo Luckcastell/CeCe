@@ -45,7 +45,7 @@ Prueba que abre la ventana de verdad y por eso no entra en `pytest`. No usa
 Ollama ni toca el historial real, y corre aunque haya un Ce.Ce abierto:
 
 ```bash
-uv run python scripts/prueba_ventana.py --tema claro   # 99 comprobaciones y capturas en /tmp/ce-ce-capturas
+uv run python scripts/prueba_ventana.py --tema claro   # 100 comprobaciones y capturas en /tmp/ce-ce-capturas
 ```
 
 El doble clic en las barras no se puede probar sin un clic de verdad: esta
@@ -208,6 +208,27 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   `isUsingOverage`, contesta el local y se avisa (`al_avisar`, opcional en
   el oyente). Se prueba con un `claude` de mentira (`tests/test_claude.py`);
   `evaluar_modelos.py claude:sonnet` mide con Claude de verdad (gasta del plan).
+- **La nube** (26/09/2026): `core/herramientas/nube.py` tiene las herramientas
+  (buscar, ver carpeta, abrir, bajar, subir, renombrar o mover, compartir,
+  borrar), iguales para
+  todas las nubes, y el protocolo `Nube`. **Compartir y borrar piden la
+  contraseña; subir no** (decidido por el usuario). Todo es `internet=True`.
+  La nube sale del pedido (`_de_que_nube`): si hay dos conectadas y no se
+  nombra, se pregunta. Si hay varios archivos con ese nombre, se pregunta
+  cuál (y lo encontrado vale 2 min: la contraseña se pide con la ruta a la
+  vista). `sysint/onedrive.py`: Microsoft Graph con **dos fuentes de acceso**,
+  Cuentas en línea de GNOME (`OAuth2Based.GetAccessToken` por D-Bus, sin
+  registrar nada) o una app propia (Client ID, PKCE, `onedrive.json` 0600);
+  si están las dos, manda la propia. `sysint/oauth.py`: el inicio de sesión
+  en el navegador para apps de escritorio, para OneDrive y Google Drive.
+  **Ubuntu 26.04 sacó el Drive de GNOME** (`gvfs-backends`: «Drop google
+  backend»): Google Drive va con app propia, por su API.
+- `core/cerebro/voseo.py`: **de vos, aunque el modelo tutee**. Las formas de
+  tuteo que no pueden ser otra cosa («tienes», «dime», «por ti») pasan a
+  voseo antes de mostrar, leer y guardar, en los dos cerebros. `Voseador`
+  retiene la palabra a medias de cada pedazo del modelo hasta que termina.
+  Lo que también puede ser de tercera persona («revisa») no se toca. También
+  saca los emojis (se leerían en voz alta por su nombre).
 - `core/despertar.py`: quién despierta a Cece. Reconoce el nombre al principio
   de la frase, con tolerancia, y devuelve lo que sigue. También guarda
   `PISTA_PARA_WHISPER`, que es lo que hace que el nombre se escriba.

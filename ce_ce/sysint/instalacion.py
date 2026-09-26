@@ -217,33 +217,17 @@ def instalar(repositorio: Path, avisar: Avisar = print) -> Instalada:
                 ],
                 cwd=repositorio,
             )
-            _correr(
-                [
-                    uv,
-                    "pip",
-                    "install",
-                    "--quiet",
-                    "--python",
-                    str(venv / "bin/python"),
-                    "-r",
-                    str(requisitos),
-                ]
-            )
+            _pip(
+                [uv, "pip", "install", "--quiet", "--python", str(venv / "bin/python"),
+                 "-r", str(requisitos)],
+                avisar,
+            )  # fmt: skip
         avisar("Instalando Ce.Ce…")
-        _correr(
-            [
-                uv,
-                "pip",
-                "install",
-                "--quiet",
-                "--no-deps",
-                "--reinstall-package",
-                "ce-ce",
-                "--python",
-                str(venv / "bin/python"),
-                str(repositorio),
-            ]
-        )
+        _pip(
+            [uv, "pip", "install", "--quiet", "--no-deps", "--reinstall-package", "ce-ce",
+             "--python", str(venv / "bin/python"), str(repositorio)],
+            avisar,
+        )  # fmt: skip
         _correr([str(venv / "bin/python"), "-c", "import ce_ce.app"])  # que arranque de verdad
     except NoSePudoInstalar:
         shutil.rmtree(version, ignore_errors=True)
@@ -345,6 +329,18 @@ def _limpiar_versiones_viejas(base: Path, actual: Path) -> None:
     for vieja in versiones[:-VERSIONES_A_CONSERVAR]:
         if vieja != actual:
             shutil.rmtree(vieja, ignore_errors=True)
+
+
+def _pip(comando: list[str], avisar: Avisar) -> None:
+    """Primero sin internet, con lo que uv ya tiene guardado: actualizar no
+    tiene por qué depender de la red. Un corte de conexión con pypi.org hizo
+    fallar una actualización sin ninguna dependencia nueva (26/09/2026). Si
+    falta algo, se busca en internet."""
+    try:
+        _correr([*comando, "--offline"])
+    except NoSePudoInstalar:
+        avisar("Buscando en internet lo que no estaba guardado…")
+        _correr(comando)
 
 
 def _correr(comando: list[str], cwd: Path | None = None) -> None:

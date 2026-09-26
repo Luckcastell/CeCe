@@ -33,6 +33,7 @@ from ce_ce.core.conversacion import (  # noqa: E402
     Quien,
 )
 from ce_ce.core.despertar import PALABRA  # noqa: E402
+from ce_ce.core.herramientas.nube import Nube  # noqa: E402
 from ce_ce.core.herramientas.registro import Registro  # noqa: E402
 from ce_ce.core.herramientas.sistema import registro_de_fabrica  # noqa: E402
 from ce_ce.core.herramientas.todas import por_tema  # noqa: E402
@@ -782,6 +783,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
                     lambda: self._config.terminal.modificacion_sin_contrasena
                 ),
                 tema_de_cece=self._tema_desde_la_charla,
+                nubes=_nubes,
             )
         )
 
@@ -1206,6 +1208,14 @@ def _una_vez(funcion: Callable[[], None]) -> Callable[[], bool]:
         return False
 
     return correr
+
+
+def _nubes() -> list[Nube]:
+    """Las nubes que Cece sabe usar (core/herramientas/nube.py). Cada pedido
+    pregunta cuáles están conectadas: se conectan desde Preferencias."""
+    from ce_ce.sysint.onedrive import OneDrive
+
+    return [OneDrive()]
 
 
 def _menu_principal() -> Gio.Menu:

@@ -28,6 +28,7 @@ from ce_ce.core.cerebro.enrutador import PEDIDOS_RECORDADOS, Enrutador
 from ce_ce.core.cerebro.mensajes import LlamadaHerramienta, Mensaje
 from ce_ce.core.cerebro.motor import Motor
 from ce_ce.core.cerebro.normalizar import normalizar
+from ce_ce.core.cerebro.voseo import Voseador, a_voseo
 from ce_ce.core.herramientas.base import ArgumentosInvalidos
 from ce_ce.core.herramientas.registro import Registro
 from ce_ce.core.seguridad.guardian import Autorizacion, Guardian
@@ -48,8 +49,8 @@ pidan. Sé breve.
 
 Tenés herramientas para actuar sobre la computadora. Primero actuás y después \
 contás: llamá a la herramienta y, con lo que devuelva, contestá en una frase. Si \
-ninguna herramienta sirve para lo que te piden, decí que eso todavía no lo podés \
-hacer. Borrar o eliminar un archivo es mandarlo a la papelera. Los archivos \
+ninguna herramienta sirve para lo que te piden, decí «Eso todavía no lo puedo \
+hacer». Borrar o eliminar un archivo es mandarlo a la papelera. Los archivos \
 pueden cambiar mientras charlan: ante una pregunta sobre un archivo o una \
 carpeta, volvé a mirar con la herramienta. No inventes resultados. Si te \
 preguntan algo que no sabés con certeza, o un nombre que no reconocés (puede \
@@ -92,7 +93,7 @@ AVISO_DE_PROMESA = (
     "[Aviso del programa, no del usuario] Dijiste que ibas a hacer algo, pero no "
     "llamaste a ninguna herramienta, así que no pasó nada. Si hay una herramienta "
     "para lo que pidió el usuario, llamala ahora, sin preguntar. Si no la hay, "
-    "decile en una frase que eso todavía no lo podés hacer."
+    "decí «Eso todavía no lo puedo hacer»."
 )
 
 
@@ -323,7 +324,20 @@ class Agente:
         insistio = False
 
         for _ in range(MAXIMO_DE_VUELTAS):
-            respuesta = self._motor.responder(self._contexto(), esquemas, oyente.al_escribir)
+            # De vos, aunque el modelo tutee (voseo.py): lo que se muestra, lo
+            # que se lee y lo que queda en la memoria.
+            voseador = Voseador()
+
+            def escribir(fragmento: str, voseador: Voseador = voseador) -> None:
+                listo = voseador.agregar(fragmento)
+                if listo:
+                    oyente.al_escribir(listo)
+
+            respuesta = self._motor.responder(self._contexto(), esquemas, escribir)
+            resto = voseador.terminar()
+            if resto:
+                oyente.al_escribir(resto)
+            respuesta = replace(respuesta, texto=a_voseo(respuesta.texto))
             self._historial.append(
                 Mensaje("assistant", respuesta.texto, llamadas=respuesta.llamadas)
             )

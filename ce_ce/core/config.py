@@ -167,6 +167,13 @@ class ConfigSpotify:
 
 
 @dataclass(frozen=True)
+class ConfigOneDrive:
+    # El Client ID de una app propia en entra.microsoft.com (cliente público,
+    # sin secreto). Vacío: se usa la cuenta de Cuentas en línea de GNOME, si hay.
+    client_id: str = ""
+
+
+@dataclass(frozen=True)
 class ConfigClaude:
     # Pensar con Claude en vez del modelo local, por Claude Code y con la
     # cuenta Pro o Max del usuario: gasta de los límites de su plan, nunca
@@ -190,6 +197,7 @@ class Config:
     internet: ConfigInternet = ConfigInternet()
     spotify: ConfigSpotify = ConfigSpotify()
     claude: ConfigClaude = ConfigClaude()
+    onedrive: ConfigOneDrive = ConfigOneDrive()
 
 
 # Los temas de la ventana de Cece (`general.tema`).
@@ -251,6 +259,7 @@ def _combinar(crudo: dict[str, Any]) -> Config:
             internet=_seccion(ConfigInternet(), crudo.get("internet"), "internet"),
             spotify=_seccion(ConfigSpotify(), crudo.get("spotify"), "spotify"),
             claude=_seccion(ConfigClaude(), crudo.get("claude"), "claude"),
+            onedrive=_seccion(ConfigOneDrive(), crudo.get("onedrive"), "onedrive"),
         )
     )
 
@@ -383,6 +392,7 @@ def _validar(config: Config) -> Config:
         internet=config.internet,
         spotify=config.spotify,
         claude=claude,
+        onedrive=config.onedrive,
     )
 
 

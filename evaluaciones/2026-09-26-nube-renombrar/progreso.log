@@ -1,0 +1,17 @@
+17:17:30 Empieza: 1 modelos; libres 26.8 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+17:17:30 qwen3:4b-instruct: cargando
+17:18:51 qwen3:4b-instruct p1 nube_bajar: ✓
+17:19:40 qwen3:4b-instruct p1 nube_borrar: ✓
+17:20:57 qwen3:4b-instruct p1 nube_renombrar: ✓
+17:21:56 qwen3:4b-instruct p1 nube_mover: ✓
+17:22:27 qwen3:4b-instruct p2 nube_bajar: ✓
+17:23:11 qwen3:4b-instruct p2 nube_borrar: ✓
+17:24:28 qwen3:4b-instruct p2 nube_renombrar: ✓
+17:25:26 qwen3:4b-instruct p2 nube_mover: ✓
+17:25:56 qwen3:4b-instruct p3 nube_bajar: ✓
+17:26:42 qwen3:4b-instruct p3 nube_borrar: ✓
+17:27:59 qwen3:4b-instruct p3 nube_renombrar: ✓
+17:28:59 qwen3:4b-instruct p3 nube_mover: ✓
+17:28:59 qwen3:4b-instruct: {"acierto": 1.0, "corridas": 12, "latencia_mediana": 53.869299631500326, "latencia_p90": 76.9610186370046, "primer_texto_mediana": 31.087908212502953, "estilo_limpio": 1.0, "por_caso": {"nube_bajar": 1.0, "nube_borrar": 1.0, "nube_renombrar": 1.0, "nube_mover": 1.0}, "genera_tps": 7.472753872334352, "memoria_gb": 3.817385234}
+17:28:59 Nuevo mejor: qwen3:4b-instruct (False, 1.0, -53.869299631500326)
+17:28:59 Terminó. Mejor: ('qwen3:4b-instruct', (False, 1.0, -53.869299631500326)). Libres 26.8 GB

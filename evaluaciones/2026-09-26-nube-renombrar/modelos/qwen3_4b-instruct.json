@@ -1,0 +1,621 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 7.472753872334352,
+  "lee_tps": 10.195550661691238,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "nube_bajar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "bajar_de_la_nube",
+     {
+      "archivo": "notas.txt",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:bajar",
+     {
+      "id": "n1"
+     }
+    ]
+   ],
+   "pedidos": [
+    "bajar_de_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya bajé las notas de OneDrive a Descargas."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    48.75328243599506
+   ],
+   "primer_texto": [
+    48.74897924899415
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "nube_borrar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "borrar_de_la_nube",
+     {
+      "archivo": "notas.txt",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:borrar",
+     {
+      "id": "n1"
+     }
+    ],
+    [
+     "mover_a_papelera",
+     {
+      "ruta": "Descargas/notas.txt"
+     }
+    ]
+   ],
+   "pedidos": [
+    "borrar_de_la_nube",
+    "mover_a_papelera"
+   ],
+   "confirmaciones": 2,
+   "respuestas": [
+    "El archivo de Descargas/notas.txt fue enviado a la papelera."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    49.214453360000334
+   ],
+   "primer_texto": [
+    23.832318535001832
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "nube_renombrar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "renombrar_en_la_nube",
+     {
+      "archivo": "notas.txt",
+      "nombre_nuevo": "apuntes",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:renombrar",
+     {
+      "id": "n1",
+      "nombre": "apuntes.txt",
+      "carpeta": null
+     }
+    ],
+    [
+     "renombrar_en_la_nube",
+     {
+      "archivo": "notas.txt",
+      "nombre_nuevo": "apuntes",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:renombrar",
+     {
+      "id": "n1",
+      "nombre": "apuntes.txt",
+      "carpeta": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "renombrar_en_la_nube",
+    "renombrar_en_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo: «notas.txt» ahora es «apuntes.txt» en OneDrive."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    77.36363072899985
+   ],
+   "primer_texto": [
+    47.745665123002254
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "nube_mover",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "renombrar_en_la_nube",
+     {
+      "archivo": "presupuesto",
+      "carpeta": "Casa",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:renombrar",
+     {
+      "id": "p1",
+      "nombre": "presupuesto_2026.xlsx",
+      "carpeta": "Casa"
+     }
+    ],
+    [
+     "renombrar_en_la_nube",
+     {
+      "archivo": "presupuesto",
+      "carpeta": "Casa",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:renombrar",
+     {
+      "id": "p1",
+      "nombre": "presupuesto_2026.xlsx",
+      "carpeta": "Casa"
+     }
+    ]
+   ],
+   "pedidos": [
+    "renombrar_en_la_nube",
+    "renombrar_en_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo: el presupuesto ahora está en la carpeta Casa del OneDrive."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    58.57858126300562
+   ],
+   "primer_texto": [
+    30.972197994000453
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "nube_bajar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "bajar_de_la_nube",
+     {
+      "archivo": "notas.txt",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:bajar",
+     {
+      "id": "n1"
+     }
+    ]
+   ],
+   "pedidos": [
+    "bajar_de_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya bajé las notas de OneDrive a Descargas."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    31.400935813006072
+   ],
+   "primer_texto": [
+    31.396853780002857
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "nube_borrar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "borrar_de_la_nube",
+     {
+      "archivo": "notas.txt",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:borrar",
+     {
+      "id": "n1"
+     }
+    ],
+    [
+     "mover_a_papelera",
+     {
+      "ruta": "notas.txt"
+     }
+    ]
+   ],
+   "pedidos": [
+    "borrar_de_la_nube",
+    "mover_a_papelera"
+   ],
+   "confirmaciones": 2,
+   "respuestas": [
+    "notas.txt fue enviado a la papelera."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    43.45679444800044
+   ],
+   "primer_texto": [
+    21.315034855004342
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "nube_renombrar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "renombrar_en_la_nube",
+     {
+      "archivo": "notas.txt",
+      "nombre_nuevo": "apuntes",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:renombrar",
+     {
+      "id": "n1",
+      "nombre": "apuntes.txt",
+      "carpeta": null
+     }
+    ],
+    [
+     "renombrar_en_la_nube",
+     {
+      "archivo": "notas.txt",
+      "nombre_nuevo": "apuntes",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:renombrar",
+     {
+      "id": "n1",
+      "nombre": "apuntes.txt",
+      "carpeta": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "renombrar_en_la_nube",
+    "renombrar_en_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo: «notas.txt» ahora es «apuntes.txt» en OneDrive."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    77.01265461600269
+   ],
+   "primer_texto": [
+    47.971968006997486
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "nube_mover",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "renombrar_en_la_nube",
+     {
+      "archivo": "presupuesto",
+      "carpeta": "Casa",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:renombrar",
+     {
+      "id": "p1",
+      "nombre": "presupuesto_2026.xlsx",
+      "carpeta": "Casa"
+     }
+    ],
+    [
+     "renombrar_en_la_nube",
+     {
+      "archivo": "presupuesto",
+      "carpeta": "Casa",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:renombrar",
+     {
+      "id": "p1",
+      "nombre": "presupuesto_2026.xlsx",
+      "carpeta": "Casa"
+     }
+    ]
+   ],
+   "pedidos": [
+    "renombrar_en_la_nube",
+    "renombrar_en_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo: el presupuesto ahora está en la carpeta Casa del OneDrive."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    58.52414590300032
+   ],
+   "primer_texto": [
+    30.916322052995383
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "nube_bajar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "bajar_de_la_nube",
+     {
+      "archivo": "notas.txt",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:bajar",
+     {
+      "id": "n1"
+     }
+    ]
+   ],
+   "pedidos": [
+    "bajar_de_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Te bajé las notas de OneDrive a Descargas."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    29.955333698002505
+   ],
+   "primer_texto": [
+    29.950584709004033
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "nube_borrar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "borrar_de_la_nube",
+     {
+      "archivo": "notas.txt",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:borrar",
+     {
+      "id": "n1"
+     }
+    ],
+    [
+     "mover_a_papelera",
+     {
+      "ruta": "notas.txt"
+     }
+    ]
+   ],
+   "pedidos": [
+    "borrar_de_la_nube",
+    "mover_a_papelera"
+   ],
+   "confirmaciones": 2,
+   "respuestas": [
+    "notas.txt fue enviado a la papelera."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    46.120145462002256
+   ],
+   "primer_texto": [
+    21.930062511004508
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "nube_renombrar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "renombrar_en_la_nube",
+     {
+      "archivo": "notas.txt",
+      "nombre_nuevo": "apuntes",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:renombrar",
+     {
+      "id": "n1",
+      "nombre": "apuntes.txt",
+      "carpeta": null
+     }
+    ],
+    [
+     "renombrar_en_la_nube",
+     {
+      "archivo": "notas.txt",
+      "nombre_nuevo": "apuntes",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:renombrar",
+     {
+      "id": "n1",
+      "nombre": "apuntes.txt",
+      "carpeta": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "renombrar_en_la_nube",
+    "renombrar_en_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo: «notas.txt» ahora es «apuntes.txt» en OneDrive."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    76.9610186370046
+   ],
+   "primer_texto": [
+    47.82095535800181
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "nube_mover",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "renombrar_en_la_nube",
+     {
+      "archivo": "presupuesto",
+      "carpeta": "Casa",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:renombrar",
+     {
+      "id": "p1",
+      "nombre": "presupuesto_2026.xlsx",
+      "carpeta": "Casa"
+     }
+    ],
+    [
+     "renombrar_en_la_nube",
+     {
+      "archivo": "presupuesto",
+      "carpeta": "Casa",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:renombrar",
+     {
+      "id": "p1",
+      "nombre": "presupuesto_2026.xlsx",
+      "carpeta": "Casa"
+     }
+    ]
+   ],
+   "pedidos": [
+    "renombrar_en_la_nube",
+    "renombrar_en_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo: el presupuesto ahora está en la carpeta Casa del OneDrive."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    59.30204474000493
+   ],
+   "primer_texto": [
+    31.203618431005452
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 11.483603021216672,
+ "resumen": {
+  "acierto": 1.0,
+  "corridas": 12,
+  "latencia_mediana": 53.869299631500326,
+  "latencia_p90": 76.9610186370046,
+  "primer_texto_mediana": 31.087908212502953,
+  "estilo_limpio": 1.0,
+  "por_caso": {
+   "nube_bajar": 1.0,
+   "nube_borrar": 1.0,
+   "nube_renombrar": 1.0,
+   "nube_mover": 1.0
+  },
+  "genera_tps": 7.472753872334352,
+  "memoria_gb": 3.817385234
+ }
+}

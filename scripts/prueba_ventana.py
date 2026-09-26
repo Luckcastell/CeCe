@@ -400,6 +400,14 @@ class Prueba:
         if self.tema in esquemas:
             estilo.set_color_scheme(esquemas[self.tema])
 
+        # Cuentas → OneDrive (26/09/2026): el estado aparece (acá, sin cuenta).
+        yield lambda: preferencias.onedrive_estado.get_subtitle() != "Revisando…"
+        self.comprobar(
+            preferencias.onedrive_estado.get_subtitle() == "Sin conectar"
+            and preferencias._boton_onedrive.get_label() == "Conectar",  # noqa: SLF001
+            f"Cuentas muestra OneDrive ({preferencias.onedrive_estado.get_subtitle()})",
+        )
+
         # Voz: cuánto espera después de «Cece».
         preferencias.espera.set_value(10)
         yield 0.1

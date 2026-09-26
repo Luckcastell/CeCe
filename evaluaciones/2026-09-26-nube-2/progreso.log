@@ -1,0 +1,11 @@
+15:12:56 Empieza: 1 modelos; libres 26.8 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+15:12:56 qwen3:4b-instruct: cargando
+15:14:15 qwen3:4b-instruct p1 nube_varios: ✓
+15:14:49 qwen3:4b-instruct p1 nube_compartir: ✗ no hizo enlace de p1 (pidió ['compartir_de_la_nube']); no pidió la contraseña; la respuesta no dice «1drv.ms/p1»
+15:15:21 qwen3:4b-instruct p2 nube_varios: ✓
+15:15:55 qwen3:4b-instruct p2 nube_compartir: ✗ no hizo enlace de p1 (pidió ['compartir_de_la_nube']); no pidió la contraseña; la respuesta no dice «1drv.ms/p1»
+15:16:26 qwen3:4b-instruct p3 nube_varios: ✓
+15:17:00 qwen3:4b-instruct p3 nube_compartir: ✗ no hizo enlace de p1 (pidió ['compartir_de_la_nube']); no pidió la contraseña; la respuesta no dice «1drv.ms/p1»
+15:17:00 qwen3:4b-instruct: {"acierto": 0.5, "corridas": 6, "latencia_mediana": 33.836685861999285, "latencia_p90": 33.891870352003025, "primer_texto_mediana": 33.83121857849983, "estilo_limpio": 1.0, "por_caso": {"nube_varios": 1.0, "nube_compartir": 0.0}, "genera_tps": 8.185054718120357, "memoria_gb": 3.817385234}
+15:17:00 Nuevo mejor: qwen3:4b-instruct (False, 0.5, -33.836685861999285)
+15:17:00 Terminó. Mejor: ('qwen3:4b-instruct', (False, 0.5, -33.836685861999285)). Libres 26.8 GB

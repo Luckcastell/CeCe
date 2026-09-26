@@ -942,3 +942,71 @@ del sistema» (0/3). Ninguna de las dos cosas se dejó al modelo:
   disparador y el enrutador excluyen «el tema del sistema/oscuro/claro».
 Al final: los 7 casos del tema 21/21 con el modelo local y 7/7 con Claude;
 la música (pausar, siguiente, una canción), 9/9.
+
+### 25/09: el estilo de las respuestas
+
+Medido en las 270 respuestas de la evaluación completa del 24/09: tuteo en 22
+(«En tu carpeta de Descargas tienes…», «reservas por ti»), una en la persona
+equivocada («Eso todavía no lo podes hacer», copiado del prompt) y ni una en
+tercera persona ni con emojis. Arreglado en código, no pidiéndoselo al modelo:
+`core/cerebro/voseo.py` pasa a voseo las formas que no pueden ser otra cosa y
+saca los emojis, antes de mostrar, leer y guardar, con el modelo local y con
+Claude; el prompt da la frase textual («Eso todavía no lo puedo hacer»). El
+evaluador marca ahora tuteo y persona equivocada, y tiene `--pasadas`.
+Evaluación completa, una pasada (`evaluaciones/2026-09-25-voseo/`): 95/95;
+tuteo 0; un emoji («😄»), que ahora también se saca.
+
+### 26/09: la nube, empezando por OneDrive
+
+Pedido del usuario: Google Drive y OneDrive, con buscar, ver, abrir, bajar,
+subir, compartir y borrar; compartir y borrar con contraseña, subir sin.
+Mirando el sistema: GNOME 50 tiene OneDrive en Cuentas en línea (Microsoft
+365, con Client ID opcional: trae su app; permisos `files.readwrite.all`) y
+**Ubuntu 26.04 sacó el de Google** (dependía de libgdata, abandonada). El
+usuario eligió: Google con app propia (proyecto en Google Cloud, en
+producción para que el acceso no venza cada 7 días) y OneDrive **de las dos
+formas**, con el mismo código: por GNOME o con app propia (entra.microsoft.com,
+cliente público sin secreto).
+
+Hecho OneDrive: `core/herramientas/nube.py` (las herramientas, comunes),
+`sysint/onedrive.py` (Microsoft Graph: buscar, listar, bajar sin pisar, subir
+de una o por partes de 10 MiB, enlace de sólo lectura, borrar a la papelera),
+`sysint/oauth.py` (inicio de sesión en el navegador, reusable). Preferencias
+→ Cuentas → OneDrive: el estado, «Cuentas en línea» y la app propia.
+Probado con un Graph y un GNOME de mentira (17 tests) y con casos en el
+evaluador sobre una nube simulada. Falta la prueba con la cuenta del
+usuario, que todavía no conectó ninguna. Google Drive, después: hace falta
+que cree el proyecto.
+Evaluación de la nube (8 casos, OneDrive simulado): Claude 8/8; qwen3:4b
+primero 20/24. «Pasame un link del presupuesto» fallaba 0/3: el modelo
+pedía «presupuesto.txt» (inventaba la extensión), no se encontraba y decía
+que no podía. Ahora, si el nombre no aparece, se busca sin la extensión y por
+la palabra más larga (la contraseña se pide con el archivo encontrado a la
+vista). La descripción de compartir lleva los pedidos como se dicen. Después:
+24/24. `prueba_ventana.py`: 100.
+Prueba real con la cuenta del usuario (por Cuentas en línea de GNOME), con un
+archivo propio de prueba y por las herramientas de Cece: subir 1,3 s, ver la
+raíz 1,0 s, enlace de sólo lectura 6,2 s, abrir, bajar 1,9 s (igual al
+original) y borrar a la papelera 0,9 s. Dos cosas que las pruebas de mentira
+no mostraban: **en una cuenta personal, pedir la dirección de descarga con
+`$select` la deja afuera** (se pide el archivo entero), y **la búsqueda de
+OneDrive tarda más de un minuto en ver lo recién subido**: si no encuentra el
+nombre, ahora se mira la carpeta. Con eso, «subí X» y enseguida «compartí X»
+anda.
+El usuario lo probó: anda, pero no sabía renombrar. `renombrar_en_la_nube`:
+cambia el nombre (sin extensión, conserva la del original) y/o mueve a otra
+carpeta; nunca pisa (OneDrive contesta 409 y se avisa). Como `mover` en la
+computadora: un archivo no pide la contraseña, una carpeta entera sí.
+Probado con la cuenta real (un archivo de prueba, a la papelera después) y
+con el modelo local: renombrar 3/3, mover 3/3 (y bajar y borrar, 6/6).
+
+### 26/09: actualizar sin depender de internet
+
+`ce-ce --actualizar` falló con «Failed to fetch https://pypi.org/simple/av/ …
+operation timed out»: un corte de conexión en ese momento (después pypi.org
+respondía; IPv6 no tiene ruta en esta red, IPv4 sí). Sin dependencias nuevas,
+actualizar no tendría que salir a internet: `uv pip install` consulta el
+índice igual aunque tenga todo guardado. Ahora prueba primero con
+`--offline` (la caché de uv) y sólo si falta algo va a internet
+(`instalacion._pip`). Probado aislado (HOME temporal, la caché real): la
+primera vez faltaban piezas y salió a buscarlas; la segunda, todo sin red.

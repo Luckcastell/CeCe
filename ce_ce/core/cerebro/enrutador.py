@@ -57,6 +57,7 @@ PALABRAS: dict[str, str] = {
     r"|playlist|album|artista|disco de|pone(me)? algo de|quiero escuchar|pone(me)? (un tema|una"
     r" cancion|musica)",
     "listas": r"\blista|compras|pendientes|super(mercado)?\b",
+    "nube": r"\bone ?drive\b|\bdrive\b|\bnube\b",
     "vigilar": r"avisame cuando|cuando termine|descarga",
     "internet": r"clima|tiempo (hace|va a hacer)|llover|llueve|pronostico|dolar|cotizacion"
     r"|busca(me)? (en internet|en la web|en google|online)|internet|wikipedia|google"

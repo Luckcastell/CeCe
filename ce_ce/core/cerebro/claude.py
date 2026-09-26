@@ -53,6 +53,7 @@ from ce_ce.core.cerebro.agente import PROMPT_DE_SISTEMA, Agente, Oyente, OyenteM
 from ce_ce.core.cerebro.enrutador import Enrutador
 from ce_ce.core.cerebro.mensajes import LlamadaHerramienta, Mensaje
 from ce_ce.core.cerebro.motor import Motor, MotorNoDisponible
+from ce_ce.core.cerebro.voseo import Voseador
 from ce_ce.core.herramientas.registro import Registro
 
 log = logging.getLogger(__name__)
@@ -419,6 +420,14 @@ class AgenteConClaude:
         self._arrancar()
         turno = [Mensaje("user", texto)]
         escrito: list[str] = []
+        # De vos, aunque Claude tutee (voseo.py).
+        voseador = Voseador()
+
+        def mostrar(listo: str) -> None:
+            if listo:
+                escrito.append(listo)
+                oyente.al_escribir(listo)
+
         hizo_algo = False
         self._en_turno = True
         try:
@@ -437,6 +446,7 @@ class AgenteConClaude:
                     )
                 if tipo == "herramienta":
                     hizo_algo = True
+                    mostrar(voseador.terminar())
                     llamada = LlamadaHerramienta(dato.nombre, dato.argumentos)
                     turno.append(Mensaje("assistant", "".join(escrito), llamadas=(llamada,)))
                     escrito = []
@@ -450,14 +460,14 @@ class AgenteConClaude:
                     continue
                 fragmento = self._leer_evento(dato, hizo_algo)
                 if fragmento is None:
+                    mostrar(voseador.terminar())
                     self._avisado = ""  # anduvo: si vuelve a fallar, se avisa de nuevo
                     final = "".join(escrito).strip()
                     turno.append(Mensaje("assistant", final))
                     return final
                 if fragmento:
                     hizo_algo = True
-                    escrito.append(fragmento)
-                    oyente.al_escribir(fragmento)
+                    mostrar(voseador.agregar(fragmento))
         except BaseException:
             # Cortado, o Claude falló: lo que alcanzó a pasar queda en la
             # memoria, y el proceso (que seguiría con el pedido) se cierra.

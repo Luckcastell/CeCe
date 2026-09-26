@@ -7,7 +7,7 @@ cada pedido). Acá sólo se arman y se agrupan.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
 from ce_ce.core.herramientas.archivos import herramientas_de_archivos
 from ce_ce.core.herramientas.base import Herramienta
@@ -17,6 +17,7 @@ from ce_ce.core.herramientas.internet import herramientas_de_internet, herramien
 from ce_ce.core.herramientas.listas import herramientas_de_listas
 from ce_ce.core.herramientas.memoria import herramientas_de_memoria
 from ce_ce.core.herramientas.mensajes import herramientas_de_mensajes
+from ce_ce.core.herramientas.nube import Nube, herramientas_de_la_nube
 from ce_ce.core.herramientas.sistema import (
     ABRIR_APLICACION,
     CREAR_ARCHIVO,
@@ -54,6 +55,7 @@ def por_tema(
     lectura_sin_contrasena: Callable[[], bool] = lambda: True,
     modificacion_sin_contrasena: Callable[[], bool] = lambda: False,
     tema_de_cece: Callable[[str], str] | None = None,
+    nubes: Callable[[], Iterable[Nube]] | None = None,
 ) -> dict[str, list[Herramienta]]:
     temas: dict[str, list[Herramienta]] = {
         "base": [FECHA_Y_HORA, LISTAR_CARPETA, ABRIR_APLICACION, CREAR_ARCHIVO, LEER_ARCHIVO,
@@ -74,6 +76,9 @@ def por_tema(
         temas["vigilar"] = herramientas_de_vigilancia(vigilancias)
     if internet:
         temas["internet"] = herramientas_de_internet()
+        if nubes is not None:
+            # La nube también es internet: con internet apagado, no hay.
+            temas["nube"] = herramientas_de_la_nube(nubes, abrir)
     if terminal:
         temas["terminal"] = herramientas_de_terminal(
             lectura_sin_contrasena, modificacion_sin_contrasena

@@ -112,6 +112,7 @@ def consola(cfg: configuracion.Config) -> int:
     from ce_ce.core.cerebro.enrutador import Enrutador
     from ce_ce.core.herramientas.todas import por_tema
     from ce_ce.sysint import equipo
+    from ce_ce.sysint.onedrive import OneDrive
 
     local = Agente(
         crear_motor(cfg.cerebro),
@@ -127,6 +128,7 @@ def consola(cfg: configuracion.Config) -> int:
                 terminal=cfg.terminal.permitir,
                 lectura_sin_contrasena=lambda: cfg.terminal.lectura_sin_contrasena,
                 modificacion_sin_contrasena=lambda: cfg.terminal.modificacion_sin_contrasena,
+                nubes=lambda: [OneDrive()],
             )
         ),
     )

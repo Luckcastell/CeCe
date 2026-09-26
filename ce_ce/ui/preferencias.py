@@ -697,6 +697,7 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
     def _armar_cuentas(self) -> None:
         pagina = self._pagina("Cuentas", "system-users-symbolic")
         self._armar_spotify(pagina)
+        self._armar_onedrive(pagina)
 
         atajo = Adw.PreferencesGroup(title="Atajo de teclado")
         pagina.add(atajo)
@@ -724,6 +725,110 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         self.cuenta_claude = Adw.ActionRow(title="Cuenta", subtitle="Revisando Claude Code…")
         claude.add(self.cuenta_claude)
         self._revisar_claude()
+
+    def _armar_onedrive(self, pagina: Adw.PreferencesPage) -> None:
+        """Por GNOME (Cuentas en línea) o con una app propia (sysint/onedrive.py)."""
+        grupo = Adw.PreferencesGroup(
+            title="OneDrive",
+            description=(
+                "Para buscar, bajar, subir, compartir y borrar archivos. Compartir y "
+                "borrar piden la contraseña."
+            ),
+        )
+        ayuda = _ayuda(
+            None,
+            "Dos formas, la que prefieras. Por GNOME: Configuración → Cuentas en línea → "
+            "Microsoft 365, con «Archivos» prendido; no hay nada que registrar. Con tu "
+            "app: registrala en entra.microsoft.com como aplicación cliente pública "
+            "(escritorio), con dirección de vuelta http://localhost, cuentas personales "
+            "y de trabajo, y los permisos Files.ReadWrite.All, offline_access y "
+            "User.Read; pegá su Client ID y conectá. Si están las dos, se usa tu app.",
+        )
+        gnome = Gtk.Button(label="Cuentas en línea", valign=Gtk.Align.CENTER)
+        gnome.connect("clicked", lambda _b: self._abrir_cuentas_en_linea())
+        cabecera = Gtk.Box(spacing=6)
+        cabecera.append(ayuda)
+        cabecera.append(gnome)
+        grupo.set_header_suffix(cabecera)
+        pagina.add(grupo)
+        self.onedrive_estado = Adw.ActionRow(title="Cuenta", subtitle="Revisando…")
+        grupo.add(self.onedrive_estado)
+        self.onedrive_id = Adw.EntryRow(
+            title="Client ID de tu app (opcional)", show_apply_button=True
+        )
+        self.onedrive_id.set_text(self._config.onedrive.client_id)
+        self.onedrive_id.connect(
+            "apply", lambda f: self._seccion_cambia("onedrive", client_id=f.get_text().strip())
+        )
+        grupo.add(self.onedrive_id)
+        self.onedrive_propia = Adw.ActionRow(title="Con tu app")
+        self._boton_onedrive = Gtk.Button(valign=Gtk.Align.CENTER)
+        self._boton_onedrive.connect("clicked", lambda _b: self._alternar_onedrive())
+        self.onedrive_propia.add_suffix(self._boton_onedrive)
+        grupo.add(self.onedrive_propia)
+        self._mostrar_onedrive()
+
+    def _abrir_cuentas_en_linea(self) -> None:
+        from ce_ce.sysint.onedrive import abrir_cuentas_en_linea
+
+        try:
+            abrir_cuentas_en_linea()
+        except OSError as error:
+            self.add_toast(Adw.Toast(title=f"No pude abrir Cuentas en línea: {error}"))
+
+    def _mostrar_onedrive(self, detalle: str = "") -> None:
+        from ce_ce.sysint.onedrive import OneDrive
+
+        onedrive = OneDrive()
+
+        def revisar() -> None:
+            estado, propia = onedrive.estado(), onedrive.fuente() == "propia"
+
+            def mostrar() -> bool:
+                self.onedrive_estado.set_subtitle(detalle or estado)
+                self._boton_onedrive.set_label("Desconectar" if propia else "Conectar")
+                self._boton_onedrive.set_sensitive(True)
+                self.onedrive_propia.set_subtitle(
+                    "Conectada" if propia else "Para usar tu app en vez de la de GNOME"
+                )
+                return False
+
+            GLib.idle_add(mostrar)
+
+        threading.Thread(target=revisar, name="onedrive", daemon=True).start()
+
+    def _alternar_onedrive(self) -> None:
+        from ce_ce.core.herramientas.nube import SinNube
+        from ce_ce.sysint.onedrive import OneDrive
+
+        onedrive = OneDrive()
+        if onedrive.fuente() == "propia":
+            onedrive.desconectar()
+            self._mostrar_onedrive()
+            return
+        client_id = self.onedrive_id.get_text().strip()
+        if not client_id:
+            self.add_toast(Adw.Toast(title="Primero pegá el Client ID de tu app de Microsoft."))
+            return
+        self._seccion_cambia("onedrive", client_id=client_id)
+        self._boton_onedrive.set_sensitive(False)
+        self.onedrive_estado.set_subtitle("Esperando que autorices en el navegador…")
+
+        def conectar() -> None:
+            try:
+                resultado = f"Conectada con tu app: {onedrive.conectar(client_id, equipo.abrir)}"
+            except SinNube as error:
+                resultado = str(error)
+            except OSError as error:
+                resultado = f"No se pudo esperar la respuesta de Microsoft: {error}"
+
+            def mostrar() -> bool:
+                self._mostrar_onedrive(resultado)
+                return False
+
+            GLib.idle_add(mostrar)
+
+        threading.Thread(target=conectar, name="onedrive", daemon=True).start()
 
     def _cambiar_atajo(self, fila: Adw.SwitchRow) -> None:
         from ce_ce.sysint import atajo_gnome

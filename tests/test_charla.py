@@ -134,7 +134,9 @@ PEDIR_PAPELERA = LlamadaHerramienta("mover_a_papelera", {"ruta": "/tmp/a"})
 
 def test_una_respuesta_simple_llega_en_fragmentos_y_se_cierra() -> None:
     oyente = Oyente()
-    charla, _ = armar(MotorGuionado((["Ho", "la."], None)), oyente)
+    # Cortada en palabras enteras: una a medias («Ho» «la.») se retiene hasta
+    # que termina, para pasarla a voseo (core/cerebro/voseo.py).
+    charla, _ = armar(MotorGuionado((["Hola ", "otra vez."], None)), oyente)
     charla.enviar("hola")
     nombres = [n for n, _ in oyente.eventos]
     assert nombres == [
@@ -147,7 +149,7 @@ def test_una_respuesta_simple_llega_en_fragmentos_y_se_cierra() -> None:
         "estado",
     ]
     assert oyente.de_tipo("agregar")[0].texto == "hola"
-    assert oyente.de_tipo("termina")[0].texto == "Hola."
+    assert oyente.de_tipo("termina")[0].texto == "Hola otra vez."
     assert oyente.de_tipo("estado") == [Estado.PENSANDO, Estado.LISTA]
 
 
