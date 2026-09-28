@@ -174,6 +174,18 @@ class ConfigOneDrive:
 
 
 @dataclass(frozen=True)
+class ConfigGoogleDrive:
+    # El Client ID del cliente OAuth «de escritorio» del proyecto de Google
+    # Cloud del usuario. El secreto no va acá: se guarda con el acceso
+    # (`google_drive.json`, 0600).
+    client_id: str = ""
+    # El proyecto quedó «En prueba» (publicarlo pide páginas propias en un
+    # dominio verificado): Google vence el acceso cada 7 días y Cece avisa un
+    # día antes. Decidido por el usuario el 27/09/2026.
+    en_prueba: bool = True
+
+
+@dataclass(frozen=True)
 class ConfigClaude:
     # Pensar con Claude en vez del modelo local, por Claude Code y con la
     # cuenta Pro o Max del usuario: gasta de los límites de su plan, nunca
@@ -198,6 +210,7 @@ class Config:
     spotify: ConfigSpotify = ConfigSpotify()
     claude: ConfigClaude = ConfigClaude()
     onedrive: ConfigOneDrive = ConfigOneDrive()
+    google_drive: ConfigGoogleDrive = ConfigGoogleDrive()
 
 
 # Los temas de la ventana de Cece (`general.tema`).
@@ -260,6 +273,7 @@ def _combinar(crudo: dict[str, Any]) -> Config:
             spotify=_seccion(ConfigSpotify(), crudo.get("spotify"), "spotify"),
             claude=_seccion(ConfigClaude(), crudo.get("claude"), "claude"),
             onedrive=_seccion(ConfigOneDrive(), crudo.get("onedrive"), "onedrive"),
+            google_drive=_seccion(ConfigGoogleDrive(), crudo.get("google_drive"), "google_drive"),
         )
     )
 
@@ -393,6 +407,7 @@ def _validar(config: Config) -> Config:
         spotify=config.spotify,
         claude=claude,
         onedrive=config.onedrive,
+        google_drive=config.google_drive,
     )
 
 

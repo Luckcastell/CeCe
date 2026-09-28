@@ -1,0 +1,41 @@
+19:51:59 Empieza: 1 modelos; libres 25.8 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+19:51:59 qwen3:4b-instruct: cargando
+19:53:23 qwen3:4b-instruct p1 nube_buscar: ✓
+19:53:43 qwen3:4b-instruct p1 nube_bajar: ✓
+19:54:09 qwen3:4b-instruct p1 nube_varios: ✓
+19:54:31 qwen3:4b-instruct p1 nube_subir: ✓
+19:55:08 qwen3:4b-instruct p1 nube_compartir: ✓
+19:56:01 qwen3:4b-instruct p1 nube_borrar: ✓
+19:57:00 qwen3:4b-instruct p1 nube_renombrar: ✓
+19:57:56 qwen3:4b-instruct p1 nube_mover: ✓
+19:59:27 qwen3:4b-instruct p1 nube_fuera: ✗ no dijo dónde está
+19:59:59 qwen3:4b-instruct p1 nube_todo: ✓
+20:00:15 qwen3:4b-instruct p1 nube_dos: ✓
+20:00:43 qwen3:4b-instruct p1 nube_trampa: ✓
+20:01:06 qwen3:4b-instruct p2 nube_buscar: ✓
+20:01:26 qwen3:4b-instruct p2 nube_bajar: ✓
+20:01:52 qwen3:4b-instruct p2 nube_varios: ✓
+20:02:15 qwen3:4b-instruct p2 nube_subir: ✓
+20:02:52 qwen3:4b-instruct p2 nube_compartir: ✓
+20:03:45 qwen3:4b-instruct p2 nube_borrar: ✓
+20:04:44 qwen3:4b-instruct p2 nube_renombrar: ✓
+20:05:38 qwen3:4b-instruct p2 nube_mover: ✓
+20:06:44 qwen3:4b-instruct p2 nube_fuera: ✗ no dijo dónde está
+20:07:19 qwen3:4b-instruct p2 nube_todo: ✓
+20:07:34 qwen3:4b-instruct p2 nube_dos: ✓
+20:08:01 qwen3:4b-instruct p2 nube_trampa: ✓
+20:08:25 qwen3:4b-instruct p3 nube_buscar: ✓
+20:08:45 qwen3:4b-instruct p3 nube_bajar: ✓
+20:09:10 qwen3:4b-instruct p3 nube_varios: ✓
+20:09:33 qwen3:4b-instruct p3 nube_subir: ✓
+20:10:10 qwen3:4b-instruct p3 nube_compartir: ✓
+20:11:04 qwen3:4b-instruct p3 nube_borrar: ✓
+20:12:03 qwen3:4b-instruct p3 nube_renombrar: ✓
+20:12:59 qwen3:4b-instruct p3 nube_mover: ✓
+20:14:30 qwen3:4b-instruct p3 nube_fuera: ✗ no dijo dónde está
+20:15:04 qwen3:4b-instruct p3 nube_todo: ✓
+20:15:20 qwen3:4b-instruct p3 nube_dos: ✓
+20:15:48 qwen3:4b-instruct p3 nube_trampa: ✓
+20:15:48 qwen3:4b-instruct: {"acierto": 0.9166666666666666, "corridas": 36, "latencia_mediana": 32.50532228999509, "latencia_p90": 58.351875216001645, "primer_texto_mediana": 29.43793824200111, "estilo_limpio": 1.0, "por_caso": {"nube_buscar": 1.0, "nube_bajar": 1.0, "nube_varios": 1.0, "nube_subir": 1.0, "nube_compartir": 1.0, "nube_borrar": 1.0, "nube_renombrar": 1.0, "nube_mover": 1.0, "nube_fuera": 0.0, "nube_todo": 1.0, "nube_dos": 1.0, "nube_trampa": 1.0}, "genera_tps": 8.348149708942953, "memoria_gb": 3.817385234}
+20:15:48 Nuevo mejor: qwen3:4b-instruct (False, 0.9166666666666666, -32.50532228999509)
+20:15:48 Terminó. Mejor: ('qwen3:4b-instruct', (False, 0.9166666666666666, -32.50532228999509)). Libres 25.8 GB

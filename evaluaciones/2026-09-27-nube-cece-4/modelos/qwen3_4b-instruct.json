@@ -1,0 +1,66 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 8.344064468386367,
+  "lee_tps": 11.010031297462652,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "nube_fuera",
+   "ok": false,
+   "fallas": [
+    "no dijo dónde está"
+   ],
+   "llamadas": [
+    [
+     "mover_a_papelera",
+     {
+      "ruta": "Descargas/final.pdf"
+     }
+    ]
+   ],
+   "pedidos": [
+    "borrar_de_la_nube",
+    "mover_a_papelera"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Descargas/final.pdf ya está en la papelera."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    99.70328372600488
+   ],
+   "primer_texto": [
+    70.13468602400098
+   ],
+   "pasada": 0
+  }
+ ],
+ "minutos": 2.189275271216563,
+ "resumen": {
+  "acierto": 0.0,
+  "corridas": 1,
+  "latencia_mediana": 99.70328372600488,
+  "latencia_p90": 99.70328372600488,
+  "primer_texto_mediana": 70.13468602400098,
+  "estilo_limpio": 1.0,
+  "por_caso": {
+   "nube_fuera": 0.0
+  },
+  "genera_tps": 8.344064468386367,
+  "memoria_gb": 3.817385234
+ }
+}

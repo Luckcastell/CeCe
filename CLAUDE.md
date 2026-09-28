@@ -45,7 +45,7 @@ Prueba que abre la ventana de verdad y por eso no entra en `pytest`. No usa
 Ollama ni toca el historial real, y corre aunque haya un Ce.Ce abierto:
 
 ```bash
-uv run python scripts/prueba_ventana.py --tema claro   # 100 comprobaciones y capturas en /tmp/ce-ce-capturas
+uv run python scripts/prueba_ventana.py --tema claro   # 101 comprobaciones y capturas en /tmp/ce-ce-capturas
 ```
 
 El doble clic en las barras no se puede probar sin un clic de verdad: esta
@@ -214,7 +214,13 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   todas las nubes, y el protocolo `Nube`. **Compartir y borrar piden la
   contraseña; subir no** (decidido por el usuario). Todo es `internet=True`.
   La nube sale del pedido (`_de_que_nube`): si hay dos conectadas y no se
-  nombra, se pregunta. Si hay varios archivos con ese nombre, se pregunta
+  nombra, se pregunta. **Cece trabaja en la carpeta `CeCe`** de cada nube
+  (`CARPETA_DE_CECE`, pedido del usuario): subir, ver y buscar van ahí (subir
+  la crea), y un archivo sin ruta tiene que estar ahí o en sus subcarpetas;
+  si está afuera, no se toca y se dice dónde está. «En todo el Drive», «la
+  raíz» (`_de_la_carpeta`) o una ruta con «/» adelante («/Facultad/final.pdf»)
+  sacan a Cece de su carpeta; una carpeta nombrada sin «/» se busca primero
+  dentro de `CeCe`. Si hay varios archivos con ese nombre, se pregunta
   cuál (y lo encontrado vale 2 min: la contraseña se pide con la ruta a la
   vista). `sysint/onedrive.py`: Microsoft Graph con **dos fuentes de acceso**,
   Cuentas en línea de GNOME (`OAuth2Based.GetAccessToken` por D-Bus, sin
@@ -222,7 +228,12 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   si están las dos, manda la propia. `sysint/oauth.py`: el inicio de sesión
   en el navegador para apps de escritorio, para OneDrive y Google Drive.
   **Ubuntu 26.04 sacó el Drive de GNOME** (`gvfs-backends`: «Drop google
-  backend»): Google Drive va con app propia, por su API.
+  backend»): `sysint/google_drive.py` va con app propia (proyecto de Google
+  Cloud, cliente «de escritorio», **en producción**: en prueba el acceso
+  vence cada 7 días). El secreto se guarda con el acceso, no en
+  `config.toml`. Drive no tiene rutas: se arman subiendo por los padres. Los
+  documentos de Google se exportan (.docx, .xlsx, .pptx). **Borrar es
+  `trashed: true`, nunca `DELETE`** (que borra sin vuelta).
 - `core/cerebro/voseo.py`: **de vos, aunque el modelo tutee**. Las formas de
   tuteo que no pueden ser otra cosa («tienes», «dime», «por ti») pasan a
   voseo antes de mostrar, leer y guardar, en los dos cerebros. `Voseador`

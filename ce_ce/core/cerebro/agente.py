@@ -221,7 +221,15 @@ class Agente:
     def acciones_pedidas(self, texto: str) -> set[str]:
         """Las herramientas que el mensaje pide directamente («eliminá…», «abrí…»)."""
         normalizado = normalizar(texto)
-        return {h.nombre for h in self._registro if h.la_piden(normalizado)}
+        pedidas = {h.nombre for h in self._registro if h.la_piden(normalizado)}
+        if self._enrutador is not None:
+            temas = {nombre: self._enrutador.tema_de(nombre) for nombre in pedidas}
+            if "nube" in temas.values():
+                # «Borrá final.pdf del OneDrive» también dice «borrá»: sin esto,
+                # el agente insistía con la papelera de la computadora y el
+                # modelo borraba un archivo local (27/09/2026).
+                pedidas = {n for n, tema in temas.items() if tema not in ("base", "archivos")}
+        return pedidas
 
     @property
     def registro(self) -> Registro:

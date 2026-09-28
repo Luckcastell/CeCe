@@ -315,6 +315,21 @@ class OneDrive:
             raise
         return _de_graph(item)
 
+    def existe_carpeta(self, carpeta: str) -> bool:
+        url = f"/me/drive/root:/{_ruta(carpeta)}?$select=id,folder"
+        try:
+            codigo, datos = self._pedir("GET", GRAPH + url, acceso=self._acceso())
+        except oauth.SinConexion as error:
+            raise SinNube(f"No pude conectarme con OneDrive ({error}).") from error
+        return codigo == 200 and "folder" in (datos or {})
+
+    def crear_carpeta(self, carpeta: str) -> None:
+        """Una carpeta en la raíz (la de Cece). Si ya estaba, no pasa nada."""
+        self._graph(
+            "POST", "/me/drive/root/children", esperado=(200, 201, 409),
+            json_={"name": carpeta, "folder": {}, "@microsoft.graph.conflictBehavior": "fail"},
+        )  # fmt: skip
+
     def borrar(self, archivo: Archivo) -> None:
         """A la papelera de OneDrive (Graph no borra del todo con DELETE)."""
         self._graph("DELETE", f"/me/drive/items/{archivo.id}", esperado=(204,))

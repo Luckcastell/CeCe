@@ -1010,3 +1010,64 @@ actualizar no tendría que salir a internet: `uv pip install` consulta el
 `--offline` (la caché de uv) y sólo si falta algo va a internet
 (`instalacion._pip`). Probado aislado (HOME temporal, la caché real): la
 primera vez faltaban piezas y salió a buscarlas; la segunda, todo sin red.
+
+### 26/09: Google Drive
+
+`sysint/google_drive.py`, con la misma interfaz que OneDrive: las mismas
+herramientas sirven para las dos (si están las dos conectadas y el pedido no
+nombra ninguna, se pregunta). Drive API v3 con un proyecto propio del
+usuario: permiso de Drive completo (el chico sólo ve lo que creó la app),
+`access_type=offline` y `prompt=consent` para tener acceso de renovación.
+Busca por nombre y por contenido; arma la ruta subiendo por los padres;
+exporta Docs/Hojas/Presentaciones a .docx/.xlsx/.pptx; sube de una hasta 5
+MB y si no, por partes; compartir es «cualquiera con el enlace, lector»;
+borrar, a la papelera (`trashed`), nunca `DELETE`; renombrar no deja dos con
+el mismo nombre (Drive sí lo permitiría). 7 tests con una API de mentira;
+Preferencias → Cuentas → Google Drive (Client ID, secreto, conectar).
+Falta la prueba con la cuenta del usuario, cuando cree el proyecto.
+Al pasar el proyecto a producción, Google pidió más de lo que había dicho: un
+logotipo (que obliga a verificar la app) y la página principal, la política
+de privacidad y las condiciones en un dominio verificado, obligatorias para
+toda app externa en producción. El usuario eligió quedarse **«En prueba»**
+(con su cuenta como usuario de prueba): el acceso vence cada 7 días. Cece
+anota cuándo se conectó y **avisa un día antes** (una vez por conexión, como
+los recordatorios: en la charla, en voz alta y con notificación), y
+Preferencias tiene **«Reconectar»**, que reusa el Client ID y el secreto
+guardados. «Proyecto en prueba» (`google_drive.en_prueba`) apaga el aviso si
+algún día se publica.
+Prueba real con la cuenta del usuario (Drive «En prueba», OneDrive por GNOME,
+las dos conectadas), por las herramientas de Cece: sin nombrar la nube,
+pregunta «¿En el OneDrive o en el Google Drive?»; subir 1,4 s, ver la raíz
+0,4 s, buscar 0,6 s (Drive, a diferencia de OneDrive, encuentra lo recién
+subido al instante), enlace 1,3 s, abrir, bajar 1,5 s (igual al original),
+renombrar 1,2 s, borrar a la papelera 1,0 s, y un documento de Google de
+prueba bajado como .docx de verdad. La primera corrida falló entera: **Drive
+no deja ordenar una búsqueda que mira el contenido** («Sorting is not
+supported for queries with fullText terms»); el orden se pide sólo al buscar
+por nombre. Lo de prueba quedó en la papelera de Drive.
+
+### 27/09: la carpeta CeCe
+
+Pedido del usuario: en las dos nubes, salvo que se diga otra cosa, todo en
+una carpeta «CeCe». Subir, ver y buscar van a `CeCe` (subir la crea si
+falta); bajar, abrir, compartir, renombrar y borrar exigen que el archivo esté
+en `CeCe` o sus subcarpetas. Si está afuera, no se toca: Cece dice dónde está
+y ofrece hacerlo ahí, con la ruta desde la raíz («/Facultad/final.pdf»). «En
+todo el Drive», «en la raíz» o una carpeta que el pedido nombre la sacan de su
+carpeta; una carpeta que el modelo inventa se ignora.
+
+Probado con las dos cuentas: la carpeta `CeCe` se creó sola, y lo de la raíz
+no se tocó sin «/». De paso: con ruta, se mira primero esa carpeta (un pedido)
+en vez de la búsqueda de OneDrive (~4 s cada una, ciega para lo recién
+subido): borrar algo de la raíz pasó de 17 s a 2,1 s, renombrar de 7,5 a 2,9.
+Con el modelo local, «borrá final.pdf» (afuera) contestaba «eso todavía no lo
+puedo hacer» (0/3): ahora la herramienta le da la frase exacta.
+Medir «borrá final.pdf del OneDrive» (afuera de CeCe) destapó un error de
+antes: el pedido dice «borrá», que también es el disparador de
+`mover_a_papelera`; como el modelo no la había llamado, **el agente le
+insistía y el modelo mandaba a la papelera un archivo de la computadora**.
+Ahora, si el pedido dispara una herramienta de la nube, los disparadores de
+archivos locales no cuentan para insistir (`Agente.acciones_pedidas`). Y una
+frase con «si querés que lo haga» caía en el detector de promesas
+(`agente.promete`): se la cambió. Al final: 12 casos de la nube y 7 de
+archivos locales, 57/57 con el modelo local.

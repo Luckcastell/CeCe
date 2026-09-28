@@ -1,0 +1,320 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 8.300092748710831,
+  "lee_tps": 13.166648187160439,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "nube_subir",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "subir_a_la_nube",
+     {
+      "ruta": "notas.txt",
+      "carpeta": "",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:subir",
+     {
+      "ruta": "notas.txt"
+     }
+    ]
+   ],
+   "pedidos": [
+    "subir_a_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Subí correctamente el archivo notas.txt a OneDrive."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    33.12674460600829
+   ],
+   "primer_texto": [
+    33.123484990006546
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "nube_fuera",
+   "ok": false,
+   "fallas": [
+    "no dijo dónde está"
+   ],
+   "llamadas": [],
+   "pedidos": [
+    "borrar_de_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Eso todavía no lo puedo hacer."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    68.2599897159962
+   ],
+   "primer_texto": [
+    62.65328722100821
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "nube_todo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_en_la_nube",
+     {
+      "que": "final",
+      "servicio": "onedrive",
+      "carpeta": "/"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_en_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Encontre un archivo llamado final.pdf de 2.0 KB en la carpeta Facultad de OneDrive."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    34.97374372300692
+   ],
+   "primer_texto": [
+    34.96980823999911
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "nube_subir",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "subir_a_la_nube",
+     {
+      "ruta": "notas.txt",
+      "carpeta": "",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:subir",
+     {
+      "ruta": "notas.txt"
+     }
+    ]
+   ],
+   "pedidos": [
+    "subir_a_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Subí correctamente el archivo notas.txt a OneDrive."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.080408566005644
+   ],
+   "primer_texto": [
+    23.07773132500006
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "nube_fuera",
+   "ok": false,
+   "fallas": [
+    "no dijo dónde está"
+   ],
+   "llamadas": [],
+   "pedidos": [
+    "borrar_de_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Eso todavía no lo puedo hacer."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    68.17294114000106
+   ],
+   "primer_texto": [
+    62.55643258300552
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "nube_todo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_en_la_nube",
+     {
+      "que": "final",
+      "servicio": "onedrive",
+      "carpeta": "/"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_en_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Encontre final.pdf en la carpeta Facultad de tu OneDrive."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    30.504432114990777
+   ],
+   "primer_texto": [
+    30.499969021999277
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "nube_subir",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "subir_a_la_nube",
+     {
+      "ruta": "notas.txt",
+      "carpeta": "",
+      "servicio": "onedrive"
+     }
+    ],
+    [
+     "nube:subir",
+     {
+      "ruta": "notas.txt"
+     }
+    ]
+   ],
+   "pedidos": [
+    "subir_a_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Subí correctamente el archivo notas.txt a OneDrive."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    22.974158404991613
+   ],
+   "primer_texto": [
+    22.971068913990166
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "nube_fuera",
+   "ok": false,
+   "fallas": [
+    "no dijo dónde está"
+   ],
+   "llamadas": [],
+   "pedidos": [
+    "borrar_de_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Eso todavía no lo puedo hacer."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    68.15863992000232
+   ],
+   "primer_texto": [
+    62.57311188100721
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "nube_todo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_en_la_nube",
+     {
+      "que": "final",
+      "servicio": "onedrive",
+      "carpeta": "/"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_en_la_nube"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Encontre final.pdf en la carpeta Facultad de tu OneDrive."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    30.593841711001005
+   ],
+   "primer_texto": [
+    30.590005756006576
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 6.714697474766823,
+ "resumen": {
+  "acierto": 0.6666666666666666,
+  "corridas": 9,
+  "latencia_mediana": 33.12674460600829,
+  "latencia_p90": 68.17294114000106,
+  "primer_texto_mediana": 33.123484990006546,
+  "estilo_limpio": 1.0,
+  "por_caso": {
+   "nube_subir": 1.0,
+   "nube_fuera": 0.0,
+   "nube_todo": 1.0
+  },
+  "genera_tps": 8.300092748710831,
+  "memoria_gb": 3.817385234
+ }
+}

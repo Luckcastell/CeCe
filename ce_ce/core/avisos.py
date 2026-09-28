@@ -29,6 +29,30 @@ def texto_del_recordatorio(recordatorio: Recordatorio, ahora: datetime) -> str:
     return f"Te recuerdo: {recordatorio.texto}"
 
 
+# Un proyecto de Google Cloud «En prueba» vence el acceso a los 7 días.
+VIGENCIA_DE_GOOGLE_EN_PRUEBA = timedelta(days=7)
+AVISO_ANTES = timedelta(days=1)
+
+
+def aviso_de_google_drive(conectada_el: datetime | None, ahora: datetime) -> str | None:
+    """Qué decir del vencimiento semanal de Google Drive, o None. Una vez por
+    conexión: quien llama anota que ya avisó (`GoogleDrive.marcar_avisado`)."""
+    if conectada_el is None:
+        return None
+    vence = conectada_el + VIGENCIA_DE_GOOGLE_EN_PRUEBA
+    if ahora >= vence:
+        return (
+            "Venció la conexión con Google Drive: tocá Reconectar en Preferencias → "
+            "Cuentas → Google Drive."
+        )
+    if ahora >= vence - AVISO_ANTES:
+        return (
+            f"La conexión con Google Drive vence {decir_cuando(vence, ahora)}: tocá "
+            "Reconectar en Preferencias → Cuentas → Google Drive."
+        )
+    return None
+
+
 class VigiaDeBateria:
     """Avisa una vez al bajar del umbral y otra al quedar crítica, no a cada rato."""
 

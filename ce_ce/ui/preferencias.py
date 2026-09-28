@@ -698,6 +698,7 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         pagina = self._pagina("Cuentas", "system-users-symbolic")
         self._armar_spotify(pagina)
         self._armar_onedrive(pagina)
+        self._armar_google_drive(pagina)
 
         atajo = Adw.PreferencesGroup(title="Atajo de teclado")
         pagina.add(atajo)
@@ -767,6 +768,124 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         self.onedrive_propia.add_suffix(self._boton_onedrive)
         grupo.add(self.onedrive_propia)
         self._mostrar_onedrive()
+
+    def _armar_google_drive(self, pagina: Adw.PreferencesPage) -> None:
+        """Con un proyecto propio en Google Cloud (sysint/google_drive.py)."""
+        grupo = Adw.PreferencesGroup(
+            title="Google Drive",
+            description=(
+                "Lo mismo que OneDrive, y la búsqueda mira también dentro de los "
+                "documentos. Hace falta un proyecto propio en Google Cloud."
+            ),
+        )
+        ayuda = _ayuda(
+            None,
+            "Una sola vez, en console.cloud.google.com: creá un proyecto, prendé la "
+            "«Google Drive API», configurá la pantalla de consentimiento (usuarios "
+            "externos) y pasala a «En producción» (en prueba, el acceso vence cada 7 "
+            "días). En «Clientes», creá uno de tipo «App de escritorio» y pegá acá su "
+            "Client ID y su secreto. Al autorizar, Google avisa que la app no está "
+            "verificada: «Avanzado» → «Ir a Cece».",
+        )
+        consola = Gtk.Button(label="Abrir la consola", valign=Gtk.Align.CENTER)
+        consola.connect(
+            "clicked", lambda _b: equipo.abrir("https://console.cloud.google.com/auth/clients")
+        )
+        cabecera = Gtk.Box(spacing=6)
+        cabecera.append(ayuda)
+        cabecera.append(consola)
+        grupo.set_header_suffix(cabecera)
+        pagina.add(grupo)
+        self.drive_id = Adw.EntryRow(title="Client ID", show_apply_button=True)
+        self.drive_id.set_text(self._config.google_drive.client_id)
+        self.drive_id.connect(
+            "apply", lambda f: self._seccion_cambia("google_drive", client_id=f.get_text().strip())
+        )
+        grupo.add(self.drive_id)
+        # El secreto no se guarda en config.toml: sólo al conectar, con el acceso.
+        self.drive_secreto = Adw.PasswordEntryRow(title="Client Secret")
+        grupo.add(self.drive_secreto)
+        self.drive_estado = Adw.ActionRow(title="Cuenta")
+        # En prueba, el acceso vence cada 7 días: reconectar reusa lo guardado.
+        self._boton_reconectar = Gtk.Button(label="Reconectar", valign=Gtk.Align.CENTER)
+        self._boton_reconectar.connect("clicked", lambda _b: self._conectar_google_drive(None))
+        self.drive_estado.add_suffix(self._boton_reconectar)
+        self._boton_drive = Gtk.Button(valign=Gtk.Align.CENTER)
+        self._boton_drive.connect("clicked", lambda _b: self._alternar_google_drive())
+        self.drive_estado.add_suffix(self._boton_drive)
+        grupo.add(self.drive_estado)
+        self.drive_en_prueba = Adw.SwitchRow(
+            title="Proyecto «En prueba»",
+            subtitle="Google vence el acceso cada 7 días: Cece avisa un día antes",
+            active=self._config.google_drive.en_prueba,
+        )
+        self.drive_en_prueba.connect(
+            "notify::active",
+            lambda f, _p: self._seccion_cambia("google_drive", en_prueba=f.get_active()),
+        )
+        grupo.add(self.drive_en_prueba)
+        self._mostrar_google_drive()
+
+    def _mostrar_google_drive(self, detalle: str = "") -> None:
+        from ce_ce.sysint.google_drive import GoogleDrive
+
+        drive = GoogleDrive()
+        conectada = drive.conectada()
+        self.drive_estado.set_subtitle(detalle or drive.estado())
+        self._boton_drive.set_label("Desconectar" if conectada else "Conectar")
+        self._boton_drive.set_sensitive(True)
+        self._boton_reconectar.set_visible(conectada)
+        self._boton_reconectar.set_sensitive(True)
+        self.drive_secreto.set_visible(not conectada)
+
+    def _alternar_google_drive(self) -> None:
+        from ce_ce.sysint.google_drive import GoogleDrive
+
+        drive = GoogleDrive()
+        if drive.conectada():
+            drive.desconectar()
+            self._mostrar_google_drive()
+            return
+        client_id = self.drive_id.get_text().strip()
+        secreto = self.drive_secreto.get_text().strip()
+        if not client_id or not secreto:
+            self.add_toast(Adw.Toast(title="Primero pegá el Client ID y el secreto de tu app."))
+            return
+        self._seccion_cambia("google_drive", client_id=client_id)
+        self._conectar_google_drive((client_id, secreto))
+
+    def _conectar_google_drive(self, datos: tuple[str, str] | None) -> None:
+        """Con `datos` (Client ID y secreto) la primera vez; sin, reconecta con
+        lo guardado."""
+        from ce_ce.core.herramientas.nube import SinNube
+        from ce_ce.sysint.google_drive import GoogleDrive
+
+        drive = GoogleDrive()
+        self._boton_drive.set_sensitive(False)
+        self._boton_reconectar.set_sensitive(False)
+        self.drive_estado.set_subtitle("Esperando que autorices en el navegador…")
+
+        def conectar() -> None:
+            try:
+                cuenta = (
+                    drive.conectar(datos[0], datos[1], equipo.abrir)
+                    if datos is not None
+                    else drive.reconectar(equipo.abrir)
+                )
+                resultado = f"Conectada: {cuenta}"
+            except SinNube as error:
+                resultado = str(error)
+            except OSError as error:
+                resultado = f"No se pudo esperar la respuesta de Google: {error}"
+
+            def mostrar() -> bool:
+                self.drive_secreto.set_text("")
+                self._mostrar_google_drive(resultado)
+                return False
+
+            GLib.idle_add(mostrar)
+
+        threading.Thread(target=conectar, name="google-drive", daemon=True).start()
 
     def _abrir_cuentas_en_linea(self) -> None:
         from ce_ce.sysint.onedrive import abrir_cuentas_en_linea

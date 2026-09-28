@@ -13,7 +13,7 @@ from datetime import datetime
 
 from gi.repository import GLib
 
-from ce_ce.core.avisos import VigiaDeBateria, texto_del_recordatorio
+from ce_ce.core.avisos import VigiaDeBateria, aviso_de_google_drive, texto_del_recordatorio
 from ce_ce.core.config import Config
 from ce_ce.core.memoria import Memoria
 from ce_ce.core.vigilancia import Vigilancias
@@ -29,6 +29,8 @@ SEGUNDOS_ENTRE_RECORDATORIOS = 1
 # la carpeta de descargas cada segundo sería gastar por gastar.
 SEGUNDOS_ENTRE_VIGILANCIAS = 15
 SEGUNDOS_ENTRE_MIRADAS_A_LA_BATERIA = 60
+# El vencimiento semanal de Google Drive: con mirar cada media hora sobra.
+SEGUNDOS_ENTRE_MIRADAS_A_GOOGLE = 30 * 60
 
 
 class ControlDeAvisos:
@@ -43,16 +45,19 @@ class ControlDeAvisos:
         self._vigilancias = vigilancias
         self._al_avisar = al_avisar
         self._bateria = VigiaDeBateria(config.avisos.bateria_baja)
+        self._google_en_prueba = config.google_drive.en_prueba
         self._relojes = [
             GLib.timeout_add_seconds(SEGUNDOS_ENTRE_RECORDATORIOS, self._mirar_recordatorios),
             GLib.timeout_add_seconds(SEGUNDOS_ENTRE_VIGILANCIAS, self._mirar_vigilancias),
             GLib.timeout_add_seconds(SEGUNDOS_ENTRE_MIRADAS_A_LA_BATERIA, self._mirar_bateria),
+            GLib.timeout_add_seconds(SEGUNDOS_ENTRE_MIRADAS_A_GOOGLE, self._mirar_google_drive),
         ]
         # Los que se pasaron con Ce.Ce cerrada, apenas abre.
         GLib.idle_add(self._una_vez_al_abrir)
 
     def aplicar(self, config: Config) -> None:
         self._bateria.umbral = config.avisos.bateria_baja
+        self._google_en_prueba = config.google_drive.en_prueba
 
     def cerrar(self) -> None:
         for reloj in self._relojes:
@@ -91,6 +96,28 @@ class ControlDeAvisos:
             self._al_avisar(aviso)
         return True
 
+    def mirar_google_drive(self, ahora: datetime | None = None) -> None:
+        """Un día antes de que venza la conexión semanal (proyecto «En prueba»)."""
+        if not self._google_en_prueba:
+            return
+        from ce_ce.sysint.google_drive import GoogleDrive
+
+        drive = GoogleDrive()
+        conectada_el = drive.pendiente_de_aviso()
+        desde = datetime.fromtimestamp(conectada_el) if conectada_el is not None else None
+        aviso = aviso_de_google_drive(desde, ahora or datetime.now())
+        if aviso:
+            drive.marcar_avisado()  # primero: si avisar falla, no insiste en cada vuelta
+            self._al_avisar(aviso)
+
+    def _mirar_google_drive(self) -> bool:
+        try:
+            self.mirar_google_drive()
+        except Exception:
+            log.exception("Falló la revisión del vencimiento de Google Drive")
+        return True
+
     def _una_vez_al_abrir(self) -> bool:
         self._mirar_recordatorios()
+        self._mirar_google_drive()
         return False

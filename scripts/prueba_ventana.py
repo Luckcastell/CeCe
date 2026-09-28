@@ -402,10 +402,18 @@ class Prueba:
 
         # Cuentas → OneDrive (26/09/2026): el estado aparece (acá, sin cuenta).
         yield lambda: preferencias.onedrive_estado.get_subtitle() != "Revisando…"
+        # Lee las Cuentas en línea de verdad: con o sin la de Microsoft. La app
+        # propia no está (las carpetas de la prueba son temporales).
+        estado = preferencias.onedrive_estado.get_subtitle()
         self.comprobar(
-            preferencias.onedrive_estado.get_subtitle() == "Sin conectar"
+            (estado == "Sin conectar" or estado.startswith("Conectada por GNOME"))
             and preferencias._boton_onedrive.get_label() == "Conectar",  # noqa: SLF001
-            f"Cuentas muestra OneDrive ({preferencias.onedrive_estado.get_subtitle()})",
+            "Cuentas muestra el estado de OneDrive",
+        )
+        self.comprobar(
+            preferencias.drive_estado.get_subtitle() == "Sin conectar"
+            and preferencias.drive_secreto.get_visible(),
+            "Cuentas muestra Google Drive, con el lugar para el secreto",
         )
 
         # Voz: cuánto espera después de «Cece».

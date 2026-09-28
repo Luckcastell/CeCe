@@ -1213,9 +1213,10 @@ def _una_vez(funcion: Callable[[], None]) -> Callable[[], bool]:
 def _nubes() -> list[Nube]:
     """Las nubes que Cece sabe usar (core/herramientas/nube.py). Cada pedido
     pregunta cuáles están conectadas: se conectan desde Preferencias."""
+    from ce_ce.sysint.google_drive import GoogleDrive
     from ce_ce.sysint.onedrive import OneDrive
 
-    return [OneDrive()]
+    return [OneDrive(), GoogleDrive()]
 
 
 def _menu_principal() -> Gio.Menu:

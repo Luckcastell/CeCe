@@ -1,0 +1,7 @@
+20:25:53 Empieza: 1 modelos; libres 25.8 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+20:25:53 qwen3:4b-instruct: cargando
+20:28:05 qwen3:4b-instruct p1 nube_fuera: ✗ no dijo dónde está
+20:28:05 qwen3:4b-instruct: 0% en la primera pasada; no sigue
+20:28:05 qwen3:4b-instruct: {"acierto": 0.0, "corridas": 1, "latencia_mediana": 99.70328372600488, "latencia_p90": 99.70328372600488, "primer_texto_mediana": 70.13468602400098, "estilo_limpio": 1.0, "por_caso": {"nube_fuera": 0.0}, "genera_tps": 8.344064468386367, "memoria_gb": 3.817385234}
+20:28:05 Nuevo mejor: qwen3:4b-instruct (False, 0.0, -99.70328372600488)
+20:28:05 Terminó. Mejor: ('qwen3:4b-instruct', (False, 0.0, -99.70328372600488)). Libres 25.8 GB

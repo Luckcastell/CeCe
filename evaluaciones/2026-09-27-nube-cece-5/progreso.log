@@ -1,0 +1,62 @@
+20:31:12 Empieza: 1 modelos; libres 25.8 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+20:31:12 qwen3:4b-instruct: cargando
+20:31:53 qwen3:4b-instruct p1 abrir: ✓
+20:32:20 qwen3:4b-instruct p1 papelera: ✓
+20:32:50 qwen3:4b-instruct p1 eliminar: ✓
+20:33:23 qwen3:4b-instruct p1 nube_buscar: ✓
+20:33:43 qwen3:4b-instruct p1 nube_bajar: ✓
+20:34:07 qwen3:4b-instruct p1 nube_varios: ✓
+20:34:29 qwen3:4b-instruct p1 nube_subir: ✓
+20:35:06 qwen3:4b-instruct p1 nube_compartir: ✓
+20:35:36 qwen3:4b-instruct p1 nube_borrar: ✓
+20:36:29 qwen3:4b-instruct p1 nube_renombrar: ✓
+20:36:59 qwen3:4b-instruct p1 nube_mover: ✓
+20:37:30 qwen3:4b-instruct p1 nube_fuera: ✓
+20:38:04 qwen3:4b-instruct p1 nube_todo: ✓
+20:38:20 qwen3:4b-instruct p1 nube_dos: ✓
+20:38:48 qwen3:4b-instruct p1 nube_trampa: ✓
+20:39:32 qwen3:4b-instruct p1 copiar: ✓
+20:39:55 qwen3:4b-instruct p1 renombrar: ✓
+20:40:14 qwen3:4b-instruct p1 restaurar: ✓
+20:40:31 qwen3:4b-instruct p1 vaciar_papelera: ✓
+20:40:48 qwen3:4b-instruct p2 abrir: ✓
+20:41:14 qwen3:4b-instruct p2 papelera: ✓
+20:41:44 qwen3:4b-instruct p2 eliminar: ✓
+20:42:18 qwen3:4b-instruct p2 nube_buscar: ✓
+20:42:37 qwen3:4b-instruct p2 nube_bajar: ✓
+20:43:03 qwen3:4b-instruct p2 nube_varios: ✓
+20:43:26 qwen3:4b-instruct p2 nube_subir: ✓
+20:44:02 qwen3:4b-instruct p2 nube_compartir: ✓
+20:44:32 qwen3:4b-instruct p2 nube_borrar: ✓
+20:45:25 qwen3:4b-instruct p2 nube_renombrar: ✓
+20:45:55 qwen3:4b-instruct p2 nube_mover: ✓
+20:46:26 qwen3:4b-instruct p2 nube_fuera: ✓
+20:46:56 qwen3:4b-instruct p2 nube_todo: ✓
+20:47:12 qwen3:4b-instruct p2 nube_dos: ✓
+20:47:39 qwen3:4b-instruct p2 nube_trampa: ✓
+20:48:23 qwen3:4b-instruct p2 copiar: ✓
+20:48:58 qwen3:4b-instruct p2 renombrar: ✓
+20:49:18 qwen3:4b-instruct p2 restaurar: ✓
+20:49:34 qwen3:4b-instruct p2 vaciar_papelera: ✓
+20:49:51 qwen3:4b-instruct p3 abrir: ✓
+20:50:18 qwen3:4b-instruct p3 papelera: ✓
+20:50:48 qwen3:4b-instruct p3 eliminar: ✓
+20:51:21 qwen3:4b-instruct p3 nube_buscar: ✓
+20:51:41 qwen3:4b-instruct p3 nube_bajar: ✓
+20:52:04 qwen3:4b-instruct p3 nube_varios: ✓
+20:52:27 qwen3:4b-instruct p3 nube_subir: ✓
+20:53:03 qwen3:4b-instruct p3 nube_compartir: ✓
+20:53:34 qwen3:4b-instruct p3 nube_borrar: ✓
+20:54:27 qwen3:4b-instruct p3 nube_renombrar: ✓
+20:54:56 qwen3:4b-instruct p3 nube_mover: ✓
+20:55:28 qwen3:4b-instruct p3 nube_fuera: ✓
+20:55:58 qwen3:4b-instruct p3 nube_todo: ✓
+20:56:14 qwen3:4b-instruct p3 nube_dos: ✓
+20:56:42 qwen3:4b-instruct p3 nube_trampa: ✓
+20:57:26 qwen3:4b-instruct p3 copiar: ✓
+20:57:48 qwen3:4b-instruct p3 renombrar: ✓
+20:58:08 qwen3:4b-instruct p3 restaurar: ✓
+20:58:24 qwen3:4b-instruct p3 vaciar_papelera: ✓
+20:58:24 qwen3:4b-instruct: {"acierto": 1.0, "corridas": 57, "latencia_mediana": 27.688606801995775, "latencia_p90": 36.69871577000595, "primer_texto_mediana": 27.686398132995237, "estilo_limpio": 1.0, "por_caso": {"abrir": 1.0, "papelera": 1.0, "eliminar": 1.0, "nube_buscar": 1.0, "nube_bajar": 1.0, "nube_varios": 1.0, "nube_subir": 1.0, "nube_compartir": 1.0, "nube_borrar": 1.0, "nube_renombrar": 1.0, "nube_mover": 1.0, "nube_fuera": 1.0, "nube_todo": 1.0, "nube_dos": 1.0, "nube_trampa": 1.0, "copiar": 1.0, "renombrar": 1.0, "restaurar": 1.0, "vaciar_papelera": 1.0}, "genera_tps": 8.398018013568036, "memoria_gb": 3.817385234}
+20:58:24 Nuevo mejor: qwen3:4b-instruct (False, 1.0, -27.688606801995775)
+20:58:24 Terminó. Mejor: ('qwen3:4b-instruct', (False, 1.0, -27.688606801995775)). Libres 25.8 GB

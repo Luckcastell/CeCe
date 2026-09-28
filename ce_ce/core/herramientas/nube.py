@@ -58,6 +58,8 @@ class Nube(Protocol):
     def enlace(self, archivo: Archivo) -> str: ...
     def borrar(self, archivo: Archivo) -> None: ...
     def renombrar(self, archivo: Archivo, nombre: str, carpeta: str | None) -> Archivo: ...
+    def existe_carpeta(self, carpeta: str) -> bool: ...
+    def crear_carpeta(self, carpeta: str) -> None: ...
 
 
 # Cómo se nombra cada una en un pedido (en minúsculas y sin tildes).
@@ -65,6 +67,14 @@ _NOMBRES = {
     "onedrive": re.compile(r"\bone ?drive\b|\bone drive\b|\bonedrive\b"),
     "drive": re.compile(r"(?<!one )(?<!one)\b(google )?drive\b"),
 }
+# Donde trabaja Cece en cada nube, salvo que se pida otra (pedido del usuario,
+# 27/09/2026): subir, ver, buscar y los archivos, en «CeCe» y sus subcarpetas.
+CARPETA_DE_CECE = "CeCe"
+# «En todo el Drive», «en la raíz», «fuera de CeCe»: el pedido nombra otra cosa.
+_TODO = re.compile(
+    r"\btod[oa] (el |mi |la )?(drive|one ?drive|google drive|nube)\b|\bla raiz\b"
+    r"|\bfuera de (la carpeta )?cece\b|\ben cualquier (lado|carpeta)\b"
+)
 # Cuántos resultados se muestran de una búsqueda o una carpeta.
 MOSTRAR = 15
 # Lo encontrado vale un rato: la contraseña se pide con la ruta a la vista, y
@@ -107,10 +117,38 @@ def herramientas_de_la_nube(
         guardado = encontrados.get(clave)
         if guardado and time.monotonic() - guardado[0] < _VIGENCIA_S:
             return guardado[1]
-        buscado = archivo.strip().strip("/")
+        original = archivo.strip()
+        buscado = original.strip("/")
         nombre = buscado.rsplit("/", 1)[-1]
-        carpeta = buscado.rsplit("/", 1)[0] if "/" in buscado else ""
-        resultados = nube.buscar(nombre)
+        padre = buscado.rsplit("/", 1)[0] if "/" in buscado else ""
+        # Sin ruta, la carpeta de Cece. Con «/» adelante, la ruta exacta desde
+        # la raíz («/final.pdf» está en la raíz). Con ruta sin «/», la carpeta
+        # nombrada: la de adentro de CeCe si existe.
+        con_ruta = "/" in original
+        if original.startswith("/"):
+            carpeta = padre
+        elif con_ruta:
+            carpeta = carpeta_real(nube, padre)
+        else:
+            carpeta = CARPETA_DE_CECE
+        formas = {plano(f) for f in (nombre, *_otras_formas(nombre))}
+
+        def en_la_carpeta(donde: str) -> list[Archivo]:
+            return [
+                a for a in nube.listar(donde)
+                if plano(a.nombre) in formas or plano(Path(a.nombre).stem) in formas
+            ]  # fmt: skip
+
+        # Con ruta, esa carpeta primero: un pedido, exacto. (La búsqueda de
+        # OneDrive tarda ~4 s y no ve lo recién subido: borrar algo de la raíz
+        # tardó 17 s, 27/09/2026.)
+        resultados = en_la_carpeta(carpeta) if con_ruta else []
+        if not resultados:
+            # Sin ruta, se busca en toda la carpeta de Cece (con subcarpetas: si
+            # hay dos con el mismo nombre, se pregunta cuál).
+            resultados = nube.buscar(nombre)
+        if not resultados and not con_ruta:
+            resultados = en_la_carpeta(carpeta)  # lo recién subido
         if not resultados:
             # El modelo inventa la extensión («presupuesto.txt» por
             # «presupuesto_2026.xlsx», 26/09/2026): sin ella, y si no, por la
@@ -119,16 +157,27 @@ def herramientas_de_la_nube(
                 resultados = nube.buscar(otro)
                 if resultados:
                     break
-        if not resultados:
-            # Lo recién subido tarda en aparecer en la búsqueda de OneDrive
-            # (más de un minuto, 26/09/2026): se mira la carpeta.
-            formas = {plano(f) for f in (nombre, *_otras_formas(nombre))}
-            resultados = [
-                a for a in nube.listar(carpeta)
-                if plano(a.nombre) in formas or plano(Path(a.nombre).stem) in formas
-            ]  # fmt: skip
-        if carpeta:
-            resultados = [r for r in resultados if plano(r.carpeta) == plano(carpeta)] or resultados
+        if not resultados and not con_ruta:
+            # Recién subido a la raíz: para decir dónde está, no para tocarlo.
+            resultados = en_la_carpeta("")
+        if con_ruta:  # la carpeta nombrada, justo esa
+            adentro = [r for r in resultados if plano(r.carpeta) == plano(carpeta)]
+        else:  # la de Cece, con sus subcarpetas
+            adentro = [r for r in resultados if _dentro_de(r, carpeta)]
+        if not adentro and resultados and not con_ruta:
+            # Con una explicación, qwen3:4b contestaba «eso todavía no lo puedo
+            # hacer» (0/3, 27/09/2026): se le da la frase, como con el tema.
+            rutas = " o ".join(f"/{r.ruta}" for r in resultados[:3])
+            return (
+                f"No toqué nada: no está en la carpeta {CARPETA_DE_CECE}, donde trabajo. "
+                f"Contestale exactamente esto y nada más: «{nombre} no está en mi carpeta "
+                f"{CARPETA_DE_CECE} de {nube.nombre}: está en {rutas}. Para hacerlo ahí, "
+                "pedímelo con esa ruta.»"
+                # Sin «querés que lo…»: el agente lo toma por una promesa sin
+                # acción (`agente.promete`), descarta la respuesta y el modelo
+                # termina diciendo «eso todavía no lo puedo hacer».
+            )
+        resultados = adentro
         iguales = [r for r in resultados if plano(r.nombre) == plano(nombre)]
         candidatos = iguales or resultados
         if len(candidatos) == 1:
@@ -154,22 +203,37 @@ def herramientas_de_la_nube(
 
     # --- Las herramientas ------------------------------------------------------------
 
-    def buscar(que: str, servicio: str = "") -> str:
+    def buscar(que: str, carpeta: str = "", servicio: str = "") -> str:
         nube = elegir(servicio)
         if isinstance(nube, str):
             return nube
-        resultados = nube.buscar(que)
+        donde = carpeta_real(nube, carpeta)
+        todos = nube.buscar(que)
+        resultados = [r for r in todos if _dentro_de(r, donde)]
+        lugar = f"la carpeta {donde}" if donde else "todo"
         if not resultados:
-            return f"No encontré nada con «{que}» en {nube.nombre}."
+            if todos:
+                lista = "; ".join(_decir(r) for r in todos[:MOSTRAR])
+                return (
+                    f"En {lugar} de {nube.nombre} no hay nada con «{que}». Fuera de esa "
+                    f"carpeta hay: {lista}."
+                )
+            return f"No encontré nada con «{que}» en {lugar} de {nube.nombre}."
         lista = "; ".join(_decir(r) for r in resultados[:MOSTRAR])
-        return f"En {nube.nombre}, con «{que}»: {lista}."
+        return f"En {lugar} de {nube.nombre}, con «{que}»: {lista}."
 
     def ver_carpeta(carpeta: str = "", servicio: str = "") -> str:
         nube = elegir(servicio)
         if isinstance(nube, str):
             return nube
-        contenido = nube.listar(carpeta.strip().strip("/"))
-        donde = f"la carpeta «{carpeta}»" if carpeta.strip("/ ") else "la raíz"
+        real = carpeta_real(nube, carpeta)
+        if real == CARPETA_DE_CECE and not nube.existe_carpeta(real):
+            return (
+                f"La carpeta {CARPETA_DE_CECE} de {nube.nombre}, donde trabajo, todavía no "
+                "existe: se crea sola al subir el primer archivo."
+            )
+        contenido = nube.listar(real)
+        donde = f"la carpeta «{real}»" if real else "la raíz"
         if not contenido:
             return f"{donde.capitalize()} de {nube.nombre} está vacía."
         lista = "; ".join(_decir(r, con_carpeta=False) for r in contenido[:MOSTRAR])
@@ -203,7 +267,10 @@ def herramientas_de_la_nube(
         if isinstance(nube, str):
             return nube
         origen = Path(ruta).expanduser()
-        subido = nube.subir(origen, carpeta.strip().strip("/"))
+        destino = carpeta_real(nube, carpeta)
+        if destino == CARPETA_DE_CECE and not nube.existe_carpeta(destino):
+            nube.crear_carpeta(destino)
+        subido = nube.subir(origen, destino)
         return f"Subí {origen.name} a {nube.nombre}, como «{subido.ruta}»."
 
     def comprobar_subir(ruta: str, carpeta: str = "", servicio: str = "") -> str | None:
@@ -240,7 +307,9 @@ def herramientas_de_la_nube(
             return par
         nube, encontrado = par
         nombre = _con_extension(nombre_nuevo.strip(), encontrado)
-        destino = carpeta.strip().strip("/") if carpeta.strip() else None
+        destino = carpeta_real(nube, carpeta) if carpeta.strip() else None
+        if destino == CARPETA_DE_CECE and not nube.existe_carpeta(destino):
+            nube.crear_carpeta(destino)
         nuevo = nube.renombrar(encontrado, nombre, destino)
         encontrados.pop((nube.clave, plano(archivo)), None)
         return f"Listo: «{encontrado.ruta}» ahora es «{nuevo.ruta}» en {nube.nombre}."
@@ -268,7 +337,7 @@ def herramientas_de_la_nube(
             return f"Renombrar o mover «{archivo}»"
         nube, encontrado = par
         nombre = _con_extension(nombre_nuevo.strip(), encontrado)
-        destino = carpeta.strip().strip("/") if carpeta.strip() else encontrado.carpeta
+        destino = carpeta_real(nube, carpeta) if carpeta.strip() else encontrado.carpeta
         nuevo = f"{destino}/{nombre}" if destino else nombre
         return f"Mover «{encontrado.ruta}» a «{nuevo}» en {nube.nombre}"
 
@@ -295,26 +364,39 @@ def herramientas_de_la_nube(
             nombre="buscar_en_la_nube",
             descripcion=(
                 "Busca archivos por nombre (y en Google Drive, también por contenido) en "
-                "OneDrive o Google Drive. «Buscá en el OneDrive el contrato»."
+                "OneDrive o Google Drive, dentro de la carpeta CeCe salvo que pidan todo "
+                "u otra carpeta. «Buscá en el OneDrive el contrato»."
             ),
-            parametros=(Parametro("que", "string", "Qué buscar."), servicio),
+            parametros=(
+                Parametro("que", "string", "Qué buscar."),
+                Parametro(
+                    "carpeta",
+                    "string",
+                    "Vacía: la carpeta CeCe. «/»: todo. O la carpeta que se nombre.",
+                    False,
+                ),
+                servicio,
+            ),  # fmt: skip
             ejecutar=_seguro(buscar),
             destructiva=False,
             internet=True,
-            ajustar=_de_que_nube,
+            ajustar=_de_que_nube_y_donde_mirar,
             disparadores=(r"\bbusca(me|lo)?\b.*\b(drive|one ?drive|nube)\b",),
         ),
         Herramienta(
             nombre="ver_carpeta_de_la_nube",
-            descripcion="Lista lo que hay en una carpeta de la nube (vacía: la raíz).",
+            descripcion=(
+                "Lista lo que hay en una carpeta de la nube. Vacía: la carpeta CeCe, donde "
+                "trabaja Cece; «/»: la raíz."
+            ),
             parametros=(
-                Parametro("carpeta", "string", "La carpeta, como «Facultad/2026».", False),
+                Parametro("carpeta", "string", "Vacía: CeCe. «/»: la raíz. O «Facultad».", False),
                 servicio,
             ),
             ejecutar=_seguro(ver_carpeta),
             destructiva=False,
             internet=True,
-            ajustar=_de_que_nube,
+            ajustar=_de_que_nube_y_donde_mirar,
         ),
         Herramienta(
             nombre="abrir_de_la_nube",
@@ -343,7 +425,7 @@ def herramientas_de_la_nube(
             ),
             parametros=(
                 Parametro("ruta", "string", "La ruta del archivo en la computadora."),
-                Parametro("carpeta", "string", "La carpeta de destino (vacía: la raíz).", False),
+                Parametro("carpeta", "string", "Vacía: la carpeta CeCe. «/»: la raíz.", False),
                 servicio,
             ),
             ejecutar=_seguro(subir),
@@ -351,7 +433,7 @@ def herramientas_de_la_nube(
             # contraseña, decidido por él (26/09/2026).
             destructiva=False,
             internet=True,
-            ajustar=_de_que_nube,
+            ajustar=_de_que_nube_y_carpeta,
             comprobar=comprobar_subir,
             disparadores=(r"\bsubi(me|lo|la)?\b.*\b(drive|one ?drive|nube)\b",),
         ),
@@ -391,7 +473,7 @@ def herramientas_de_la_nube(
             # Como `mover` en la computadora: destructiva, salvo un archivo.
             inofensiva_si=es_un_archivo,
             internet=True,
-            ajustar=_de_que_nube,
+            ajustar=_de_que_nube_y_carpeta,
             comprobar=comprobar_renombrar,
             describir=describir_renombrar,
             disparadores=(
@@ -411,6 +493,56 @@ def herramientas_de_la_nube(
             disparadores=(r"\b(borra|elimina)(lo|la)?\b.*\b(drive|one ?drive|nube)\b",),
         ),
     ]
+
+
+def carpeta_real(nube: Nube, carpeta: str) -> str:
+    """La carpeta que se pidió: vacía, la de Cece; «/» o «todo», la raíz; una
+    nombrada, la de adentro de CeCe si existe, y si no la de la raíz."""
+    pedida = carpeta.strip()
+    if pedida == "/" or plano(pedida).strip("/ ") in ("todo", "raiz", "la raiz"):
+        return ""
+    pedida = pedida.strip("/")
+    if not pedida:
+        return CARPETA_DE_CECE
+    if plano(pedida) == plano(CARPETA_DE_CECE) or plano(pedida).startswith(
+        plano(CARPETA_DE_CECE) + "/"
+    ):
+        return pedida
+    adentro = f"{CARPETA_DE_CECE}/{pedida}"
+    return adentro if nube.existe_carpeta(adentro) else pedida
+
+
+def _dentro_de(archivo: Archivo, carpeta: str) -> bool:
+    """En `carpeta` o en alguna de sus subcarpetas. Vacía: en cualquier lado."""
+    if not carpeta:
+        return True
+    donde, raiz = plano(archivo.carpeta), plano(carpeta)
+    return donde == raiz or donde.startswith(raiz + "/")
+
+
+def _de_la_carpeta(argumentos: dict[str, Any], pedido: str, escribe: bool = True) -> dict[str, Any]:
+    """«En todo el Drive», «en la raíz»: el pedido saca a Cece de su carpeta.
+    Para escribir (subir, mover), una carpeta que el pedido no nombra la
+    inventó el modelo: se usa la de Cece. Para mirar, no: puede venir de algo
+    que Cece acaba de mostrar («está en /Facultad»)."""
+    carpeta = str(argumentos.get("carpeta", "") or "")
+    if _TODO.search(pedido):
+        carpeta = "/"
+    elif (
+        escribe
+        and carpeta.strip("/ ")
+        and plano(carpeta.strip("/").rsplit("/", 1)[-1]) not in pedido
+    ):
+        carpeta = ""
+    return {**argumentos, "carpeta": carpeta}
+
+
+def _de_que_nube_y_carpeta(argumentos: dict[str, Any], pedido: str) -> dict[str, Any]:
+    return _de_la_carpeta(_de_que_nube(argumentos, pedido), pedido)
+
+
+def _de_que_nube_y_donde_mirar(argumentos: dict[str, Any], pedido: str) -> dict[str, Any]:
+    return _de_la_carpeta(_de_que_nube(argumentos, pedido), pedido, escribe=False)
 
 
 def _de_que_nube(argumentos: dict[str, Any], pedido: str) -> dict[str, Any]:

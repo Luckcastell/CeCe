@@ -191,3 +191,16 @@ def test_renombrar_y_mover_sin_pisar(tmp_path: Path) -> None:
     graph.respuestas[("PATCH", "/items/A1")] = (409, {"error": {"message": "Name already exists"}})
     with pytest.raises(SinNube, match="no lo piso"):
         nube.renombrar(Archivo("A1", "contrato.pdf"), "firmado.pdf", None)
+
+
+def test_existe_y_crear_la_carpeta_de_cece(tmp_path: Path) -> None:
+    graph = Graph(
+        {
+            ("GET", "/root:/CeCe?"): (200, {"id": "K", "folder": {}}),
+            ("POST", "/root/children"): (409, {"error": {"message": "nameAlreadyExists"}}),
+        }
+    )
+    nube = onedrive(graph, tmp_path)
+    assert nube.existe_carpeta("CeCe") and not nube.existe_carpeta("Nada")
+    nube.crear_carpeta("CeCe")  # ya estaba (409): no pasa nada
+    assert graph.pedidos[-1][2]["json_"]["@microsoft.graph.conflictBehavior"] == "fail"
