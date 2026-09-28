@@ -234,6 +234,15 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   `config.toml`. Drive no tiene rutas: se arman subiendo por los padres. Los
   documentos de Google se exportan (.docx, .xlsx, .pptx). **Borrar es
   `trashed: true`, nunca `DELETE`** (que borra sin vuelta).
+- **Google Calendar y Tasks** (27/09/2026): `core/herramientas/agenda.py`
+  (ver la agenda, agendar, borrar un evento con contraseña; ver, agregar y
+  completar tareas) y `sysint/google_agenda.py`. **Una sola cuenta de Google
+  para Drive, Calendar y Tasks** (`sysint/google.py`, `google.json`): los
+  permisos van juntos, así el vencimiento semanal es una reconexión.
+  `falta_permiso` avisa si un acceso viejo no tiene alguno (hay que prender
+  la API en el proyecto y Reconectar). «Agenda» sola es la de contactos;
+  «agendame» y «¿qué tengo mañana?» son Calendar; los recordatorios de Cece
+  siguen siendo de Cece.
 - `core/cerebro/voseo.py`: **de vos, aunque el modelo tutee**. Las formas de
   tuteo que no pueden ser otra cosa («tienes», «dime», «por ti») pasan a
   voseo antes de mostrar, leer y guardar, en los dos cerebros. `Voseador`

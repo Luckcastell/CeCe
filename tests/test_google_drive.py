@@ -12,6 +12,7 @@ import pytest
 
 from ce_ce.core.herramientas.nube import Archivo, SinNube
 from ce_ce.sysint import oauth
+from ce_ce.sysint.google import PERMISOS, CuentaDeGoogle
 from ce_ce.sysint.google_drive import CARPETA, PARTE, GoogleDrive
 
 # Mi unidad: raíz R → Casa (C) → Viejos (V) → contrato.pdf (F1); y un Doc (D1) en la raíz.
@@ -77,7 +78,8 @@ def conectada(tmp_path: Path) -> Path:
     oauth.guardar(
         archivo,
         {"client_id": "cid", "secreto": "sec", "access_token": "a", "refresh_token": "r",
-         "vence": time.time() + 3600, "cuenta": "lucia@example.com"},
+         "vence": time.time() + 3600, "cuenta": "lucia@example.com",
+         "scope": " ".join(PERMISOS)},
     )  # fmt: skip
     return archivo
 
@@ -241,3 +243,28 @@ def test_existe_y_crear_la_carpeta_de_cece(tmp_path: Path) -> None:
     assert creada["json_"] == {"name": "CeCe", "mimeType": CARPETA, "parents": ["R"]}
     nube.crear_carpeta("Casa")  # ya está: no se crea otra
     assert sum(1 for m, url, _ in api.pedidos if m == "POST" and "/files?fields=id" in url) == 1
+
+
+def test_un_acceso_de_antes_sirve_para_drive_y_pide_reconectar_para_el_resto(
+    tmp_path: Path,
+) -> None:
+    """Los accesos guardados antes del 27/09/2026 eran sólo de Drive, y no
+    anotaban los permisos."""
+    archivo = tmp_path / "google.json"
+    oauth.guardar(archivo, {"access_token": "a", "vence": time.time() + 3600, "cuenta": "x"})
+    cuenta = CuentaDeGoogle(pedir=Drive(), archivo=lambda: archivo)
+    assert GoogleDrive(pedir=Drive(), archivo=lambda: archivo).conectada()
+    from ce_ce.sysint.google import CALENDAR
+
+    assert "Reconectar" in (cuenta.falta_permiso(CALENDAR) or "")
+    assert "falta permiso para Calendar, la lista de calendarios, Tareas" in cuenta.estado()
+
+
+def test_el_archivo_de_antes_se_renombra(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from ce_ce.sysint import google
+
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    viejo = tmp_path / "ce-ce" / "google_drive.json"
+    viejo.parent.mkdir(parents=True)
+    viejo.write_text("{}")
+    assert google._archivo().name == "google.json" and not viejo.exists()

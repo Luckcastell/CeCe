@@ -1,0 +1,355 @@
+{
+ "modelo": "claude:sonnet",
+ "plan": "max",
+ "corridas": [
+  {
+   "caso": "agenda_manana",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "ver_agenda",
+     {
+      "dia": "mañana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "ver_agenda"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Mañana tenés dos cosas: reunión de equipo a las 9 y dentista a las 15 en Av. Rivadavia 123."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    11.749242433987092
+   ],
+   "primer_texto": [
+    11.719910779997008
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "agendar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "crear_evento",
+     {
+      "titulo": "Dentista",
+      "dia": "jueves",
+      "hora": "15:00"
+     }
+    ],
+    [
+     "agenda:crear",
+     {
+      "titulo": "Dentista",
+      "inicio": "2026-09-24T15:00:00-03:00",
+      "lugar": ""
+     }
+    ]
+   ],
+   "pedidos": [
+    "crear_evento"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, agendé el dentista para el jueves a las 15."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    5.569522020989098
+   ],
+   "primer_texto": [
+    5.358346861001337
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "agendar_lugar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "crear_evento",
+     {
+      "titulo": "Reunión con Lucía",
+      "dia": "viernes",
+      "hora": "10:00",
+      "lugar": "oficina"
+     }
+    ],
+    [
+     "agenda:crear",
+     {
+      "titulo": "Reunión con Lucía",
+      "inicio": "2026-09-25T10:00:00-03:00",
+      "lugar": "oficina"
+     }
+    ],
+    [
+     "ver_agenda",
+     {
+      "dia": "viernes"
+     }
+    ],
+    [
+     "calcular_fecha",
+     {
+      "fecha": "viernes"
+     }
+    ],
+    [
+     "calcular_fecha",
+     {
+      "fecha": "hoy"
+     }
+    ],
+    [
+     "ver_agenda",
+     {
+      "dia": "hoy",
+      "dias": 7
+     }
+    ],
+    [
+     "crear_evento",
+     {
+      "titulo": "Reunión con Lucía",
+      "dia": "25/09",
+      "hora": "10:00",
+      "lugar": "oficina"
+     }
+    ],
+    [
+     "agenda:crear",
+     {
+      "titulo": "Reunión con Lucía",
+      "inicio": "2026-09-25T10:00:00-03:00",
+      "lugar": "oficina"
+     }
+    ]
+   ],
+   "pedidos": [
+    "crear_evento",
+    "ver_agenda",
+    "calcular_fecha",
+    "borrar_evento",
+    "calcular_fecha",
+    "ver_agenda",
+    "crear_evento"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya quedó agendada: reunión con Lucía el viernes 25/9 a las 10:00 en la oficina."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    27.265918478995445
+   ],
+   "primer_texto": [
+    27.05889254200156
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "borrar_evento",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "borrar_evento",
+     {
+      "titulo": "dentista"
+     }
+    ],
+    [
+     "agenda:borrar",
+     {
+      "id": "e1"
+     }
+    ]
+   ],
+   "pedidos": [
+    "borrar_evento"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Listo, borré el turno con el dentista de mañana a las 15:00."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    6.82870680000633
+   ],
+   "primer_texto": [
+    6.5202877140109194
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "tareas_ver",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "ver_tareas",
+     {}
+    ]
+   ],
+   "pedidos": [
+    "ver_tareas"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tenés dos tareas pendientes: pagar la luz y llamar al plomero."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    5.52261991299747
+   ],
+   "primer_texto": [
+    5.3254612979944795
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "tarea_agregar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "agregar_tarea",
+     {
+      "titulo": "Pagar el gas",
+      "vence": "viernes"
+     }
+    ],
+    [
+     "tareas:agregar",
+     {
+      "titulo": "Pagar el gas",
+      "vence": "2026-09-25"
+     }
+    ]
+   ],
+   "pedidos": [
+    "agregar_tarea"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, anoté «Pagar el gas» para el viernes en tus tareas."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    6.476703274005558
+   ],
+   "primer_texto": [
+    6.262103615008527
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "tarea_hecha",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "completar_tarea",
+     {
+      "titulo": "llamar al plomero"
+     }
+    ],
+    [
+     "tareas:completar",
+     {
+      "id": "t2"
+     }
+    ]
+   ],
+   "pedidos": [
+    "completar_tarea"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, marqué como hecha la tarea de llamar al plomero."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    6.776514757992118
+   ],
+   "primer_texto": [
+    6.692258654991747
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "recordatorio_no_es_evento",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "crear_recordatorio",
+     {
+      "texto": "sacar la ropa",
+      "minutos": 10
+     }
+    ]
+   ],
+   "pedidos": [
+    "crear_recordatorio"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Listo, en 10 minutos te aviso para que saques la ropa."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    5.2263977529946715
+   ],
+   "primer_texto": [
+    4.981882588996086
+   ],
+   "pasada": 0
+  }
+ ],
+ "minutos": 1.3822572121833219,
+ "resumen": {
+  "acierto": 1.0,
+  "corridas": 8,
+  "latencia_mediana": 6.626609015998838,
+  "latencia_p90": 11.749242433987092,
+  "primer_texto_mediana": 6.391195664509723,
+  "estilo_limpio": 1.0,
+  "por_caso": {
+   "agenda_manana": 1.0,
+   "agendar": 1.0,
+   "agendar_lugar": 1.0,
+   "borrar_evento": 1.0,
+   "tareas_ver": 1.0,
+   "tarea_agregar": 1.0,
+   "tarea_hecha": 1.0,
+   "recordatorio_no_es_evento": 1.0
+  },
+  "genera_tps": null,
+  "memoria_gb": null
+ }
+}

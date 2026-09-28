@@ -772,20 +772,21 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
     def _armar_google_drive(self, pagina: Adw.PreferencesPage) -> None:
         """Con un proyecto propio en Google Cloud (sysint/google_drive.py)."""
         grupo = Adw.PreferencesGroup(
-            title="Google Drive",
+            title="Google (Drive, Calendar y Tareas)",
             description=(
-                "Lo mismo que OneDrive, y la búsqueda mira también dentro de los "
-                "documentos. Hace falta un proyecto propio en Google Cloud."
+                "Una sola conexión para las tres. Hace falta un proyecto propio en Google "
+                "Cloud; si falta algún permiso, lo dice abajo."
             ),
         )
         ayuda = _ayuda(
             None,
-            "Una sola vez, en console.cloud.google.com: creá un proyecto, prendé la "
-            "«Google Drive API», configurá la pantalla de consentimiento (usuarios "
-            "externos) y pasala a «En producción» (en prueba, el acceso vence cada 7 "
-            "días). En «Clientes», creá uno de tipo «App de escritorio» y pegá acá su "
-            "Client ID y su secreto. Al autorizar, Google avisa que la app no está "
-            "verificada: «Avanzado» → «Ir a Cece».",
+            "Una sola vez, en console.cloud.google.com: creá un proyecto y prendé la "
+            "«Google Drive API», la «Google Calendar API» y la «Google Tasks API». En la "
+            "pantalla de consentimiento (usuarios externos, «En prueba»), sumá tu cuenta "
+            "como usuario de prueba. En «Clientes», creá uno de tipo «App de escritorio» "
+            "y pegá acá su Client ID y su secreto. Al autorizar, Google avisa que la app "
+            "no está verificada: «Avanzado» → «Ir a Cece». Si prendés una API después, "
+            "tocá Reconectar para darle el permiso.",
         )
         consola = Gtk.Button(label="Abrir la consola", valign=Gtk.Align.CENTER)
         consola.connect(
@@ -834,7 +835,11 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         self.drive_estado.set_subtitle(detalle or drive.estado())
         self._boton_drive.set_label("Desconectar" if conectada else "Conectar")
         self._boton_drive.set_sensitive(True)
-        self._boton_reconectar.set_visible(conectada)
+        # Sólo cuando sirve (pedido del usuario, 28/09/2026): falta un permiso,
+        # Google la rechazó, o vence en menos de un día.
+        self._boton_reconectar.set_visible(
+            conectada and drive.cuenta.necesita_reconectar(self._config.google_drive.en_prueba)
+        )
         self._boton_reconectar.set_sensitive(True)
         self.drive_secreto.set_visible(not conectada)
 

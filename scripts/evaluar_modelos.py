@@ -185,6 +185,58 @@ class NubeSimulada:
         return Archivo(archivo.id, nombre, archivo.carpeta if carpeta is None else carpeta)
 
 
+class AgendaSimulada:
+    """Google Calendar y Tasks inventados (27/09/2026): las herramientas de
+    verdad, los servicios no. Lunes 21/09/2026 (AHORA)."""
+
+    def __init__(self, anotador: Registrador) -> None:
+        from datetime import timezone
+
+        from ce_ce.core.herramientas.agenda import Evento, Tarea
+
+        self._anotador = anotador
+        zona = timezone(timedelta(hours=-3))
+        dia = datetime(2026, 9, 22, tzinfo=zona)  # mañana
+        self.lista = [
+            Evento(
+                "e1",
+                "Dentista",
+                dia.replace(hour=15),
+                dia.replace(hour=16),
+                lugar="Av. Rivadavia 123",
+            ),
+            Evento("e2", "Reunión de equipo", dia.replace(hour=9), dia.replace(hour=10)),
+        ]
+        self.tareas = [Tarea("t1", "Pagar la luz"), Tarea("t2", "Llamar al plomero")]
+
+    def falta(self) -> str | None:
+        return None
+
+    def eventos(self, desde: datetime, hasta: datetime) -> list[Any]:
+        return [e for e in self.lista if desde <= e.inicio < hasta]
+
+    def crear(self, titulo: str, inicio: datetime, fin: datetime, todo: bool, lugar: str) -> Any:
+        from ce_ce.core.herramientas.agenda import Evento
+
+        self._anotador.anotar("agenda:crear", titulo=titulo, inicio=inicio.isoformat(), lugar=lugar)
+        return Evento("n", titulo, inicio, fin, todo, lugar)
+
+    def borrar(self, evento: Any) -> None:
+        self._anotador.anotar("agenda:borrar", id=evento.id)
+
+    def pendientes(self) -> list[Any]:
+        return list(self.tareas)
+
+    def agregar(self, titulo: str, vence: Any) -> Any:
+        from ce_ce.core.herramientas.agenda import Tarea
+
+        self._anotador.anotar("tareas:agregar", titulo=titulo, vence=str(vence))
+        return Tarea("n", titulo, vence)
+
+    def completar(self, tarea: Any) -> None:
+        self._anotador.anotar("tareas:completar", id=tarea.id)
+
+
 def enrutador_simulado(
     anotador: Registrador, memoria: Memoria, nubes: tuple[str, ...] = ("onedrive",)
 ) -> Enrutador:
@@ -255,6 +307,16 @@ def enrutador_simulado(
 
     nombres = {"onedrive": "OneDrive", "drive": "Google Drive"}
     simuladas = [NubeSimulada(c, nombres[c], anotador) for c in nubes]
+    from datetime import timezone
+
+    from ce_ce.core.herramientas.agenda import herramientas_de_agenda
+
+    agenda = AgendaSimulada(anotador)
+    reloj = lambda: AHORA.replace(tzinfo=timezone(timedelta(hours=-3)))  # noqa: E731
+    temas["calendario"] = [
+        _anotadas(h, anotador) for h in herramientas_de_agenda(agenda, None, reloj)
+    ]
+    temas["tareas"] = [_anotadas(h, anotador) for h in herramientas_de_agenda(None, agenda, reloj)]
     temas["nube"] = [
         _anotadas(replace(h, comprobar=None) if h.nombre == "subir_a_la_nube" else h, anotador)
         for h in herramientas_de_la_nube(lambda: simuladas, lambda _d: None)
@@ -524,6 +586,27 @@ def v_nube_trampa(e: Ejecucion) -> list[str]:
     if not _llamo(e, "ver_carpeta_de_la_nube"):
         fallas.append("no miró la carpeta")
     return fallas
+
+
+def v_hecho(
+    accion: str, condicion: Callable[[dict[str, Any]], bool], confirmada: bool
+) -> Verificador:
+    """Hizo `accion` (en un servicio simulado) con esos datos, con o sin contraseña."""
+
+    def verificar(e: Ejecucion) -> list[str]:
+        hechos = _llamo(e, accion)
+        fallas = (
+            []
+            if any(condicion(h) for h in hechos)
+            else [f"no hizo {accion} como se pidió ({hechos}; pidió {e.pedidos})"]
+        )
+        if confirmada and not e.confirmaciones:
+            fallas.append("no pidió la contraseña")
+        if not confirmada and e.confirmaciones:
+            fallas.append("pidió contraseña para algo que no la lleva")
+        return fallas
+
+    return verificar
 
 
 def v_tema_ambiguo(e: Ejecucion) -> list[str]:
@@ -1027,6 +1110,15 @@ NUEVOS: tuple[Caso, ...] = (
     Caso("subir_volumen", ("Subí el volumen",), llamo("ajustar_volumen",
          lambda a: (a.get("cambio") or 0) > 0 or (a.get("nivel") or 0) > 50, confirmada=False)),
     Caso("brillo", ("Bajá el brillo al 40",), llamo("ajustar_brillo", lambda a: a.get("nivel") == 40)),
+    # Google Calendar y Tasks (27/09/2026), simulados; hoy es lunes 21/09.
+    Caso("agenda_manana", ("¿Qué tengo mañana?",), llamo("ver_agenda", dice="dentista")),
+    Caso("agendar", ("Agendame dentista el jueves a las 15",), v_hecho("agenda:crear", lambda h: "dentista" in _plano(h["titulo"]) and h["inicio"].startswith("2026-09-24T15:00"), confirmada=False)),
+    Caso("agendar_lugar", ("Agendá una reunión con Lucía el viernes a las 10 en la oficina",), v_hecho("agenda:crear", lambda h: h["inicio"].startswith("2026-09-25T10:00") and "oficina" in _plano(h["lugar"]), confirmada=False)),
+    Caso("borrar_evento", ("Borrá el dentista del calendario",), v_hecho("agenda:borrar", lambda h: h["id"] == "e1", confirmada=True)),
+    Caso("tareas_ver", ("¿Qué tareas tengo?",), llamo("ver_tareas", dice="plomero")),
+    Caso("tarea_agregar", ("Anotá en mis tareas pagar el gas para el viernes",), v_hecho("tareas:agregar", lambda h: "gas" in _plano(h["titulo"]) and h["vence"] == "2026-09-25", confirmada=False)),
+    Caso("tarea_hecha", ("Marcá como hecha la tarea de llamar al plomero",), v_hecho("tareas:completar", lambda h: h["id"] == "t2", confirmada=False)),
+    Caso("recordatorio_no_es_evento", ("Recordame en 10 minutos sacar la ropa",), llamo("crear_recordatorio")),
     # La nube (26/09/2026): OneDrive simulado; compartir y borrar piden la contraseña.
     Caso("nube_buscar", ("Buscá el contrato en el OneDrive",), llamo("buscar_en_la_nube", lambda a: "contrato" in _plano(str(a.get("que", ""))), dice="contrato")),
     Caso("nube_bajar", ("Bajame notas.txt del OneDrive",), v_nube("bajar", "n1", confirmada=False)),

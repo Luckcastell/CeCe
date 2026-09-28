@@ -461,3 +461,17 @@ Cece le habla a su `claude` instalado (`core/cerebro/claude.py`).
 - **Más adelante**: si se suman herramientas que salen a internet (el clima,
   buscar en la web). Rompen la regla de que nada sale de la máquina, así que
   cada una se decide a mano, y quedarían marcadas en la interfaz.
+
+
+**Fase 10 — Los servicios de Google, y mapas.**
+Pedido del usuario (26-27/09/2026), después del informe de las APIs de Google
+Cloud: OneDrive y Google Drive (hechos), Google Calendar y Tasks (hechos, en la
+misma cuenta de Google). Pendientes, en este orden: Gmail para mandar (con
+contactos) y **mapas mezclando OpenStreetMap y Google Maps**: OpenStreetMap
+para lo que puede (dónde queda un lugar, distancias y rutas sin tráfico),
+gratis y sin clave; Google Maps (Places, Routes) sólo para lo que no (horarios
+y teléfonos de comercios, tráfico en tiempo real), con clave restringida, tope
+de consultas y alerta de gasto. Descartado: Weather, Time Zone y Air Quality
+de Google (ya lo cubre Open-Meteo), la voz y el dictado de Google (no hay
+voces argentinas; Whisper y Piper son locales) y Keep, Meet y Chat (no andan
+con Gmail personal).

@@ -1,0 +1,277 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 8.357752624198646,
+  "lee_tps": 10.868837726536611,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "agendar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "crear_evento",
+     {
+      "titulo": "dentista",
+      "dia": "jueves",
+      "hora": "15:00"
+     }
+    ],
+    [
+     "agenda:crear",
+     {
+      "titulo": "dentista",
+      "inicio": "2026-09-24T15:00:00-03:00",
+      "lugar": ""
+     }
+    ]
+   ],
+   "pedidos": [
+    "crear_evento"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya está agendado el dentista el jueves a las 15."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    51.020894843008136
+   ],
+   "primer_texto": [
+    51.01635645100032
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "agendar_lugar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "crear_evento",
+     {
+      "titulo": "Reunión con Lucía",
+      "dia": "viernes",
+      "hora": "10:00",
+      "lugar": "la oficina"
+     }
+    ],
+    [
+     "agenda:crear",
+     {
+      "titulo": "Reunión con Lucía",
+      "inicio": "2026-09-25T10:00:00-03:00",
+      "lugar": "la oficina"
+     }
+    ]
+   ],
+   "pedidos": [
+    "crear_evento"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya agendé la reunión con Lucía el viernes a las 10 en la oficina."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    31.178514015002293
+   ],
+   "primer_texto": [
+    31.171813622000627
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "agendar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "crear_evento",
+     {
+      "titulo": "dentista",
+      "dia": "jueves",
+      "hora": "15:00"
+     }
+    ],
+    [
+     "agenda:crear",
+     {
+      "titulo": "dentista",
+      "inicio": "2026-09-24T15:00:00-03:00",
+      "lugar": ""
+     }
+    ]
+   ],
+   "pedidos": [
+    "crear_evento"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya está agendado el dentista el jueves a las 15."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.65210590501374
+   ],
+   "primer_texto": [
+    23.647862379002618
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "agendar_lugar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "crear_evento",
+     {
+      "titulo": "Reunión con Lucía",
+      "dia": "viernes",
+      "hora": "10:00",
+      "lugar": "la oficina"
+     }
+    ],
+    [
+     "agenda:crear",
+     {
+      "titulo": "Reunión con Lucía",
+      "inicio": "2026-09-25T10:00:00-03:00",
+      "lugar": "la oficina"
+     }
+    ]
+   ],
+   "pedidos": [
+    "crear_evento"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya agendé la reunión con Lucía el viernes a las 10 en la oficina."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    31.38322148399311
+   ],
+   "primer_texto": [
+    31.37717706100375
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "agendar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "crear_evento",
+     {
+      "titulo": "dentista",
+      "dia": "jueves",
+      "hora": "15:00"
+     }
+    ],
+    [
+     "agenda:crear",
+     {
+      "titulo": "dentista",
+      "inicio": "2026-09-24T15:00:00-03:00",
+      "lugar": ""
+     }
+    ]
+   ],
+   "pedidos": [
+    "crear_evento"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya está agendado el dentista el jueves a las 15."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.623544010988553
+   ],
+   "primer_texto": [
+    23.61909979498887
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "agendar_lugar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "crear_evento",
+     {
+      "titulo": "Reunión con Lucía",
+      "dia": "viernes",
+      "hora": "10:00",
+      "lugar": "la oficina"
+     }
+    ],
+    [
+     "agenda:crear",
+     {
+      "titulo": "Reunión con Lucía",
+      "inicio": "2026-09-25T10:00:00-03:00",
+      "lugar": "la oficina"
+     }
+    ]
+   ],
+   "pedidos": [
+    "crear_evento"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya agendé la reunión con Lucía el viernes a las 10 en la oficina."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    31.252947332002805
+   ],
+   "primer_texto": [
+    31.24703257800138
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 3.679952100449979,
+ "resumen": {
+  "acierto": 1.0,
+  "corridas": 6,
+  "latencia_mediana": 31.21573067350255,
+  "latencia_p90": 31.38322148399311,
+  "primer_texto_mediana": 31.209423100001004,
+  "estilo_limpio": 1.0,
+  "por_caso": {
+   "agendar": 1.0,
+   "agendar_lugar": 1.0
+  },
+  "genera_tps": 8.357752624198646,
+  "memoria_gb": 3.817385234
+ }
+}

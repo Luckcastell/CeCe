@@ -1,0 +1,11 @@
+23:38:07 Empieza: 1 modelos; libres 25.8 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+23:38:07 qwen3:4b-instruct: cargando
+23:39:26 qwen3:4b-instruct p1 agendar: ✓
+23:39:57 qwen3:4b-instruct p1 agendar_lugar: ✓
+23:40:21 qwen3:4b-instruct p2 agendar: ✓
+23:40:52 qwen3:4b-instruct p2 agendar_lugar: ✓
+23:41:16 qwen3:4b-instruct p3 agendar: ✓
+23:41:47 qwen3:4b-instruct p3 agendar_lugar: ✓
+23:41:47 qwen3:4b-instruct: {"acierto": 1.0, "corridas": 6, "latencia_mediana": 31.21573067350255, "latencia_p90": 31.38322148399311, "primer_texto_mediana": 31.209423100001004, "estilo_limpio": 1.0, "por_caso": {"agendar": 1.0, "agendar_lugar": 1.0}, "genera_tps": 8.357752624198646, "memoria_gb": 3.817385234}
+23:41:47 Nuevo mejor: qwen3:4b-instruct (False, 1.0, -31.21573067350255)
+23:41:47 Terminó. Mejor: ('qwen3:4b-instruct', (False, 1.0, -31.21573067350255)). Libres 25.8 GB

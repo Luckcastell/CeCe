@@ -1071,3 +1071,39 @@ archivos locales no cuentan para insistir (`Agente.acciones_pedidas`). Y una
 frase con «si querés que lo haga» caía en el detector de promesas
 (`agente.promete`): se la cambió. Al final: 12 casos de la nube y 7 de
 archivos locales, 57/57 con el modelo local.
+
+### 27/09: Google Calendar y Tasks
+
+Informe de las APIs de Google Cloud (Mapas, IA, Workspace): lo que más suma a
+Cece es Calendar y Tasks, gratis y en el mismo proyecto. Hecho: una cuenta de
+Google compartida (`sysint/google.py`) con los permisos de Drive, Calendar
+(`calendar.events`) y Tasks juntos: una sola reconexión semanal. Las
+herramientas: ver la agenda («¿qué tengo mañana?», «esta semana»), agendar
+(con hora o todo el día, con lugar), borrar un evento (con contraseña), y ver,
+agregar y completar tareas. Los días se entienden como se dicen («el jueves»,
+«pasado mañana», «25/12»). 7 tests con servicios de mentira. Hace falta que el
+usuario prenda las APIs de Calendar y Tasks en su proyecto y reconecte.
+Mapas, para después: OpenStreetMap y Google Maps mezclados (PLAN.md, Fase 10).
+Evaluación (8 casos, simulados): Claude 8/8; qwen3:4b 21/24, fallaba el
+lugar («… a las 10 en la oficina» quedaba sin lugar, 0/3); con un ejemplo en
+la descripción del parámetro, 3/3. «Recordame en 10 minutos…» sigue siendo un
+recordatorio de Cece, no un evento (3/3).
+Prueba real (28/09): con las APIs habilitadas, un evento de prueba pasado
+mañana 23:30 (agendado, visto, borrado con la frase de la contraseña a la
+vista) y una tarea de prueba (agregada para el viernes, vista, marcada hecha y
+borrada): todo en menos de 1 s por pedido. Antes, con las APIs sin habilitar,
+Google contestaba en inglés «has not been used in project… or it is
+disabled»: ahora Cece lo dice en castellano, con el enlace para habilitarla.
+«Reconectar» aparece sólo cuando sirve (falta un permiso, Google rechazó la
+conexión, o vence en menos de un día).
+Otros calendarios (28/09): Cece dijo «no tenés nada esta semana» y el usuario
+tenía un evento el jueves. Estaba en otro calendario de su cuenta: Cece leía
+sólo el principal (0 eventos en 7 días), y la lista de calendarios daba 403
+(«insufficient authentication scopes»). Ahora lee todos los visibles en
+Google Calendar (la lista, 10 min en memoria), los junta por hora y borra en
+el calendario de cada evento. Suma el permiso
+`calendar.calendarlist.readonly` (sólo ver qué calendarios hay): sin él,
+sigue con el principal y aparece «Reconectar».
+Prueba real, después de reconectar: 16 calendarios visibles; el evento del
+jueves 01/10 aparece (en uno que no es el principal). De a uno, «esta
+semana» tardaba 7 s; con los calendarios consultados en paralelo, 0,8–1,5 s.

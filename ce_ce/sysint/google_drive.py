@@ -19,7 +19,6 @@ from __future__ import annotations
 import json
 import logging
 import shutil
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -27,26 +26,15 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from ce_ce.core import paths
 from ce_ce.core.herramientas.nube import Archivo, SinNube
 from ce_ce.sysint import oauth
+from ce_ce.sysint.google import DRIVE, CuentaDeGoogle
+from ce_ce.sysint.google import _archivo as google_archivo
 
 log = logging.getLogger(__name__)
 
 API = "https://www.googleapis.com/drive/v3"
 SUBIDAS = "https://www.googleapis.com/upload/drive/v3/files"
-SERVICIO = oauth.Servicio(
-    nombre="Google Drive",
-    autorizar="https://accounts.google.com/o/oauth2/v2/auth",
-    token="https://oauth2.googleapis.com/token",
-    # Drive completo: el chico («drive.file») sólo ve lo que creó la app, y
-    # hay que buscar y tocar lo que el usuario ya tiene.
-    permisos="https://www.googleapis.com/auth/drive",
-    anfitrion="127.0.0.1",
-    # Sin «offline» no da acceso de renovación; «consent», para que lo dé
-    # también si ya se había autorizado antes.
-    extra=(("access_type", "offline"), ("prompt", "consent")),
-)
 CARPETA = "application/vnd.google-apps.folder"
 _CAMPOS = "id,name,mimeType,size,webViewLink,parents"
 # Los de Google no se bajan: se exportan (tipo, extensión).
@@ -64,10 +52,6 @@ SUBIDA_SIMPLE = 5 * 1024 * 1024
 PARTE = 256 * 1024 * 40  # 10 MiB
 
 
-def _archivo() -> Path:
-    return paths.data_dir() / "google_drive.json"
-
-
 class GoogleDrive:
     nombre = "Google Drive"
     clave = "drive"
@@ -75,106 +59,46 @@ class GoogleDrive:
     def __init__(
         self,
         pedir: Callable[..., tuple[int, Any]] = oauth.pedir,
-        archivo: Callable[[], Path] = _archivo,
+        archivo: Callable[[], Path] = google_archivo,
         transferir: Callable[..., tuple[int, dict[str, str], bytes]] | None = None,
     ) -> None:
         self._pedir = pedir
-        self._archivo = archivo
+        self.cuenta = CuentaDeGoogle(pedir, archivo)
         # Para bajar y subir por partes: hace falta leer cabeceras y escribir
         # directo al disco, que `oauth.pedir` no hace.
         self._transferir = transferir or _transferir
         self._rutas: dict[str, tuple[str, str]] = {}  # id → (nombre, id del padre)
         self._raiz = ""
 
-    # --- La cuenta ------------------------------------------------------------
+    # --- La cuenta (compartida con Calendar y Tasks: sysint/google.py) --------
 
     def conectada(self) -> bool:
-        return oauth.leer(self._archivo()) is not None
+        return self.cuenta.conectada() and self.cuenta.tiene_permiso(DRIVE)
 
     def estado(self) -> str:
-        datos = oauth.leer(self._archivo())
-        return f"Conectada: {datos.get('cuenta') or 'tu cuenta'}" if datos else "Sin conectar"
+        return self.cuenta.estado()
 
     def conectar(self, client_id: str, secreto: str, abrir: Callable[[str], Any]) -> str:
-        """Bloquea (navegador): desde un hilo aparte."""
-        if not secreto.strip():
-            raise SinNube("Falta el secreto del cliente (Client Secret) de tu app de Google.")
-        try:
-            tokens = oauth.iniciar_sesion(SERVICIO, client_id, abrir, secreto.strip())
-        except oauth.SinAcceso as error:
-            raise SinNube(str(error)) from error
-        if "refresh_token" not in tokens:
-            raise SinNube("Google no dio acceso permanente: volvé a conectar.")
-        datos = {
-            "client_id": client_id.strip(),
-            "secreto": secreto.strip(),
-            **{k: tokens[k] for k in ("access_token", "refresh_token", "vence")},
-        }
-        oauth.guardar(self._archivo(), datos)
-        yo = self._api("GET", "/about?fields=user(emailAddress,displayName)")
-        usuario = (yo or {}).get("user") or {}
-        cuenta = str(usuario.get("emailAddress") or usuario.get("displayName") or "tu cuenta")
-        # Para avisar antes de que venza (proyecto «En prueba»: 7 días).
-        oauth.guardar(self._archivo(), {**datos, "cuenta": cuenta, "conectada_el": time.time()})
-        return cuenta
-
-    def pendiente_de_aviso(self) -> float | None:
-        """Cuándo se conectó, si todavía no se avisó del vencimiento semanal."""
-        datos = oauth.leer(self._archivo())
-        if not datos or "conectada_el" not in datos or datos.get("avisado"):
-            return None
-        return float(datos["conectada_el"])
-
-    def marcar_avisado(self) -> None:
-        datos = oauth.leer(self._archivo())
-        if datos:
-            oauth.guardar(self._archivo(), {**datos, "avisado": True})
+        return self.cuenta.conectar(client_id, secreto, abrir)
 
     def reconectar(self, abrir: Callable[[str], Any]) -> str:
-        """Con el Client ID y el secreto ya guardados: para el vencimiento
-        semanal, sin volver a pegar nada."""
-        datos = oauth.leer(self._archivo())
-        if not datos or not datos.get("client_id") or not datos.get("secreto"):
-            raise SinNube("No hay datos guardados de tu app de Google: conectala de nuevo.")
-        return self.conectar(str(datos["client_id"]), str(datos["secreto"]), abrir)
+        return self.cuenta.reconectar(abrir)
 
     def desconectar(self) -> None:
-        self._archivo().unlink(missing_ok=True)
+        self.cuenta.desconectar()
+
+    def pendiente_de_aviso(self) -> float | None:
+        return self.cuenta.pendiente_de_aviso()
+
+    def marcar_avisado(self) -> None:
+        self.cuenta.marcar_avisado()
 
     def _acceso(self, renovar: bool = False) -> str:
-        datos = oauth.leer(self._archivo())
-        if datos is None:
-            raise SinNube("Google Drive no está conectado (Preferencias → Cuentas).")
-        if not renovar and time.time() < float(datos.get("vence", 0)):
-            return str(datos["access_token"])
-        try:
-            nuevos = oauth.renovar(
-                SERVICIO,
-                str(datos.get("client_id", "")),
-                str(datos.get("refresh_token", "")),
-                str(datos.get("secreto", "")),
-            )
-        except oauth.SinAcceso as error:
-            raise SinNube(
-                "Google Drive pidió volver a conectar la cuenta (Preferencias → Cuentas). "
-                "Si pasa cada semana, el proyecto de Google Cloud quedó «en prueba»: pasalo a "
-                "«en producción»."
-            ) from error
-        datos |= {k: nuevos[k] for k in ("access_token", "refresh_token", "vence") if k in nuevos}
-        oauth.guardar(self._archivo(), datos)
-        return str(datos["access_token"])
+        return self.cuenta.acceso(renovar)
 
     def _api(self, metodo: str, ruta: str, esperado: tuple[int, ...] = (200,), **kw: Any) -> Any:
         url = ruta if ruta.startswith("http") else API + ruta
-        try:
-            codigo, datos = self._pedir(metodo, url, acceso=self._acceso(), **kw)
-            if codigo == 401:
-                codigo, datos = self._pedir(metodo, url, acceso=self._acceso(renovar=True), **kw)
-        except oauth.SinConexion as error:
-            raise SinNube(f"No pude conectarme con Google Drive ({error}).") from error
-        if codigo not in esperado:
-            raise SinNube(f"Google Drive respondió con un error: {_motivo(datos, codigo)}.")
-        return datos
+        return self.cuenta.api(metodo, url, esperado, servicio="Google Drive", **kw)
 
     def _buscar_archivos(self, consulta: str, tope: int = 25) -> list[dict[str, Any]]:
         parametros = {
@@ -369,7 +293,7 @@ def _escapar(texto: str) -> str:
     return texto.replace("\\", "\\\\").replace("'", "\\'")
 
 
-def _motivo(datos: Any, codigo: int) -> str:
+def _motivo(datos: Any, codigo: int) -> str:  # para las transferencias
     if isinstance(datos, dict):
         error = datos.get("error")
         if isinstance(error, dict) and error.get("message"):

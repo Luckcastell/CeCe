@@ -58,6 +58,10 @@ PALABRAS: dict[str, str] = {
     r" cancion|musica)",
     "listas": r"\blista|compras|pendientes|super(mercado)?\b",
     "nube": r"\bone ?drive\b|\bdrive\b|\bnube\b",
+    # «Agenda» sola es la de contactos (mensajes): acá, «agendame» y lo demás.
+    "calendario": r"\bagenda(me|lo|la)\b|calendario|\bevento|reunion|\bturno\b"
+    r"|que tengo (hoy|manana|pasado|el|esta|este|para)|mi agenda de",
+    "tareas": r"\btareas?\b|google tasks",
     "vigilar": r"avisame cuando|cuando termine|descarga",
     "internet": r"clima|tiempo (hace|va a hacer)|llover|llueve|pronostico|dolar|cotizacion"
     r"|busca(me)? (en internet|en la web|en google|online)|internet|wikipedia|google"

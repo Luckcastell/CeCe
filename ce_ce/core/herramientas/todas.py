@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 
+from ce_ce.core.herramientas.agenda import Calendario, Tareas, herramientas_de_agenda
 from ce_ce.core.herramientas.archivos import herramientas_de_archivos
 from ce_ce.core.herramientas.base import Herramienta
 from ce_ce.core.herramientas.calculos import herramientas_de_calculo
@@ -56,6 +57,8 @@ def por_tema(
     modificacion_sin_contrasena: Callable[[], bool] = lambda: False,
     tema_de_cece: Callable[[str], str] | None = None,
     nubes: Callable[[], Iterable[Nube]] | None = None,
+    calendario: Calendario | None = None,
+    tareas: Tareas | None = None,
 ) -> dict[str, list[Herramienta]]:
     temas: dict[str, list[Herramienta]] = {
         "base": [FECHA_Y_HORA, LISTAR_CARPETA, ABRIR_APLICACION, CREAR_ARCHIVO, LEER_ARCHIVO,
@@ -79,6 +82,13 @@ def por_tema(
         if nubes is not None:
             # La nube también es internet: con internet apagado, no hay.
             temas["nube"] = herramientas_de_la_nube(nubes, abrir)
+        # Google Calendar y Tasks: también internet.
+        agenda = herramientas_de_agenda(calendario, None)
+        if agenda:
+            temas["calendario"] = agenda
+        pendientes = herramientas_de_agenda(None, tareas)
+        if pendientes:
+            temas["tareas"] = pendientes
     if terminal:
         temas["terminal"] = herramientas_de_terminal(
             lectura_sin_contrasena, modificacion_sin_contrasena
