@@ -466,8 +466,8 @@ Cece le habla a su `claude` instalado (`core/cerebro/claude.py`).
 **Fase 10 — Los servicios de Google, y mapas.**
 Pedido del usuario (26-27/09/2026), después del informe de las APIs de Google
 Cloud: OneDrive y Google Drive (hechos), Google Calendar y Tasks (hechos, en la
-misma cuenta de Google). Pendientes, en este orden: Gmail para mandar (con
-contactos) y **mapas mezclando OpenStreetMap y Google Maps**: OpenStreetMap
+misma cuenta de Google) y Gmail para mandar, con los contactos de Google
+(hecho, 28/09/2026). Pendiente: **mapas mezclando OpenStreetMap y Google Maps**: OpenStreetMap
 para lo que puede (dónde queda un lugar, distancias y rutas sin tráfico),
 gratis y sin clave; Google Maps (Places, Routes) sólo para lo que no (horarios
 y teléfonos de comercios, tráfico en tiempo real), con clave restringida, tope

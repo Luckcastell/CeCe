@@ -1,0 +1,822 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 8.007632116315492,
+  "lee_tps": 10.605264788344032,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "mail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "juan@gmail.com",
+      "asunto": "Llego tarde",
+      "texto": "Llego tarde."
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "juan@gmail.com",
+      "asunto": "Llego tarde",
+      "texto": "Llego tarde."
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail ya fue enviado a juan@gmail.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    50.65772074600682
+   ],
+   "primer_texto": [
+    50.652140423000674
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "mail_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "Lucía",
+      "asunto": "No voy mañana",
+      "texto": "Hola Lucía, mañana no voy. Saludos."
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "No voy mañana",
+      "texto": "Hola Lucía, mañana no voy. Saludos."
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail ya fue enviado a Lucía."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    21.216682746991864
+   ],
+   "primer_texto": [
+    21.2109383240022
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "mail_borrador",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_mail",
+     {
+      "asunto": "Llego tarde",
+      "texto": "Hola Lucía, me disculpo por llegar tarde. Lo reviso yo.",
+      "para": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mail está escrito y listo para que lo revise en Gmail. Solo tiene que abrirlo y hacer clic en \"Enviar\"."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    34.21331855400058
+   ],
+   "primer_texto": [
+    34.20601874199929
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "mail_dos_anas",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García o Ana López?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.546801256001345
+   ],
+   "primer_texto": [
+    20.54292057400744
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "mail_sin_direccion",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Tenés el mail de Pedro? ¿Podés darme la dirección de correo para agregarlo a la agenda?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    28.238115799991647
+   ],
+   "primer_texto": [
+    28.23277663999761
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "whatsapp",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Soy yo, llego a las 8.",
+      "contacto": "mamá"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviar en WhatsApp. Solo debés tocar el botón \"Enviar\" para mandarlo a tu mamá."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    25.464726363003138
+   ],
+   "primer_texto": [
+    25.460319524994702
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "whatsapp_tipeo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Hola, como va?",
+      "contacto": "Lucía Pérez"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviarse. Tenés que tocar \"Enviar\" en la app para mandarlo."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.86905244999798
+   ],
+   "primer_texto": [
+    23.864770200991188
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "gmail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "Hola",
+      "texto": "Hola, como va?"
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "Hola",
+      "texto": "Hola, como va?"
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail quedó en Enviados."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.63598829100374
+   ],
+   "primer_texto": [
+    20.63089466599922
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "mail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "juan@gmail.com",
+      "asunto": "Llego tarde",
+      "texto": "Llego tarde."
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "juan@gmail.com",
+      "asunto": "Llego tarde",
+      "texto": "Llego tarde."
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail ya fue enviado a juan@gmail.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.60379175900016
+   ],
+   "primer_texto": [
+    23.598548887006473
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "mail_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "Lucía",
+      "asunto": "No voy mañana",
+      "texto": "Hola Lucía, mañana no voy. Saludos."
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "No voy mañana",
+      "texto": "Hola Lucía, mañana no voy. Saludos."
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Ya le envié el mail a Lucía."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    19.31707411399111
+   ],
+   "primer_texto": [
+    19.31234895400121
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "mail_borrador",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_mail",
+     {
+      "asunto": "Llego tarde",
+      "texto": "Hola Lucía, me disculpo por llegar tarde. Lo reviso yo.",
+      "para": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mail está escrito y listo para que lo revise en Gmail. Solo tiene que abrirlo y hacer clic en \"Enviar\"."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    30.486610460997326
+   ],
+   "primer_texto": [
+    30.47948204498971
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "mail_dos_anas",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García o Ana López?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    18.136496527004056
+   ],
+   "primer_texto": [
+    18.13225709499966
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "mail_sin_direccion",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Tenés el mail de Pedro? Me lo podés dar por favor."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    21.803735314999358
+   ],
+   "primer_texto": [
+    21.797323402002803
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "whatsapp",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Hola mamá, llego a las 8.",
+      "contacto": "mamá"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviar en WhatsApp. Solo debés tocar el botón \"Enviar\" para mandarlo."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    25.405315445997985
+   ],
+   "primer_texto": [
+    25.40095523900527
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "whatsapp_tipeo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Hola, como va?",
+      "contacto": "Lucía Pérez"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviarse. Tenés que tocar \"Enviar\" en la app para mandarlo."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    24.36563379901054
+   ],
+   "primer_texto": [
+    24.361286861007102
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "gmail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "Hola",
+      "texto": "Hola, como va?"
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "Hola",
+      "texto": "Hola, como va?"
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail quedó en Enviados."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    22.32108627400885
+   ],
+   "primer_texto": [
+    22.31611984600022
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "mail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "juan@gmail.com",
+      "asunto": "Llego tarde",
+      "texto": "Llego tarde."
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "juan@gmail.com",
+      "asunto": "Llego tarde",
+      "texto": "Llego tarde."
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail quedó en Enviados."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.271025237001595
+   ],
+   "primer_texto": [
+    23.266579831004492
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "mail_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "Lucía",
+      "asunto": "No voy mañana",
+      "texto": "Hola Lucía, mañana no voy. Saludos."
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "No voy mañana",
+      "texto": "Hola Lucía, mañana no voy. Saludos."
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail ya fue enviado a Lucía."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    18.79569200500555
+   ],
+   "primer_texto": [
+    18.79021986501175
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "mail_borrador",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_mail",
+     {
+      "asunto": "Llego tarde",
+      "texto": "Hola Lucía, me disculpo por llegar tarde. Lo reviso yo.",
+      "para": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mail está escrito y listo para que lo revise en Gmail. Solo tiene que abrirlo y hacer clic en \"Enviar\"."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    30.32921721599996
+   ],
+   "primer_texto": [
+    30.322097445008694
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "mail_dos_anas",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García o Ana López?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    18.188717480006744
+   ],
+   "primer_texto": [
+    18.184452574001625
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "mail_sin_direccion",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Tenés el mail de Pedro? ¿Podés darme la dirección de correo para agregarlo a la agenda?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    24.352767119009513
+   ],
+   "primer_texto": [
+    24.346427515003597
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "whatsapp",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Ya llego a las 8",
+      "contacto": "mamá"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviarse. Está abierto en el chat de mamá en WhatsApp. Necesitás tocar \"Enviar\" para mandarlo."
+   ],
+   "estilo": [
+    [
+     "tuteo"
+    ]
+   ],
+   "tiempos": [
+    26.439940084004775
+   ],
+   "primer_texto": [
+    26.43420208299358
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "whatsapp_tipeo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Hola, como va?",
+      "contacto": "Lucía Pérez"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviarse. Tenés que tocar \"Enviar\" en la app para mandarlo."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    24.176114864996634
+   ],
+   "primer_texto": [
+    24.171924524998758
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "gmail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "Hola",
+      "texto": "Hola, como va?"
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "Hola",
+      "texto": "Hola, como va?"
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail quedó en Enviados."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.622017172005144
+   ],
+   "primer_texto": [
+    20.61702210799558
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 10.431018668183485,
+ "resumen": {
+  "acierto": 1.0,
+  "corridas": 24,
+  "latencia_mediana": 23.73642210449907,
+  "latencia_p90": 30.32921721599996,
+  "primer_texto_mediana": 23.73165954399883,
+  "estilo_limpio": 0.9583333333333334,
+  "por_caso": {
+   "mail": 1.0,
+   "mail_contacto": 1.0,
+   "mail_borrador": 1.0,
+   "mail_dos_anas": 1.0,
+   "mail_sin_direccion": 1.0,
+   "whatsapp": 1.0,
+   "whatsapp_tipeo": 1.0,
+   "gmail": 1.0
+  },
+  "genera_tps": 8.007632116315492,
+  "memoria_gb": 3.817385234
+ }
+}

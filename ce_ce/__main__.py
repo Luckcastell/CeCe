@@ -112,6 +112,7 @@ def consola(cfg: configuracion.Config) -> int:
     from ce_ce.core.cerebro.enrutador import Enrutador
     from ce_ce.core.herramientas.todas import por_tema
     from ce_ce.sysint import equipo
+    from ce_ce.sysint.gmail import GmailDeGoogle
     from ce_ce.sysint.google_agenda import CalendarioDeGoogle, TareasDeGoogle
     from ce_ce.sysint.google_drive import GoogleDrive
     from ce_ce.sysint.onedrive import OneDrive
@@ -133,6 +134,7 @@ def consola(cfg: configuracion.Config) -> int:
                 nubes=lambda: [OneDrive(), GoogleDrive()],
                 calendario=CalendarioDeGoogle(),
                 tareas=TareasDeGoogle(),
+                correo=GmailDeGoogle(),
             )
         ),
     )

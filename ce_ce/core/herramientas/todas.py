@@ -17,7 +17,7 @@ from ce_ce.core.herramientas.equipo import herramientas_del_equipo
 from ce_ce.core.herramientas.internet import herramientas_de_internet, herramientas_del_navegador
 from ce_ce.core.herramientas.listas import herramientas_de_listas
 from ce_ce.core.herramientas.memoria import herramientas_de_memoria
-from ce_ce.core.herramientas.mensajes import herramientas_de_mensajes
+from ce_ce.core.herramientas.mensajes import Correo, herramientas_de_mensajes
 from ce_ce.core.herramientas.nube import Nube, herramientas_de_la_nube
 from ce_ce.core.herramientas.sistema import (
     ABRIR_APLICACION,
@@ -59,13 +59,15 @@ def por_tema(
     nubes: Callable[[], Iterable[Nube]] | None = None,
     calendario: Calendario | None = None,
     tareas: Tareas | None = None,
+    correo: Correo | None = None,
 ) -> dict[str, list[Herramienta]]:
     temas: dict[str, list[Herramienta]] = {
         "base": [FECHA_Y_HORA, LISTAR_CARPETA, ABRIR_APLICACION, CREAR_ARCHIVO, LEER_ARCHIVO,
                  MOVER_A_PAPELERA],
         "calculos": herramientas_de_calculo(),
         "archivos": herramientas_de_archivos(abrir),
-        "mensajes": herramientas_de_mensajes(abrir, memoria),
+        # Gmail manda por internet: con internet apagado, sólo dejar escrito.
+        "mensajes": herramientas_de_mensajes(abrir, memoria, correo if internet else None),
         "navegador": herramientas_del_navegador(abrir),
     }  # fmt: skip
     for herramienta in herramientas_del_equipo(tema_de_cece=tema_de_cece):

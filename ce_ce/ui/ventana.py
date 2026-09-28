@@ -45,6 +45,7 @@ from ce_ce.core.vigilancia import Vigilancias  # noqa: E402
 from ce_ce.sysint import autoarranque, equipo  # noqa: E402
 from ce_ce.sysint.comando import este_comando  # noqa: E402
 from ce_ce.sysint.eco import CancelacionDeEco, EcoNoDisponible  # noqa: E402
+from ce_ce.sysint.gmail import GmailDeGoogle  # noqa: E402
 from ce_ce.sysint.google_agenda import CalendarioDeGoogle, TareasDeGoogle  # noqa: E402
 from ce_ce.sysint.notificaciones import notificar  # noqa: E402
 from ce_ce.ui import tema as temas  # noqa: E402
@@ -787,6 +788,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
                 nubes=_nubes,
                 calendario=CalendarioDeGoogle(),
                 tareas=TareasDeGoogle(),
+                correo=GmailDeGoogle(),
             )
         )
 

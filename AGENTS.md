@@ -240,9 +240,24 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   para Drive, Calendar y Tasks** (`sysint/google.py`, `google.json`): los
   permisos van juntos, así el vencimiento semanal es una reconexión.
   `falta_permiso` avisa si un acceso viejo no tiene alguno (hay que prender
-  la API en el proyecto y Reconectar). «Agenda» sola es la de contactos;
+  la API en el proyecto y Reconectar). **Se leen todos los calendarios
+  visibles** en Google Calendar, no sólo el principal (un evento del jueves
+  estaba en otro y Cece dijo «no tenés nada»): hace falta el permiso
+  `calendar.calendarlist.readonly`; sin él, sólo el principal. Lo nuevo se
+  agenda en el principal. «Agenda» sola es la de contactos;
   «agendame» y «¿qué tengo mañana?» son Calendar; los recordatorios de Cece
   siguen siendo de Cece.
+- **Gmail** (28/09/2026): `mandar_mail` (en `core/herramientas/mensajes.py`)
+  manda de verdad por la API de Gmail (`sysint/gmail.py`, permiso
+  `gmail.send`: sólo mandar, no leer) y **pide la contraseña** con el
+  destinatario, el asunto y el texto a la vista. La dirección sale de la
+  agenda de Cece, de los contactos de Google (People API: los guardados y
+  los «otros contactos») o **del pedido del usuario** (`ajustar` lo guarda,
+  también dictada: «arroba», «punto»): una dirección que no dijo y que no
+  está en sus contactos no se usa. Con dos contactos del mismo nombre,
+  pregunta. Con Gmail, «mandale/escribile un mail» es `mandar_mail`;
+  `redactar_mail` queda para «dejame escrito», un borrador o el programa de
+  correo. Sin internet o sin Gmail, todo como antes.
 - `core/cerebro/voseo.py`: **de vos, aunque el modelo tutee**. Las formas de
   tuteo que no pueden ser otra cosa («tienes», «dime», «por ti») pasan a
   voseo antes de mostrar, leer y guardar, en los dos cerebros. `Voseador`

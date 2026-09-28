@@ -772,7 +772,7 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
     def _armar_google_drive(self, pagina: Adw.PreferencesPage) -> None:
         """Con un proyecto propio en Google Cloud (sysint/google_drive.py)."""
         grupo = Adw.PreferencesGroup(
-            title="Google (Drive, Calendar y Tareas)",
+            title="Google (Drive, Calendar, Tareas y Gmail)",
             description=(
                 "Una sola conexión para las tres. Hace falta un proyecto propio en Google "
                 "Cloud; si falta algún permiso, lo dice abajo."

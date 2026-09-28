@@ -1107,3 +1107,24 @@ sigue con el principal y aparece «Reconectar».
 Prueba real, después de reconectar: 16 calendarios visibles; el evento del
 jueves 01/10 aparece (en uno que no es el principal). De a uno, «esta
 semana» tardaba 7 s; con los calendarios consultados en paralelo, 0,8–1,5 s.
+
+### 28/09: Gmail, para mandar de verdad
+
+`mandar_mail` manda por la API de Gmail (permiso `gmail.send`: sólo mandar,
+no leer el correo) y pide la contraseña con el destinatario, el asunto y el
+texto a la vista. La dirección sale de la agenda de Cece, de los contactos de
+Google (People API, `contacts.readonly` y `contacts.other.readonly`, 10 min
+en memoria) o del pedido del usuario, también dictada («arroba», «punto»):
+nunca una que el modelo invente. Con dos contactos del mismo nombre,
+pregunta; sin el mail, lo pide. «Mandale/escribile un mail» manda;
+`redactar_mail` queda para «dejame escrito» o un borrador (y ahora también
+busca el mail en los contactos de Google). Sin internet o sin Gmail, como
+antes. 12 tests nuevos. Evaluación (qwen3:4b-instruct, 8 casos × 3): 24/24,
+con los viejos «mail» y «gmail» pasados a mandar de verdad
+(`evaluaciones/2026-09-28-gmail`). Hace falta habilitar las APIs de Gmail y
+People en el proyecto y reconectar.
+Prueba real (28/09): con las APIs habilitadas y reconectado, 124 contactos
+con mail (1,2 s, guardados y otros); un mail de prueba a la propia cuenta,
+mandado en 0,7 s, con la frase de la contraseña a la vista. Por nombre
+completo, 120 de 124 dan uno solo (los otros 4 tienen el mismo nombre con
+mails distintos: pregunta); por el de pila solo, 114 uno y 10 preguntan.

@@ -1,0 +1,29 @@
+11:50:37 Empieza: 1 modelos; libres 25.7 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+11:50:37 qwen3:4b-instruct: cargando
+11:51:57 qwen3:4b-instruct p1 mail: ✓
+11:52:18 qwen3:4b-instruct p1 mail_contacto: ✓
+11:52:52 qwen3:4b-instruct p1 mail_borrador: ✓
+11:53:13 qwen3:4b-instruct p1 mail_dos_anas: ✓
+11:53:41 qwen3:4b-instruct p1 mail_sin_direccion: ✓
+11:54:07 qwen3:4b-instruct p1 whatsapp: ✓
+11:54:30 qwen3:4b-instruct p1 whatsapp_tipeo: ✓
+11:54:51 qwen3:4b-instruct p1 gmail: ✓
+11:55:15 qwen3:4b-instruct p2 mail: ✓
+11:55:34 qwen3:4b-instruct p2 mail_contacto: ✓
+11:56:04 qwen3:4b-instruct p2 mail_borrador: ✓
+11:56:23 qwen3:4b-instruct p2 mail_dos_anas: ✓
+11:56:44 qwen3:4b-instruct p2 mail_sin_direccion: ✓
+11:57:10 qwen3:4b-instruct p2 whatsapp: ✓
+11:57:34 qwen3:4b-instruct p2 whatsapp_tipeo: ✓
+11:57:57 qwen3:4b-instruct p2 gmail: ✓
+11:58:20 qwen3:4b-instruct p3 mail: ✓
+11:58:39 qwen3:4b-instruct p3 mail_contacto: ✓
+11:59:09 qwen3:4b-instruct p3 mail_borrador: ✓
+11:59:27 qwen3:4b-instruct p3 mail_dos_anas: ✓
+11:59:52 qwen3:4b-instruct p3 mail_sin_direccion: ✓
+12:00:18 qwen3:4b-instruct p3 whatsapp: ✓
+12:00:42 qwen3:4b-instruct p3 whatsapp_tipeo: ✓
+12:01:03 qwen3:4b-instruct p3 gmail: ✓
+12:01:03 qwen3:4b-instruct: {"acierto": 1.0, "corridas": 24, "latencia_mediana": 23.73642210449907, "latencia_p90": 30.32921721599996, "primer_texto_mediana": 23.73165954399883, "estilo_limpio": 0.9583333333333334, "por_caso": {"mail": 1.0, "mail_contacto": 1.0, "mail_borrador": 1.0, "mail_dos_anas": 1.0, "mail_sin_direccion": 1.0, "whatsapp": 1.0, "whatsapp_tipeo": 1.0, "gmail": 1.0}, "genera_tps": 8.007632116315492, "memoria_gb": 3.817385234}
+12:01:03 Nuevo mejor: qwen3:4b-instruct (False, 1.0, -23.73642210449907)
+12:01:03 Terminó. Mejor: ('qwen3:4b-instruct', (False, 1.0, -23.73642210449907)). Libres 25.7 GB
