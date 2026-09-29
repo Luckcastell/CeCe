@@ -1,6 +1,6 @@
 """La cuenta de Google de Cece: una conexión para Drive, Calendar, Tasks y Gmail.
 
-(27/09/2026; Gmail y los contactos, 28/09/2026.)
+(27/09/2026; Gmail y los contactos, 28/09/2026; editar los contactos, también.)
 
 Con el proyecto propio del usuario en Google Cloud («En prueba»; ver
 `sysint/google_drive.py`). Los permisos van juntos en un solo acceso: así,
@@ -30,15 +30,18 @@ TASKS = "https://www.googleapis.com/auth/tasks"
 # Qué calendarios tiene el usuario (sólo verlos): sin esto, se ve sólo el
 # principal, y un evento del jueves en otro calendario «no existía» (28/09/2026).
 CALENDARIOS = "https://www.googleapis.com/auth/calendar.calendarlist.readonly"
-# Gmail: sólo mandar (no leer el correo). Los contactos, sólo verlos: los
-# guardados y los «otros contactos» (a quienes se les escribió alguna vez).
+# Gmail: sólo mandar (no leer el correo). Los contactos guardados, verlos y
+# editarlos (agendar, cambiar, borrar: 28/09/2026); los «otros contactos» (a
+# quienes se les escribió alguna vez), sólo verlos.
 GMAIL = "https://www.googleapis.com/auth/gmail.send"
-CONTACTOS = "https://www.googleapis.com/auth/contacts.readonly"
+CONTACTOS = "https://www.googleapis.com/auth/contacts"
+# El de antes: con él se siguen leyendo, hasta que se reconecte.
+CONTACTOS_LECTURA = "https://www.googleapis.com/auth/contacts.readonly"
 OTROS_CONTACTOS = "https://www.googleapis.com/auth/contacts.other.readonly"
 PERMISOS = (DRIVE, CALENDAR, CALENDARIOS, TASKS, GMAIL, CONTACTOS, OTROS_CONTACTOS)
 NOMBRES = {
     DRIVE: "Drive", CALENDAR: "Calendar", CALENDARIOS: "la lista de calendarios",
-    TASKS: "Tareas", GMAIL: "mandar mails con Gmail", CONTACTOS: "los contactos",
+    TASKS: "Tareas", GMAIL: "mandar mails con Gmail", CONTACTOS: "editar los contactos",
     OTROS_CONTACTOS: "los otros contactos",
 }  # fmt: skip
 

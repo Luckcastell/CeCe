@@ -15,8 +15,10 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
+from ce_ce.core.cerebro.normalizar import plano
 from ce_ce.core.herramientas.base import Herramienta, Parametro
 from ce_ce.core.herramientas.memoria import herramientas_de_memoria
+from ce_ce.core.herramientas.planillas import PlanillaIlegible, es_planilla, leer_planilla
 from ce_ce.core.herramientas.registro import Registro
 from ce_ce.core.herramientas.vigilar import herramientas_de_vigilancia
 from ce_ce.core.memoria import Memoria
@@ -106,7 +108,7 @@ def _crear_archivo(ruta: str, contenido: str) -> str:
     return f"Creé {camino} con {len(contenido)} caracteres."
 
 
-def _leer_archivo(ruta: str) -> str:
+def _leer_archivo(ruta: str, contiene: str = "") -> str:
     camino = _resolver(ruta)
     try:
         _dentro_de_casa(camino)
@@ -115,15 +117,34 @@ def _leer_archivo(ruta: str) -> str:
     if not camino.is_file():
         return f"No existe el archivo {camino}."
     try:
-        texto = camino.read_text(encoding="utf-8")
+        # Una planilla, como texto: sin esto, Cece pedía la terminal (unzip | sed).
+        texto = leer_planilla(camino) if es_planilla(camino) else camino.read_text(encoding="utf-8")
+    except PlanillaIlegible as motivo:
+        return str(motivo)
     except UnicodeDecodeError:
         return f"{camino} no es un archivo de texto."
+    if not texto:
+        return f"{camino} está vacío."
+    que = f"Contenido de {camino}"
+    if contiene.strip():
+        # Como un `grep`, sin la terminal (Cece la pedía para eso, 28/09/2026).
+        # Los títulos de las hojas de una planilla quedan, para saber de dónde es.
+        buscado = plano(contiene.strip())
+        lineas = texto.splitlines()
+        elegidas = [x for x in lineas if buscado in plano(x) or x.startswith("Hoja «")]
+        cuantas = sum(1 for x in elegidas if not x.startswith("Hoja «"))
+        if not cuantas:
+            return f"Ninguna línea de {camino} tiene «{contiene.strip()}»."
+        texto = "\n".join(elegidas)
+        que += f" (sólo las {cuantas} líneas con «{contiene.strip()}», de {len(lineas)})"
     if len(texto) > _MAXIMO_LECTURA:
+        faltan = texto[_MAXIMO_LECTURA:].count("\n") + 1
         return (
-            f"Contenido de {camino} (los primeros {_MAXIMO_LECTURA} caracteres):\n"
-            + (texto[:_MAXIMO_LECTURA])
+            f"{que}, CORTADO: son los primeros {_MAXIMO_LECTURA} caracteres y faltan "
+            f"{faltan} líneas; para ver sólo lo que interesa, usá «contiene»:\n"
+            + texto[:_MAXIMO_LECTURA]
         )
-    return f"Contenido de {camino}:\n{texto}" if texto else f"{camino} está vacío."
+    return f"{que}:\n{texto}"
 
 
 def _listar_carpeta(ruta: str) -> str:
@@ -261,13 +282,26 @@ CREAR_ARCHIVO = Herramienta(
 LEER_ARCHIVO = Herramienta(
     nombre="leer_archivo",
     descripcion=(
-        "Lee un archivo de texto y devuelve lo que dice. Las rutas relativas parten "
-        "de la carpeta personal."
+        "Lee un archivo de texto, o una planilla (.ods, .xlsx, .csv: fila por fila, con "
+        "las celdas separadas por « | »), y devuelve lo que dice. Las rutas relativas "
+        "parten de la carpeta personal."
     ),
-    parametros=(Parametro("ruta", "string", "El archivo a leer."),),
+    parametros=(
+        Parametro("ruta", "string", "El archivo a leer."),
+        Parametro(
+            "contiene",
+            "string",
+            "Sólo las líneas o filas que tienen este texto (como «@» para las que tienen "
+            "mail), si no hace falta todo.",
+            False,
+        ),
+    ),  # fmt: skip
     ejecutar=_leer_archivo,
     destructiva=False,
-    describir=lambda ruta: f"Leer el archivo {_resolver(ruta)}",
+    describir=lambda ruta, contiene="": (
+        f"Leer el archivo {_resolver(ruta)}"
+        + (f" (sólo lo que tiene «{contiene}»)" if contiene.strip() else "")
+    ),
 )
 
 MOVER_A_PAPELERA = Herramienta(

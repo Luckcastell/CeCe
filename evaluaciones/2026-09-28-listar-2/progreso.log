@@ -1,0 +1,11 @@
+15:27:39 Empieza: 1 modelos; libres 25.7 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+15:27:39 qwen3:4b-instruct: cargando
+15:29:35 qwen3:4b-instruct p1 listar_mails: ✓
+15:31:00 qwen3:4b-instruct p1 listar_por_nombre: ✓
+15:31:47 qwen3:4b-instruct p2 listar_mails: ✓
+15:32:56 qwen3:4b-instruct p2 listar_por_nombre: ✗ la respuesta no dice «garcia[\s\S]*lopez|lopez[\s\S]*garcia»
+15:33:43 qwen3:4b-instruct p3 listar_mails: ✓
+15:34:54 qwen3:4b-instruct p3 listar_por_nombre: ✗ la respuesta no dice «garcia[\s\S]*lopez|lopez[\s\S]*garcia»
+15:34:54 qwen3:4b-instruct: {"acierto": 0.6666666666666666, "corridas": 6, "latencia_mediana": 69.62017568800002, "latencia_p90": 81.5548266210003, "primer_texto_mediana": 46.08761844600008, "estilo_limpio": 0.5, "por_caso": {"listar_mails": 1.0, "listar_por_nombre": 0.3333333333333333}, "genera_tps": 7.462363140977529, "memoria_gb": 3.817385234}
+15:34:54 Nuevo mejor: qwen3:4b-instruct (False, 0.6666666666666666, -69.62017568800002)
+15:34:54 Terminó. Mejor: ('qwen3:4b-instruct', (False, 0.6666666666666666, -69.62017568800002)). Libres 25.7 GB

@@ -20,7 +20,7 @@ import logging
 import re
 import unicodedata
 from collections.abc import Callable
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import Any, Protocol
 
 from ce_ce import NOMBRE_ASISTENTE
@@ -29,7 +29,7 @@ from ce_ce.core.cerebro.mensajes import LlamadaHerramienta, Mensaje
 from ce_ce.core.cerebro.motor import Motor
 from ce_ce.core.cerebro.normalizar import normalizar
 from ce_ce.core.cerebro.voseo import Voseador, a_voseo
-from ce_ce.core.herramientas.base import ArgumentosInvalidos
+from ce_ce.core.herramientas.base import ArgumentosInvalidos, Herramienta
 from ce_ce.core.herramientas.registro import Registro
 from ce_ce.core.seguridad.guardian import Autorizacion, Guardian
 
@@ -140,6 +140,18 @@ class Oyente(Protocol):
     ) -> None: ...
 
 
+@dataclass
+class _EnLote:
+    """Una acción de un lote que necesita contraseña: lo que se va a hacer, ya
+    resuelto, y lo que decidió el usuario (None: todavía nada)."""
+
+    nombre: str
+    argumentos: dict[str, Any]
+    accion: str
+    autorizacion: Autorizacion | None = None
+    usada: bool = False
+
+
 class OyenteMudo:
     def al_escribir(self, fragmento: str) -> None:
         pass
@@ -179,6 +191,10 @@ class Agente:
         self._historial: list[Mensaje] = []
         self._inicio_del_turno = 0
         self._pedido = ""
+        # Las acciones con contraseña que el modelo pidió juntas, y de a cuántas
+        # las autoriza el usuario (29/09/2026).
+        self._lote: list[_EnLote] = []
+        self._de_a = 1
 
     @property
     def _sistema(self) -> Mensaje:
@@ -224,10 +240,12 @@ class Agente:
         pedidas = {h.nombre for h in self._registro if h.la_piden(normalizado)}
         if self._enrutador is not None:
             temas = {nombre: self._enrutador.tema_de(nombre) for nombre in pedidas}
-            if "nube" in temas.values():
+            if {"nube", "mensajes"} & set(temas.values()):
                 # «Borrá final.pdf del OneDrive» también dice «borrá»: sin esto,
                 # el agente insistía con la papelera de la computadora y el
-                # modelo borraba un archivo local (27/09/2026).
+                # modelo borraba un archivo local (27/09/2026). Lo mismo con
+                # «eliminá el contacto de Ana»: mandó a la papelera un archivo
+                # inventado (3 de 3, 28/09/2026).
                 pedidas = {n for n, tema in temas.items() if tema not in ("base", "archivos")}
         return pedidas
 
@@ -319,6 +337,7 @@ class Agente:
         try:
             return self._turno(texto, oyente, pedidas, llamadas, esquemas)
         finally:
+            self.soltar_lote()
             self._recordar_temas(texto, llamadas)
 
     def _turno(
@@ -367,6 +386,7 @@ class Agente:
                     self._historial.append(Mensaje("user", AVISO_DE_PROMESA))
                     continue
                 return respuesta.texto
+            self._preparar_lote(respuesta.llamadas)
             for llamada in respuesta.llamadas:
                 resultado = self._ejecutar(llamada, oyente)
                 self._historial.append(Mensaje("tool", resultado, herramienta=llamada.nombre))
@@ -377,7 +397,81 @@ class Agente:
         oyente.al_escribir(aviso)
         return aviso
 
-    def _ejecutar(self, llamada: LlamadaHerramienta, oyente: Oyente) -> str:
+    def preparar_lote(self, llamadas: list[LlamadaHerramienta], pedido: str = "") -> None:
+        """Las llamadas que pidió otro cerebro (Claude) en un mismo mensaje,
+        antes de que lleguen de a una por `ejecutar`."""
+        anterior = self._pedido
+        self._pedido = normalizar(f"{self._ultimo_pedido()}\n{pedido}")
+        try:
+            self._preparar_lote(llamadas)
+        finally:
+            self._pedido = anterior
+
+    def soltar_lote(self) -> None:
+        """Lo autorizado para un lote no vale fuera de su turno."""
+        self._lote = []
+        self._de_a = 1
+
+    def _preparar_lote(
+        self, llamadas: tuple[LlamadaHerramienta, ...] | list[LlamadaHerramienta]
+    ) -> None:
+        """Si el modelo pidió juntas varias acciones con contraseña, el usuario
+        elige de a cuántas autorizarlas: una por una (como siempre), de a 10 o
+        todas juntas. Lo que no se puede hacer (`comprobar`) no entra."""
+        self.soltar_lote()
+        candidatas = []
+        for llamada in llamadas:
+            preparada = self._preparar(llamada)
+            if isinstance(preparada, str):
+                continue
+            herramienta, argumentos = preparada
+            if not self._guardian.necesita_contrasena(herramienta, argumentos):
+                continue
+            try:
+                accion = herramienta.describir_accion(argumentos)
+            except Exception:
+                continue  # se rechaza sola cuando llegue (Guardian.autorizar)
+            if herramienta.internet:
+                accion = f"🌐 {accion}"
+            candidatas.append(_EnLote(llamada.nombre, argumentos, accion))
+        if len(candidatas) < 2:
+            return
+        de_a = self._guardian.elegir_de_a_cuantas([c.accion for c in candidatas])
+        if de_a == 1:
+            return
+        if de_a is None:
+            for candidata in candidatas:
+                candidata.autorizacion = Autorizacion.CANCELADA
+        self._lote = candidatas
+        self._de_a = de_a or 1
+
+    def _del_lote(self, nombre: str, argumentos: dict[str, Any]) -> _EnLote | None:
+        for en_lote in self._lote:
+            if not en_lote.usada and en_lote.nombre == nombre and en_lote.argumentos == argumentos:
+                en_lote.usada = True
+                return en_lote
+        return None
+
+    def _autorizar_en_lote(self, en_lote: _EnLote) -> Autorizacion:
+        """La primera de un grupo pide la contraseña para todo el grupo: ella y
+        las siguientes que falten, hasta completar de a cuántas se eligió."""
+        if en_lote.autorizacion is None:
+            otras = [
+                o for o in self._lote
+                if o is not en_lote and o.autorizacion is None and not o.usada
+            ]  # fmt: skip
+            grupo = [en_lote, *otras[: self._de_a - 1]]
+            nombres = {o.nombre for o in grupo}
+            autorizacion = self._guardian.autorizar_acciones(
+                nombres.pop() if len(nombres) == 1 else "", [o.accion for o in grupo]
+            )
+            for o in grupo:
+                o.autorizacion = autorizacion
+        assert en_lote.autorizacion is not None
+        return en_lote.autorizacion
+
+    def _preparar(self, llamada: LlamadaHerramienta) -> tuple[Herramienta, dict[str, Any]] | str:
+        """La herramienta y sus argumentos listos, o por qué no se puede."""
         herramienta = self._registro.buscar(llamada.nombre)
         if herramienta is None:
             return f"Error: no existe la herramienta «{llamada.nombre}»."
@@ -400,8 +494,18 @@ class Agente:
             if problema:
                 # Imposible de hacer: ni se pide la contraseña ni se ejecuta.
                 return problema
+        return herramienta, argumentos
 
-        autorizacion = self._guardian.autorizar(herramienta, argumentos)
+    def _ejecutar(self, llamada: LlamadaHerramienta, oyente: Oyente) -> str:
+        preparada = self._preparar(llamada)
+        if isinstance(preparada, str):
+            return preparada
+        herramienta, argumentos = preparada
+        en_lote = self._del_lote(llamada.nombre, argumentos)
+        if en_lote is not None:
+            autorizacion = self._autorizar_en_lote(en_lote)
+        else:
+            autorizacion = self._guardian.autorizar(herramienta, argumentos)
         accion = _describir(herramienta.describir_accion, argumentos, llamada.nombre)
         if herramienta.internet:
             accion = f"🌐 {accion}"

@@ -58,6 +58,8 @@ from ce_ce.ui.mensajes import (  # noqa: E402
     MensajeDeCece,
     MensajeDelUsuario,
     TarjetaDeConfirmacion,
+    TarjetaDeEleccion,
+    _ListaDeAcciones,
 )
 from ce_ce.ui.ventana import VentanaDeCharla  # noqa: E402
 
@@ -72,7 +74,10 @@ PAUSA_ENTRE_FRAGMENTOS = 0.15
 class MotorGuionado:
     """Contesta en fragmentos, con una pausa entre uno y otro, como un modelo."""
 
-    def __init__(self, *respuestas: tuple[list[str], LlamadaHerramienta | None]) -> None:
+    def __init__(
+        self,
+        *respuestas: tuple[list[str], LlamadaHerramienta | tuple[LlamadaHerramienta, ...] | None],
+    ) -> None:
         self._respuestas = list(respuestas)
 
     def responder(
@@ -85,6 +90,8 @@ class MotorGuionado:
         for fragmento in fragmentos:
             time.sleep(PAUSA_ENTRE_FRAGMENTOS)
             al_escribir(fragmento)
+        if isinstance(llamada, tuple):  # varias juntas
+            return Respuesta("".join(fragmentos), llamada)
         return Respuesta("".join(fragmentos), (llamada,) if llamada else ())
 
 
@@ -567,7 +574,9 @@ class Prueba:
 
     def nueva_ventana(
         self,
-        guion: tuple[tuple[list[str], LlamadaHerramienta | None], ...] = GUION,
+        guion: tuple[
+            tuple[list[str], LlamadaHerramienta | tuple[LlamadaHerramienta, ...] | None], ...
+        ] = GUION,
         presentar: bool = True,
     ) -> VentanaDeCharla:
         ventana = VentanaDeCharla(
@@ -1142,6 +1151,106 @@ class Prueba:
         otra.close()
         yield 0.5
         self.comprobar(not otra.get_visible(), "con autoguardado, cerrar no pregunta")
+
+        # Doce acciones con contraseña pedidas juntas (29/09/2026): se elige de
+        # a cuántas autorizarlas y cada grupo lleva una contraseña.
+        print("Varias acciones juntas", flush=True)
+        # Rutas largas: cada tarea ocupa más de un renglón.
+        rutas = [
+            f"/home/usuario/Descargas/Fotos del viaje a Bariloche con la familia/copia-{i}.jpg"
+            for i in range(1, 13)
+        ]
+        lote = self.nueva_ventana(
+            (
+                ([], tuple(LlamadaHerramienta("mover_a_papelera", {"ruta": r}) for r in rutas)),
+                (["Listo, las mandé a la papelera."], None),
+            )
+        )
+        yield 0.5
+        antes = len(self.papelera.movidos)
+        lote.enviar("borrá las doce copias de Descargas")
+        yield lambda: bool(de_tipo(lote, TarjetaDeEleccion))
+        yield 0.3
+        eleccion = de_tipo(lote, TarjetaDeEleccion)[0]
+        textos = [b.get_label() for b in _botones(eleccion)]
+        self.comprobar(
+            textos == ["Autorizar una por una", "Autorizar de a 10", "Autorizar todas juntas",
+                       "Cancelar"],
+            f"la tarjeta ofrece una por una, de a 10 y todas ({textos})",
+        )  # fmt: skip
+        self.comprobar(
+            "Las siguientes 12 tareas necesitan autorización escrita" in _textos(eleccion)
+            and all(r in _textos(eleccion) for r in rutas),
+            "y muestra las 12 tareas",
+        )
+        self.comprobar(lote.voz.lector.dicho[-1].startswith("Estas 12 tareas"), "se avisó por voz")
+        lista = next(w for w in _descendientes(eleccion) if isinstance(w, _ListaDeAcciones))
+        yield lambda: lista.get_max_content_height() != 10 * 46
+        yield 0.3
+        renglones = lista._etiquetas[0].get_layout().get_line_count()  # noqa: SLF001
+        charla = lote._desplazable  # noqa: SLF001
+
+        def entra(tarjeta: Gtk.Widget, lista: _ListaDeAcciones, hasta: int) -> None:
+            """Se ven las primeras `hasta` sin desplazar la lista, salvo que la
+            ventana sea tan baja que no entran: entonces la tarjeta entra entera."""
+            _, arriba = tarjeta.compute_bounds(charla)
+            total = arriba.get_height()
+            entera = arriba.get_y() >= 0 and arriba.get_y() + total <= charla.get_height()
+            _, ultima = lista._etiquetas[hasta - 1].compute_bounds(lista.get_child())  # noqa: SLF001
+            fondo = ultima.get_y() + ultima.get_height()
+            self.comprobar(
+                entera and (lista.get_height() >= fondo or lista.get_height() >= (
+                    charla.get_height() - (total - lista.get_height()) - 42)),
+                f"se leen las primeras {hasta} (o las que entran) y la tarjeta entra entera "
+                f"con sus botones: lista de {lista.get_height()} px, las {hasta} ocupan "
+                f"{fondo:.0f}, la charla {charla.get_height()} px, tarjeta de {total} px "
+                f"desde {arriba.get_y():.0f}",
+            )  # fmt: skip
+
+        self.comprobar(renglones >= 2, f"cada tarea ocupa {renglones} renglones")
+        entra(eleccion, lista, 10)
+        self.captura(lote, "11-elegir-de-a-cuantas")
+        _botones(eleccion)[1].emit("clicked")  # de a 10
+        yield lambda: bool(de_tipo(lote, TarjetaDeConfirmacion))
+        yield 0.3
+        tarjeta = de_tipo(lote, TarjetaDeConfirmacion)[0]
+        self.comprobar(
+            not de_tipo(lote, TarjetaDeEleccion)
+            and all(r in _textos(tarjeta) for r in rutas[:10])
+            and rutas[10] not in _textos(tarjeta),
+            "de a 10: la contraseña es para las primeras 10, todas a la vista",
+        )
+        diez = next(w for w in _descendientes(tarjeta) if isinstance(w, _ListaDeAcciones))
+        yield 0.3
+        entra(tarjeta, diez, 10)
+        self.captura(lote, "12-contrasena-de-10")
+        tarjeta._campo.set_text("2020")  # noqa: SLF001
+        tarjeta._autorizar()  # noqa: SLF001
+        yield (
+            lambda: (
+                len(self.papelera.movidos) >= antes + 10
+                and bool(de_tipo(lote, TarjetaDeConfirmacion))
+            )
+        )
+        yield 0.3
+        segunda = de_tipo(lote, TarjetaDeConfirmacion)[0]
+        self.comprobar(
+            all(r in _textos(segunda) for r in rutas[10:]),
+            "después de 10 hechas, otra contraseña para las 2 que faltan",
+        )
+        segunda._campo.set_text("2020")  # noqa: SLF001
+        segunda._autorizar()  # noqa: SLF001
+        yield lambda: lote.charla.estado is Estado.LISTA
+        yield 0.3
+        self.comprobar(
+            self.papelera.movidos[antes:] == rutas and len(de_tipo(lote, LineaDeAccion)) == 12,
+            "las 12 se hicieron, una vez cada una, y cada una quedó en la charla",
+        )
+        self.captura(lote, "13-lote-hecho")
+        lote.saliendo = True
+        lote.charla.sin_guardar = False
+        lote.close()
+        yield 0.3
 
         # Arrancó con la sesión (`--segundo-plano`): la ventana nunca se mostró.
         # La llaman con un pedido: tiene que aparecer (25/09/2026).

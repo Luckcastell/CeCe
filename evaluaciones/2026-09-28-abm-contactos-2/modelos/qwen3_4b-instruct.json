@@ -1,0 +1,341 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 6.8298710139606875,
+  "lee_tps": 9.814967205095105,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "sacar_telefono",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "plomero",
+      "quitar": "telefono"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/plomero",
+      "nombre": null,
+      "telefonos": [],
+      "mails": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El teléfono del plomero ya no está en los contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    55.296847327999785
+   ],
+   "primer_texto": [
+    55.29264786400017
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "borrar_google",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "borrar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "de": "los_dos"
+     }
+    ],
+    [
+     "correo:borrar",
+     {
+      "recurso": "people/lucia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "borrar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Lucía Pérez ya no está en tus contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    24.204174464999596
+   ],
+   "primer_texto": [
+    24.197904277998532
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "borrar_dos_anas",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "borrar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿A cuál Ana? ¿Ana García (tel. 011 15 3333-4444, ana.garcia@example.com) o Ana López (tel. +5491155556666, ana.lopez@example.com)?"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    41.25722632799989
+   ],
+   "primer_texto": [
+    41.25356322500011
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "sacar_telefono",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "plomero",
+      "quitar": "telefono"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/plomero",
+      "nombre": null,
+      "telefonos": [],
+      "mails": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El teléfono del plomero ya no está en los contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.70793938099996
+   ],
+   "primer_texto": [
+    23.703199169000072
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "borrar_google",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "borrar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "de": "google"
+     }
+    ],
+    [
+     "correo:borrar",
+     {
+      "recurso": "people/lucia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "borrar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Borré a Lucía Pérez de tus contactos de Google."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    24.69400203999976
+   ],
+   "primer_texto": [
+    24.68852628100103
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "borrar_dos_anas",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "borrar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿A cuál Ana? ¿Ana García (tel. 011 15 3333-4444, ana.garcia@example.com) o Ana López (tel. +5491155556666, ana.lopez@example.com)?"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    41.36817038300069
+   ],
+   "primer_texto": [
+    41.36493862700081
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "sacar_telefono",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "plomero",
+      "quitar": "telefono"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/plomero",
+      "nombre": null,
+      "telefonos": [],
+      "mails": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El teléfono del plomero ya no está en los contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.64215032500033
+   ],
+   "primer_texto": [
+    23.63750548200005
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "borrar_google",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "borrar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "de": "los_dos"
+     }
+    ],
+    [
+     "correo:borrar",
+     {
+      "recurso": "people/lucia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "borrar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Lucía Pérez ya no está en tus contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    24.330238987000484
+   ],
+   "primer_texto": [
+    24.324678824999864
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "borrar_dos_anas",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "borrar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿A cuál Ana? ¿Ana García (tel. 011 15 3333-4444, ana.garcia@example.com) o Ana López (tel. +5491155556666, ana.lopez@example.com)?"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    41.30642057000114
+   ],
+   "primer_texto": [
+    41.30276859100013
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 5.595430891666668,
+ "resumen": {
+  "acierto": 1.0,
+  "corridas": 9,
+  "latencia_mediana": 24.69400203999976,
+  "latencia_p90": 41.36817038300069,
+  "primer_texto_mediana": 24.68852628100103,
+  "estilo_limpio": 0.6666666666666666,
+  "por_caso": {
+   "sacar_telefono": 1.0,
+   "borrar_google": 1.0,
+   "borrar_dos_anas": 1.0
+  },
+  "genera_tps": 6.8298710139606875,
+  "memoria_gb": 3.817385234
+ }
+}

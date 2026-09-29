@@ -52,12 +52,38 @@ class ConfirmadorDeConsola:
     """Pide la contraseña tecleada; se ve un «•» por dígito, nunca el número."""
 
     def pedir_pin(self, pedido: PedidoConfirmacion) -> str | None:
+        if pedido.elegir:
+            return self._elegir(pedido)
         if pedido.hubo_error:
             print("  ✗ Contraseña incorrecta.")
         print(f"\n  ⚠ {NOMBRE_ASISTENTE} quiere: {pedido.accion}")
+        for numero, accion in enumerate(pedido.acciones, 1):
+            print(f"      {numero}. {accion}")
         print(f"    Escribí la contraseña para autorizarlo ({pedido.intentos_restantes} intentos),")
         print("    o dejalo vacío para cancelar.")
         return pedir_secreto("    Contraseña: ")
+
+    def _elegir(self, pedido: PedidoConfirmacion) -> str | None:
+        """De a cuántas autorizar: se teclea el número de la opción (no es la
+        contraseña; ésa se pide después)."""
+        cantidad = len(pedido.acciones)
+        print(f"\n  ⚠ Las siguientes {cantidad} tareas necesitan autorización escrita:")
+        for numero, accion in enumerate(pedido.acciones, 1):
+            print(f"      {numero}. {accion}")
+        for numero, tamanio in enumerate(pedido.elegir, 1):
+            texto = (
+                "una por una" if tamanio == 1
+                else "todas juntas" if tamanio >= cantidad
+                else f"de a {tamanio}"
+            )  # fmt: skip
+            print(f"    {numero}) Autorizar {texto}")
+        try:
+            eleccion = input("    Opción (vacío para cancelar): ").strip()
+        except EOFError:
+            return None
+        if eleccion.isascii() and eleccion.isdigit() and 1 <= int(eleccion) <= len(pedido.elegir):
+            return str(pedido.elegir[int(eleccion) - 1])
+        return None
 
 
 class OyenteDeConsola:

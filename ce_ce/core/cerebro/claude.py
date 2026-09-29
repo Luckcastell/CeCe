@@ -429,6 +429,7 @@ class AgenteConClaude:
                 oyente.al_escribir(listo)
 
         hizo_algo = False
+        pedidas = _LlamadasDelMensaje()
         self._en_turno = True
         try:
             self._mandar(self._armar_pedido(texto))
@@ -458,6 +459,11 @@ class AgenteConClaude:
                     dato.respuesta.put(resultado)
                     turno.append(Mensaje("tool", resultado, herramienta=dato.nombre))
                     continue
+                if (juntas := pedidas.ver(dato)) is not None:
+                    # Varias acciones con contraseña en un mismo mensaje: se
+                    # elige de a cuántas autorizarlas antes de que lleguen.
+                    self._local.preparar_lote(juntas, pedido=texto)
+                    continue
                 fragmento = self._leer_evento(dato, hizo_algo)
                 if fragmento is None:
                     mostrar(voseador.terminar())
@@ -477,6 +483,7 @@ class AgenteConClaude:
             raise
         finally:
             self._en_turno = False
+            self._local.soltar_lote()
             if hizo_algo or turno[-1].rol == "assistant":
                 self._local.anotar(turno)
                 memoria = self._local.memoria()
@@ -638,6 +645,49 @@ def comando(ruta: str, modelo: str, config_mcp: Path) -> list[str]:
         "--no-session-persistence",
         "--system-prompt", PROMPT_PARA_CLAUDE,
     ]  # fmt: skip
+
+
+class _LlamadasDelMensaje:
+    """Arma las llamadas a herramientas de Cece de un mensaje de Claude con los
+    pedazos que llegan (`stream_event`): cuando el mensaje termina, y antes de
+    que Claude Code las pida por MCP, se sabe cuáles son todas."""
+
+    PREFIJO = "mcp__cece__"
+
+    def __init__(self) -> None:
+        self._en_curso: dict[int, tuple[str, list[str]]] = {}
+
+    def ver(self, evento: dict[str, Any]) -> list[LlamadaHerramienta] | None:
+        """Las llamadas del mensaje que acaba de terminar, si eran varias; si
+        no, None (el evento sigue su camino)."""
+        if evento.get("type") != "stream_event":
+            return None
+        suceso = evento.get("event") or {}
+        tipo = suceso.get("type")
+        if tipo == "message_start":
+            self._en_curso = {}
+        elif tipo == "content_block_start":
+            bloque = suceso.get("content_block") or {}
+            nombre = str(bloque.get("name") or "")
+            if bloque.get("type") == "tool_use" and nombre.startswith(self.PREFIJO):
+                self._en_curso[int(suceso.get("index") or 0)] = (nombre[len(self.PREFIJO) :], [])
+        elif tipo == "content_block_delta":
+            delta = suceso.get("delta") or {}
+            if delta.get("type") == "input_json_delta" and suceso.get("index") in self._en_curso:
+                self._en_curso[suceso["index"]][1].append(str(delta.get("partial_json") or ""))
+        elif tipo == "message_stop":
+            llamadas = []
+            for _indice, (nombre, pedazos) in sorted(self._en_curso.items()):
+                try:
+                    argumentos = json.loads("".join(pedazos) or "{}")
+                except ValueError:
+                    continue
+                if isinstance(argumentos, dict):
+                    llamadas.append(LlamadaHerramienta(nombre, argumentos))
+            self._en_curso = {}
+            if len(llamadas) > 1:
+                return llamadas
+        return None
 
 
 def contexto_de(mensajes: list[Mensaje]) -> str:

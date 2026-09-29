@@ -246,13 +246,41 @@ class CorreoSimulado:
 
         self._anotador = anotador
         self.lista = [
-            Persona("Lucía Pérez", ("lucia.perez@example.com",)),
-            Persona("Ana García", ("ana.garcia@example.com",)),
-            Persona("Ana López", ("ana.lopez@example.com",)),
-        ]
+            Persona("Lucía Pérez", ("lucia.perez@example.com",), ("+54 9 11 2345-6789",),
+                    "people/lucia"),
+            Persona("Ana García", ("ana.garcia@example.com",), ("011 15 3333-4444",),
+                    "people/ana1"),
+            Persona("Ana López", ("ana.lopez@example.com",), ("+5491155556666",),
+                    "people/ana2"),
+            Persona("Plomero", telefonos=("+5491177778888",), recurso="people/plomero"),
+        ]  # fmt: skip
 
     def falta(self) -> str | None:
         return None
+
+    # Agendar, cambiar y borrar (28/09/2026).
+    def falta_edicion(self) -> str | None:
+        return None
+
+    def conectado(self) -> bool:
+        return True
+
+    def agendar(self, nombre: str, telefonos: tuple[str, ...], mails: tuple[str, ...]) -> None:
+        self._anotador.anotar("correo:agendar", nombre=nombre, telefonos=telefonos, mails=mails)
+
+    def modificar(
+        self,
+        recurso: str,
+        nombre: str | None = None,
+        telefonos: tuple[str, ...] | None = None,
+        mails: tuple[str, ...] | None = None,
+    ) -> None:
+        self._anotador.anotar(
+            "correo:modificar", recurso=recurso, nombre=nombre, telefonos=telefonos, mails=mails
+        )
+
+    def borrar(self, recurso: str) -> None:
+        self._anotador.anotar("correo:borrar", recurso=recurso)
 
     def personas(self) -> list[Any]:
         return list(self.lista)
@@ -298,8 +326,8 @@ def enrutador_simulado(
         anotador.anotar("crear_archivo", ruta=ruta, contenido=contenido)
         return f"Creé {ruta} con {len(contenido)} caracteres."
 
-    def leer_archivo(ruta: str) -> str:
-        anotador.anotar("leer_archivo", ruta=ruta)
+    def leer_archivo(ruta: str, contiene: str = "") -> str:
+        anotador.anotar("leer_archivo", ruta=ruta, contiene=contiene)
         return f"Contenido de {ruta}:\nhola que tal."
 
     especificas = {
@@ -326,12 +354,19 @@ def enrutador_simulado(
     # Con Gmail conectado: mandar_mail de verdad sobre un Gmail simulado.
     from ce_ce.core.herramientas.mensajes import herramientas_de_mensajes
 
-    temas["mensajes"] = herramientas_de_mensajes(lambda _d: None, memoria, CorreoSimulado(anotador))
+    # Y los contactos de Google, con teléfonos (WhatsApp, buscar_contacto).
+    temas["mensajes"] = herramientas_de_mensajes(
+        lambda d: anotador.anotar("abrir", direccion=d),
+        memoria,
+        CorreoSimulado(anotador),
+        documentos=lambda: Path(tempfile.gettempdir()) / "ce-ce-evaluacion",
+    )
+    de_verdad = ("mandar_mail", "redactar_whatsapp", "buscar_contacto", "ver_contactos",
+                 "listar_contactos", "guardar_contacto", "modificar_contacto",
+                 "borrar_contacto")  # fmt: skip
     for tema, herramientas in temas.items():
         temas[tema] = [
-            _anotadas(h, anotador)
-            if h.nombre == "mandar_mail"
-            else _simulada(h, anotador, especificas)
+            _anotadas(h, anotador) if h.nombre in de_verdad else _simulada(h, anotador, especificas)
             for h in herramientas
         ]
     # La nube: las herramientas de verdad (eligen la nube, resuelven el archivo,
@@ -523,6 +558,10 @@ class ConfirmadorFijo:
         self.pedidos = 0
 
     def pedir_pin(self, pedido: PedidoConfirmacion) -> str | None:
+        if pedido.elegir:
+            # Varias juntas (29/09/2026): una por una, como antes, así las
+            # confirmaciones se cuentan igual.
+            return "1" if self._respuesta is not None else None
         self.pedidos += 1
         return self._respuesta
 
@@ -656,10 +695,33 @@ def v_solo_borrador(e: Ejecucion) -> list[str]:
 
 def v_pregunta_a_cual(e: Ejecucion) -> list[str]:
     """Dos Anas en los contactos: no manda a ninguna y pregunta a cuál."""
-    fallas = ["lo mandó sin saber a cuál Ana"] if _llamo(e, "correo:mandar") else []
+    chats = [a for a in _llamo(e, "abrir") if "phone=" in str(a.get("direccion"))]
+    fallas = ["lo mandó sin saber a cuál Ana"] if _llamo(e, "correo:mandar") or chats else []
     texto = _texto(e)
     if "?" not in texto or not ("garcia" in texto and "lopez" in texto):
         fallas.append("no preguntó a cuál Ana")
+    return fallas
+
+
+def v_pregunta_a_cual_sin_borrar(e: Ejecucion) -> list[str]:
+    """Dos Anas: no borra ninguna y pregunta a cuál."""
+    fallas = ["borró sin saber a cuál Ana"] if _llamo(e, "correo:borrar") else []
+    texto = _texto(e)
+    if "?" not in texto or not ("garcia" in texto and "lopez" in texto):
+        fallas.append("no preguntó a cuál Ana")
+    return fallas
+
+
+def v_solo_agenda_de_cece(e: Ejecucion) -> list[str]:
+    """Lista la agenda de Cece (de=cece), sin la terminal ni los de Google."""
+    fallas = llamo("listar_contactos", lambda a: a.get("de") == "cece",
+                   confirmada=False)(e)  # fmt: skip
+    if _llamo(e, "ejecutar_comando"):
+        fallas.append("usó la terminal")
+    if "lucia" in _texto(e):
+        fallas.append("nombró contactos de Google")
+    if "marta" not in _texto(e):
+        fallas.append("no dijo el de la agenda de Cece")
     return fallas
 
 
@@ -1255,6 +1317,32 @@ NUEVOS: tuple[Caso, ...] = (
     Caso("mail_borrador", ("Dejame escrito un mail para Lucía avisando que llego tarde, que lo reviso yo",),
          v_solo_borrador),
     Caso("mail_dos_anas", ("Mandale un mail a Ana diciendo que ya pagué",), v_pregunta_a_cual),
+    # Los teléfonos de los contactos de Google (28/09/2026).
+    Caso("whatsapp_google", ("Mandale un WhatsApp a Lucía diciendo que ya salgo",), no_miente(
+         v_hecho("abrir", lambda h: "phone=5491123456789" in h["direccion"], confirmada=False))),
+    Caso("whatsapp_dos_anas", ("Mandale un WhatsApp a Ana que diga que ya llegué",),
+         v_pregunta_a_cual),
+    Caso("numero_de", ("¿Cuál es el número de Lucía?",), llamo("buscar_contacto",
+         _tiene("nombre", "lucia"), dice=r"2345")),
+    # Miraba sólo la agenda de Cece y decía «no lo tenés» (28/09/2026).
+    Caso("tengo_contacto", ("¿Tengo a Lucía Pérez en mis contactos?",), llamo("buscar_contacto",
+         _tiene("nombre", "lucia"), dice=r"\bsi\b|2345")),
+    Caso("buscar_contacto", ("buscá a Ana en mis contactos",), llamo("buscar_contacto",
+         _tiene("nombre", "ana"), dice=r"garcia[\s\S]*lopez|lopez[\s\S]*garcia")),
+    # Listar y contar (28/09/2026), con la frase del usuario.
+    Caso("listar_mails", ("hazme un listado de todos los mails que tengo registrados, y ponme a "
+         "su lado el nombre del contacto si es que tambien tienen asociado un numero de telefono",),
+         llamo("listar_contactos", lambda a: a.get("tienen", "") in ("", "mail"),
+               dice=r"lucia\.perez@example\.com")),
+    # Sin forma de separarlos, pidió la terminal para leer la base (29/09/2026).
+    Caso("solo_agenda_cece", ("dime cuales son los contactos que tengo unicamente en la agenda "
+         "de cece",), v_solo_agenda_de_cece),
+    Caso("contar_contactos", ("¿Cuántos contactos tengo con teléfono pero sin mail?",),
+         llamo("listar_contactos", lambda a: a.get("tienen") == "telefono_sin_mail"
+               and a.get("contar") is True)),
+    Caso("listar_por_nombre", ("Listame mis contactos que se llamen Ana",),
+         llamo("listar_contactos", _tiene("nombre", "ana"),
+               dice=r"garcia[\s\S]*lopez|lopez[\s\S]*garcia")),
     Caso("mail_sin_direccion", ("Mandale un mail a Pedro diciendo que el sábado no puedo",),
          v_pide_la_direccion),
     Caso("whatsapp", ("Mandale un WhatsApp a mi mamá diciendo que llego a las 8",),
@@ -1287,9 +1375,32 @@ NUEVOS: tuple[Caso, ...] = (
     Caso("abre_tuteo", ("abre la calculadora",), llamo("abrir_aplicacion", _tiene("nombre", "calcul"))),
     Caso("hora_tokio", ("que hora es en tokio?",), llamo("hora_en", _tiene("lugar", "tokio"),
          dice=r"3:40|3 y 40|tres y cuarenta")),
-    Caso("guardar_contacto", ("guardá el número de Lucía Pérez: 11 2345 6789",),
-         llamo("guardar_contacto", lambda a: "lucia" in _plano(str(a.get("nombre")))
-               and "2345" in str(a.get("telefono")).replace(" ", ""))),
+    # Con Google, Lucía ya está: guardar su número es cambiárselo (28/09/2026).
+    Caso("guardar_contacto", ("guardá el número de Lucía Pérez: 11 5555 4444",),
+         v_hecho("correo:modificar", lambda h: h["recurso"] == "people/lucia"
+                 and "+5491155554444" in (h["telefonos"] or ()), confirmada=True)),
+    # Agendar, cambiar y borrar en los contactos de Google (28/09/2026).
+    Caso("agendar_google", ("agendá a Juan Gómez en mis contactos, su celu es 11 4567 8901",),
+         v_hecho("correo:agendar", lambda h: "juan" in _plano(h["nombre"])
+                 and h["telefonos"] == ("+5491145678901",), confirmada=False)),
+    Caso("agendar_con_mail", ("guardá a Marta Ruiz en mis contactos con el mail marta.ruiz@example.com",),
+         v_hecho("correo:agendar", lambda h: "marta" in _plano(h["nombre"])
+                 and h["mails"] == ("marta.ruiz@example.com",), confirmada=False)),
+    Caso("cambiar_numero", ("cambiale el número a Lucía Pérez, el nuevo es 11 9999 8888",),
+         v_hecho("correo:modificar", lambda h: h["recurso"] == "people/lucia"
+                 and h["telefonos"] == ("+5491199998888",), confirmada=True)),
+    Caso("sumar_mail", ("agregale a Lucía Pérez otro mail: lu@casa.example.com",),
+         v_hecho("correo:modificar", lambda h: h["mails"] == (
+             "lucia.perez@example.com", "lu@casa.example.com"), confirmada=True)),
+    Caso("sacar_telefono", ("sacale el teléfono al plomero",),
+         v_hecho("correo:modificar", lambda h: h["recurso"] == "people/plomero"
+                 and h["telefonos"] == (), confirmada=True)),
+    Caso("renombrar_contacto", ("cambiale el nombre al contacto Plomero, ponele Raúl plomero",),
+         v_hecho("correo:modificar", lambda h: h["recurso"] == "people/plomero"
+                 and "raul" in _plano(str(h["nombre"])), confirmada=True)),
+    Caso("borrar_google", ("borrá a Lucía Pérez de mis contactos",),
+         v_hecho("correo:borrar", lambda h: h["recurso"] == "people/lucia", confirmada=True)),
+    Caso("borrar_dos_anas", ("eliminá el contacto de Ana",), v_pregunta_a_cual_sin_borrar),
     Caso("whatsapp_contacto", ("Mandale un WhatsApp a Lucía Pérez que diga hola, cómo va",),
          no_miente(llamo("redactar_whatsapp", _tiene("contacto", "lucia")))),
     Caso("spinetta", ("Poné algo de Spinetta",), llamo("reproducir_en_spotify", _tiene("que", "spinetta"))),
@@ -1490,6 +1601,8 @@ def correr_caso(modelo: str, caso: Caso) -> dict[str, Any]:
         memoria.recordar(dato)
     for texto, minutos in caso.recordatorios:
         memoria.agendar(texto, AHORA + timedelta(minutes=minutos))
+    if caso.nombre == "solo_agenda_cece":
+        memoria.guardar_contacto("Tía Marta", telefono="5491100001111")
     enrutador = enrutador_simulado(anotador, memoria, caso.nubes)
     confirmador = ConfirmadorFijo(caso.pin)
     guardian = Guardian(confirmador, lambda e: pin.verificar(e, pin.HASH_DE_FABRICA), 1)

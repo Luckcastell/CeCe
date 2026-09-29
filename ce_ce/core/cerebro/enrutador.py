@@ -39,7 +39,7 @@ PALABRAS: dict[str, str] = {
     "archivos": r"archivo|carpeta|documento|foto|imagen|pdf|descargas|escritorio|papelera"
     r"|\bcopia|\bmove|\bmueve|renombr|restaur|donde (esta|quedo|guarde)",
     "mensajes": r"\b(g|e)?mail\b|correo|whats ?app|wasap|mensaje (a|para)|mandale|escribile"
-    r"|contacto|agenda|numero de|telefono de",
+    r"|contacto|agenda|telefono|\bcelu(lar)?\b|\bnumero (a|al|de|del|nuevo)\b",
     "navegador": r"pagina|\bweb\b|sitio|\blink\b|\burl\b|claude|youtube|navegador|\.com\b|\.ar\b",
     "sonido": r"volumen|silenci|\bmute|sonido|mas fuerte|mas bajo|no se escucha",
     "pantalla": r"brillo|pantalla|modo (oscuro|claro|noche)|tema (oscuro|claro|del sistema)"

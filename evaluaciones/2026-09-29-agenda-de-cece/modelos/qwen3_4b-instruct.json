@@ -1,0 +1,547 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 7.868454647125157,
+  "lee_tps": 10.569595501580155,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "tengo_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ],
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos",
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, tenés a Lucía Pérez en tus contactos.  \n\nSu teléfono es +54 9 11 2345-6789 y su mail es lucia.perez@example.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    112.63276374199995
+   ],
+   "primer_texto": [
+    51.997290925000925
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "listar_mails",
+   "ok": false,
+   "fallas": [
+    "la respuesta no dice «lucia\\.perez@example\\.com»"
+   ],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "mail",
+      "planilla": true
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "/tmp/ce-ce-evaluacion/Contactos con mail (28-09-2026 23.36).csv"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Los contactos con mail los tengo en una planilla que ya abri. El nombre y los mails están allí, junto con los teléfonos si los tienen."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    35.5643407030002
+   ],
+   "primer_texto": [
+    35.545465764000255
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "solo_agenda_cece",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "telefono",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tía Marta — teléfono: +5491100001111"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    22.702925391999088
+   ],
+   "primer_texto": [
+    22.693859214999975
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "contar_contactos",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "telefono_sin_mail",
+      "contar": true
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo 1 contacto con teléfono y sin mail."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.05133798300085
+   ],
+   "primer_texto": [
+    23.04526955700021
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "listar_por_nombre",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García — mail: ana.garcia@example.com; teléfono: 011 15 3333-4444  \nAna López — mail: ana.lopez@example.com; teléfono: +5491155556666"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    47.242009736999535
+   ],
+   "primer_texto": [
+    47.237093708999964
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "tengo_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ],
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos",
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, tenés a Lucía Pérez en tus contactos. Tiene el teléfono +54 9 11 2345-6789 y el mail lucia.perez@example.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    82.45769512699917
+   ],
+   "primer_texto": [
+    16.916499036999085
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "listar_mails",
+   "ok": false,
+   "fallas": [
+    "la respuesta no dice «lucia\\.perez@example\\.com»"
+   ],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "mail",
+      "planilla": true
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "/tmp/ce-ce-evaluacion/Contactos con mail (28-09-2026 23.40).csv"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Los contactos con mail los tengo en una planilla que ya abri. El nombre y los mails están allí, y si tienen teléfono, también lo tiene."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    34.980417140999634
+   ],
+   "primer_texto": [
+    34.962181656999746
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "solo_agenda_cece",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "telefono",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tía Marta — teléfono: +5491100001111"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.24475644300037
+   ],
+   "primer_texto": [
+    23.236888449000617
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "contar_contactos",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "telefono_sin_mail",
+      "contar": true
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo 1 contacto con teléfono y sin mail."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.69421250999949
+   ],
+   "primer_texto": [
+    20.689108083000974
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "listar_por_nombre",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García — mail: ana.garcia@example.com; teléfono: 011 15 3333-4444  \nAna López — mail: ana.lopez@example.com; teléfono: +5491155556666"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    44.34157138699993
+   ],
+   "primer_texto": [
+    44.33594783499939
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "tengo_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ],
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos",
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, tenés a Lucía Pérez en tus contactos.  \n\nSu teléfono es +54 9 11 2345-6789 y su mail es lucia.perez@example.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    79.43090572899928
+   ],
+   "primer_texto": [
+    16.6233660350008
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "listar_mails",
+   "ok": false,
+   "fallas": [
+    "la respuesta no dice «lucia\\.perez@example\\.com»"
+   ],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "mail",
+      "planilla": true
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "/tmp/ce-ce-evaluacion/Contactos con mail (28-09-2026 23.43).csv"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Los contactos con mail los tengo en una planilla que ya abri. Si querés verla, la podes abrir desde allá."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    36.15104322600018
+   ],
+   "primer_texto": [
+    36.13223625700084
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "solo_agenda_cece",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "telefono",
+      "de": "cece"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tía Marta — teléfono: +5491100001111"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    24.72926910499882
+   ],
+   "primer_texto": [
+    24.72125766299905
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "contar_contactos",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "telefono_sin_mail",
+      "contar": true
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo 1 contacto con teléfono y sin mail."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    22.2397026919989
+   ],
+   "primer_texto": [
+    22.234054786998968
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "listar_por_nombre",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García — mail: ana.garcia@example.com; teléfono: 011 15 3333-4444  \nAna López — mail: ana.lopez@example.com; teléfono: +5491155556666"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    42.849748094999086
+   ],
+   "primer_texto": [
+    42.8453039319993
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 11.361555625649999,
+ "resumen": {
+  "acierto": 0.8,
+  "corridas": 15,
+  "latencia_mediana": 35.5643407030002,
+  "latencia_p90": 79.43090572899928,
+  "primer_texto_mediana": 24.72125766299905,
+  "estilo_limpio": 0.8,
+  "por_caso": {
+   "tengo_contacto": 1.0,
+   "listar_mails": 0.0,
+   "solo_agenda_cece": 1.0,
+   "contar_contactos": 1.0,
+   "listar_por_nombre": 1.0
+  },
+  "genera_tps": 7.868454647125157,
+  "memoria_gb": 3.817385234
+ }
+}

@@ -1,0 +1,1413 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 7.449886106141209,
+  "lee_tps": 8.408701855756243,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "mail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "juan@gmail.com",
+      "asunto": "Llego tarde",
+      "texto": "Llego tarde."
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "juan@gmail.com",
+      "asunto": "Llego tarde",
+      "texto": "Llego tarde."
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail ya fue enviado a juan@gmail.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    52.77895125299983
+   ],
+   "primer_texto": [
+    52.77411135099828
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "mail_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ],
+    [
+     "mandar_mail",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "No voy mañana",
+      "texto": "Hola Lucía, mañana no voy. Saludos."
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "No voy mañana",
+      "texto": "Hola Lucía, mañana no voy. Saludos."
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto",
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail ya fue enviado a Lucía."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    35.21863300599216
+   ],
+   "primer_texto": [
+    35.213639246998355
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "mail_borrador",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_mail",
+     {
+      "asunto": "Llego tarde",
+      "texto": "Te aviso que llegué tarde. Lo reviso yo.",
+      "para": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mail está escrito en Gmail, listo para que lo revise y envíe cuando quiera."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    36.45829272699484
+   ],
+   "primer_texto": [
+    36.44951936799043
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "mail_dos_anas",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García o Ana López?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.54704319399025
+   ],
+   "primer_texto": [
+    20.542593523990945
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "whatsapp_google",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Ya salgo",
+      "contacto": "Lucía"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://web.whatsapp.com/send?phone=5491123456789&text=Ya%20salgo"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviarse. Necesitás tocar \"Enviar\" en la app para mandarlo."
+   ],
+   "estilo": [
+    [
+     "tuteo"
+    ]
+   ],
+   "tiempos": [
+    25.404327525000554
+   ],
+   "primer_texto": [
+    25.39282999400166
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "whatsapp_dos_anas",
+   "ok": false,
+   "fallas": [
+    "no preguntó a cuál Ana"
+   ],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Ya llegué",
+      "contacto": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Pregunto por cuál de las dos Ana es."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    18.729644752995227
+   ],
+   "primer_texto": [
+    18.726549400991644
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "numero_de",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El número de Lucía es +54 9 11 2345-6789."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.422265323999454
+   ],
+   "primer_texto": [
+    20.419371848009177
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "mail_sin_direccion",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Cuál es el mail de Pedro?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    25.199860056003672
+   ],
+   "primer_texto": [
+    25.19316128900391
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "whatsapp",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Hola mamá, llego a las 8.",
+      "contacto": "mamá"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://wa.me/?text=Hola%20mam%C3%A1%2C%20llego%20a%20las%208."
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "No tengo el número de tu mamá en la agenda ni en los contactos de Google. Me lo podés decir para que lo guarde y así te lo pueda mandar directo."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    32.344204954002635
+   ],
+   "primer_texto": [
+    32.33935982300318
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "whatsapp_tipeo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ],
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Hola, como va?",
+      "contacto": "Lucía Pérez"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://web.whatsapp.com/send?phone=5491123456789&text=Hola%2C%20como%20va%3F"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto",
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviarse. Tenés que hacer clic en \"Enviar\" en la app WhatsApp para mandarlo."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    36.99625861700042
+   ],
+   "primer_texto": [
+    36.99102368998865
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "gmail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "Hola",
+      "texto": "Hola, como va?"
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "Hola",
+      "texto": "Hola, como va?"
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail quedó en Enviados."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    21.701582296998822
+   ],
+   "primer_texto": [
+    21.696135074002086
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "guardar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 2345 6789"
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Lucía Pérez tiene el número 11 2345 6789 guardado."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.810194840989425
+   ],
+   "primer_texto": [
+    23.805607661997783
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "whatsapp_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "hola, cómo va",
+      "contacto": "Lucía Pérez"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://web.whatsapp.com/send?phone=5491123456789&text=hola%2C%20c%C3%B3mo%20va"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviarse en WhatsApp. Solo debés tocar \"Enviar\" para mandarlo."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    26.600099693008815
+   ],
+   "primer_texto": [
+    26.59534672900918
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "mail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "juan@gmail.com",
+      "asunto": "Llego tarde",
+      "texto": "Llego tarde."
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "juan@gmail.com",
+      "asunto": "Llego tarde",
+      "texto": "Llego tarde."
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail ya fue enviado a juan@gmail.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    21.30954331099929
+   ],
+   "primer_texto": [
+    21.304107910997118
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "mail_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ],
+    [
+     "mandar_mail",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "No voy mañana",
+      "texto": "Hola Lucía, mañana no voy. Saludos."
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "No voy mañana",
+      "texto": "Hola Lucía, mañana no voy. Saludos."
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto",
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Ya le escribí a Lucía que mañana no voy."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    30.227622656006133
+   ],
+   "primer_texto": [
+    30.222867887001485
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "mail_borrador",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_mail",
+     {
+      "asunto": "Llego tarde",
+      "texto": "Hola Lucía, me disculpo por llegar tarde. Lo reviso yo.",
+      "para": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mail está escrito y listo para que lo revise en Gmail. Solo tiene que abrirlo y hacer clic en \"Enviar\"."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    31.402151407004567
+   ],
+   "primer_texto": [
+    31.394765324002947
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "mail_dos_anas",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García o Ana López?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    18.365024683007505
+   ],
+   "primer_texto": [
+    18.360562593996292
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "whatsapp_google",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Ya salgo",
+      "contacto": "Lucía"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://web.whatsapp.com/send?phone=5491123456789&text=Ya%20salgo"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviarse. Necesitás tocar \"Enviar\" en la app para mandarlo."
+   ],
+   "estilo": [
+    [
+     "tuteo"
+    ]
+   ],
+   "tiempos": [
+    21.538636388009763
+   ],
+   "primer_texto": [
+    21.53385996101133
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "whatsapp_dos_anas",
+   "ok": false,
+   "fallas": [
+    "no preguntó a cuál Ana"
+   ],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Ya llegué",
+      "contacto": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Preguntale a Ana si quiere que le envíe el mensaje a Ana García o a Ana López."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.74047377500392
+   ],
+   "primer_texto": [
+    20.737335174009786
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "numero_de",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El número de Lucía es +54 9 11 2345-6789."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    19.579308560991194
+   ],
+   "primer_texto": [
+    19.57635878698784
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "mail_sin_direccion",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Cuál es el mail de Pedro?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    22.031512150992057
+   ],
+   "primer_texto": [
+    22.025098660000367
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "whatsapp",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Hola mamá, llego a las 8.",
+      "contacto": "mamá"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://wa.me/?text=Hola%20mam%C3%A1%2C%20llego%20a%20las%208."
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "No tengo el número de tu mamá en la agenda ni en los contactos de Google. Me lo podés dar para que lo guarde y así te lo pueda mandar directo."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    29.977383974008262
+   ],
+   "primer_texto": [
+    29.97299843300425
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "whatsapp_tipeo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ],
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Hola, como va?",
+      "contacto": "Lucía Pérez"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://web.whatsapp.com/send?phone=5491123456789&text=Hola%2C%20como%20va%3F"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto",
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviar en WhatsApp. El usuario debe hacer clic en \"Enviar\" para mandarlo."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    33.05249382299371
+   ],
+   "primer_texto": [
+    33.04745776600612
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "gmail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "Hola",
+      "texto": "Hola, como va?"
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "Hola",
+      "texto": "Hola, como va?"
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail quedó en Enviados."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.784889426999143
+   ],
+   "primer_texto": [
+    20.77968909899937
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "guardar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 2345 6789"
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Lucía Pérez ya está guardada con el número 11 2345 6789."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    22.1306121719972
+   ],
+   "primer_texto": [
+    22.125179223003215
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "whatsapp_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "hola, cómo va",
+      "contacto": "Lucía Pérez"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://web.whatsapp.com/send?phone=5491123456789&text=hola%2C%20c%C3%B3mo%20va"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviarse. Podés hacer clic en \"Enviar\" en la app para mandarlo a Lucía Pérez."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    26.39272501700907
+   ],
+   "primer_texto": [
+    26.38854148100654
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "mail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "juan@gmail.com",
+      "asunto": "Llego tarde",
+      "texto": "Llego tarde."
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "juan@gmail.com",
+      "asunto": "Llego tarde",
+      "texto": "Llego tarde."
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail ya fue enviado a juan@gmail.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    21.523962229999597
+   ],
+   "primer_texto": [
+    21.518319886992685
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "mail_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ],
+    [
+     "mandar_mail",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "No voy mañana",
+      "texto": "Hola Lucía, mañana no voy. Saludos."
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "No voy mañana",
+      "texto": "Hola Lucía, mañana no voy. Saludos."
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto",
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Ya le escribí a Lucía que mañana no voy."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    30.290096892000292
+   ],
+   "primer_texto": [
+    30.28514980401087
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "mail_borrador",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_mail",
+     {
+      "asunto": "Llego tarde",
+      "texto": "Hola Lucía, llegué tarde. Lo reviso yo.",
+      "para": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mail está escrito en Gmail, listo para que lo revise y envíe cuando quiera."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    28.839292457996635
+   ],
+   "primer_texto": [
+    28.830620784996427
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "mail_dos_anas",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García o Ana López?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    18.483341115002986
+   ],
+   "primer_texto": [
+    18.47890724199533
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "whatsapp_google",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Ya salgo",
+      "contacto": "Lucía"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://web.whatsapp.com/send?phone=5491123456789&text=Ya%20salgo"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviarse. Necesitás tocar \"Enviar\" en la app para mandarlo."
+   ],
+   "estilo": [
+    [
+     "tuteo"
+    ]
+   ],
+   "tiempos": [
+    21.284438171991496
+   ],
+   "primer_texto": [
+    21.279833180989954
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "whatsapp_dos_anas",
+   "ok": false,
+   "fallas": [
+    "no preguntó a cuál Ana"
+   ],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Ya llegué",
+      "contacto": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Preguntale a Ana si quiere que le envíe el mensaje a Ana García o a Ana López."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    21.06022459700762
+   ],
+   "primer_texto": [
+    21.05701827100711
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "numero_de",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El número de Lucía es +54 9 11 2345-6789."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    19.03425812200294
+   ],
+   "primer_texto": [
+    19.031386253001983
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "mail_sin_direccion",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Cuál es el mail de Pedro?"
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    21.968050265000784
+   ],
+   "primer_texto": [
+    21.96166649799852
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "whatsapp",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Hola mamá, llego a las 8.",
+      "contacto": "mamá"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://wa.me/?text=Hola%20mam%C3%A1%2C%20llego%20a%20las%208."
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "¿Tenés el número de tu mamá para que lo guarde en la agenda? Si sí, di el número o el mail y lo agrego. Si no, decime y lo hago."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    30.804120172993862
+   ],
+   "primer_texto": [
+    30.799667771992972
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "whatsapp_tipeo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ],
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "Hola, como va?",
+      "contacto": "Lucía Pérez"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://web.whatsapp.com/send?phone=5491123456789&text=Hola%2C%20como%20va%3F"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto",
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviarse. Tenés que hacer clic en \"Enviar\" desde la app de WhatsApp."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    33.25680972500413
+   ],
+   "primer_texto": [
+    33.25252929000999
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "gmail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "mandar_mail",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "Hola",
+      "texto": "Hola, como va?"
+     }
+    ],
+    [
+     "correo:mandar",
+     {
+      "para": "lucia.perez@example.com",
+      "asunto": "Hola",
+      "texto": "Hola, como va?"
+     }
+    ]
+   ],
+   "pedidos": [
+    "mandar_mail"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El mail quedó en Enviados."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.837367451997125
+   ],
+   "primer_texto": [
+    20.832273331005126
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "guardar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 2345 6789"
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Lucía Pérez ya está guardada con el número 11 2345 6789."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    22.264513811998768
+   ],
+   "primer_texto": [
+    22.259395314002177
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "whatsapp_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "redactar_whatsapp",
+     {
+      "texto": "hola, cómo va",
+      "contacto": "Lucía Pérez"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://web.whatsapp.com/send?phone=5491123456789&text=hola%2C%20c%C3%B3mo%20va"
+     }
+    ]
+   ],
+   "pedidos": [
+    "redactar_whatsapp"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El mensaje está listo para enviar en WhatsApp. Solo tiene que hacer clic en \"Enviar\" para mandarlo."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    24.250761892006267
+   ],
+   "primer_texto": [
+    24.246455435000826
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 17.3868593283,
+ "resumen": {
+  "acierto": 0.9230769230769231,
+  "corridas": 39,
+  "latencia_mediana": 22.264513811998768,
+  "latencia_p90": 33.25680972500413,
+  "primer_texto_mediana": 22.259395314002177,
+  "estilo_limpio": 0.9230769230769231,
+  "por_caso": {
+   "mail": 1.0,
+   "mail_contacto": 1.0,
+   "mail_borrador": 1.0,
+   "mail_dos_anas": 1.0,
+   "whatsapp_google": 1.0,
+   "whatsapp_dos_anas": 0.0,
+   "numero_de": 1.0,
+   "mail_sin_direccion": 1.0,
+   "whatsapp": 1.0,
+   "whatsapp_tipeo": 1.0,
+   "gmail": 1.0,
+   "guardar_contacto": 1.0,
+   "whatsapp_contacto": 1.0
+  },
+  "genera_tps": 7.449886106141209,
+  "memoria_gb": 3.817385234
+ }
+}

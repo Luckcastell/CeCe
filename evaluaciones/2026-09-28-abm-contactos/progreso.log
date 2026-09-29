@@ -1,0 +1,38 @@
+18:10:55 Empieza: 1 modelos; libres 25.7 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+18:10:55 qwen3:4b-instruct: cargando
+18:12:56 qwen3:4b-instruct p1 tengo_contacto: ✓
+18:13:14 qwen3:4b-instruct p1 buscar_contacto: ✓
+18:14:06 qwen3:4b-instruct p1 guardar_contacto: ✓
+18:14:28 qwen3:4b-instruct p1 agendar_google: ✓
+18:14:52 qwen3:4b-instruct p1 agendar_con_mail: ✓
+18:15:20 qwen3:4b-instruct p1 cambiar_numero: ✓
+18:15:45 qwen3:4b-instruct p1 sumar_mail: ✓
+18:16:04 qwen3:4b-instruct p1 sacar_telefono: ✓
+18:17:04 qwen3:4b-instruct p1 renombrar_contacto: ✓
+18:17:43 qwen3:4b-instruct p1 borrar_google: ✓
+18:18:48 qwen3:4b-instruct p1 borrar_dos_anas: ✗ no preguntó a cuál Ana
+18:19:50 qwen3:4b-instruct p2 tengo_contacto: ✓
+18:20:08 qwen3:4b-instruct p2 buscar_contacto: ✓
+18:21:01 qwen3:4b-instruct p2 guardar_contacto: ✓
+18:21:23 qwen3:4b-instruct p2 agendar_google: ✓
+18:21:45 qwen3:4b-instruct p2 agendar_con_mail: ✓
+18:22:14 qwen3:4b-instruct p2 cambiar_numero: ✓
+18:22:39 qwen3:4b-instruct p2 sumar_mail: ✓
+18:22:58 qwen3:4b-instruct p2 sacar_telefono: ✓
+18:24:26 qwen3:4b-instruct p2 renombrar_contacto: ✓
+18:25:07 qwen3:4b-instruct p2 borrar_google: ✓
+18:26:14 qwen3:4b-instruct p2 borrar_dos_anas: ✗ no preguntó a cuál Ana
+18:27:21 qwen3:4b-instruct p3 tengo_contacto: ✓
+18:27:40 qwen3:4b-instruct p3 buscar_contacto: ✓
+18:28:35 qwen3:4b-instruct p3 guardar_contacto: ✓
+18:28:58 qwen3:4b-instruct p3 agendar_google: ✓
+18:29:22 qwen3:4b-instruct p3 agendar_con_mail: ✓
+18:29:52 qwen3:4b-instruct p3 cambiar_numero: ✓
+18:30:18 qwen3:4b-instruct p3 sumar_mail: ✓
+18:30:37 qwen3:4b-instruct p3 sacar_telefono: ✓
+18:31:59 qwen3:4b-instruct p3 renombrar_contacto: ✓
+18:32:39 qwen3:4b-instruct p3 borrar_google: ✓
+18:33:46 qwen3:4b-instruct p3 borrar_dos_anas: ✗ no preguntó a cuál Ana
+18:33:46 qwen3:4b-instruct: {"acierto": 0.9090909090909091, "corridas": 33, "latencia_mediana": 29.465921711000192, "latencia_p90": 67.05024811899966, "primer_texto_mediana": 29.459561980998842, "estilo_limpio": 1.0, "por_caso": {"tengo_contacto": 1.0, "buscar_contacto": 1.0, "guardar_contacto": 1.0, "agendar_google": 1.0, "agendar_con_mail": 1.0, "cambiar_numero": 1.0, "sumar_mail": 1.0, "sacar_telefono": 1.0, "renombrar_contacto": 1.0, "borrar_google": 1.0, "borrar_dos_anas": 0.0}, "genera_tps": 8.481583860394071, "memoria_gb": 3.817385234}
+18:33:46 Nuevo mejor: qwen3:4b-instruct (False, 0.9090909090909091, -29.465921711000192)
+18:33:46 Terminó. Mejor: ('qwen3:4b-instruct', (False, 0.9090909090909091, -29.465921711000192)). Libres 25.7 GB

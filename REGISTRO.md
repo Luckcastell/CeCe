@@ -1128,3 +1128,164 @@ con mail (1,2 s, guardados y otros); un mail de prueba a la propia cuenta,
 mandado en 0,7 s, con la frase de la contraseña a la vista. Por nombre
 completo, 120 de 124 dan uno solo (los otros 4 tienen el mismo nombre con
 mails distintos: pregunta); por el de pila solo, 114 uno y 10 preguntan.
+
+### 28/09: los teléfonos de los contactos de Google
+
+Pedido del usuario: la «Contacts API» para los teléfonos. Es la misma People
+API que ya se usaba para los mails (el permiso de contactos alcanza para los
+teléfonos: no hubo que reconectar). WhatsApp abre el chat de un contacto de
+Google si no está en la agenda de Cece; `buscar_contacto` («¿cuál es el
+número de Lucía?»). `normalizar_telefono` ahora entiende «011 15 2345-6789»,
+«0054 …» y el 15 después del código de área. Con varios contactos del mismo
+nombre no abre nada y pregunta, con el final de cada número. Prueba real:
+480 contactos (1,5 s), 362 con teléfono; 347 quedan como celular argentino
+(549 + 10 cifras), 2 de afuera bien, 12 números cortos, 1 sin identificar.
+Evaluación (qwen3:4b-instruct, 13 casos × 3): 36/39; las 3 fallas, «WhatsApp
+a Ana» con dos Anas: el modelo repetía «Preguntale a Ana si…» en vez de
+preguntar. Con la pregunta ya armada en el resultado (`cual_de`), 12/12 en
+los cuatro casos de contactos (`evaluaciones/2026-09-28-contactos*`).
+El usuario probó y Cece decía que no tenía contactos que sí estaban en
+Google. Reproducido con un contacto real: con Claude, 5 formas de preguntar
+dieron bien; con el modelo local, «¿Tengo a X en mis contactos?» llamaba a
+`ver_contactos`, que es sólo la agenda propia de Cece, y contestaba «no».
+Ahora `ver_contactos` dice que es sólo la agenda de Cece y cuántos hay en
+Google, su descripción manda a `buscar_contacto`, y éste se dispara también
+con «en mis contactos», «el contacto de…» y «que se llame…» (no con «guardá
+a X en mis contactos»). Con el local, las 5 formas encuentran el contacto.
+Evaluación (6 casos × 3): 18/18 (`evaluaciones/2026-09-28-contactos-3`).
+La «Contacts API» vieja de Google se dio de baja en 2022: la que la
+reemplaza es la People API, la que ya se usa.
+Prueba del usuario: «¿cuál es el número de Ro?» y «… de Gise del club de
+lectura» no encontraban a «Ro, Club de lectura» ni a «Gise, Club de
+lectura»; sólo con «club de lectura». Causa: el nombre agendado se partía
+por espacios y la coma quedaba pegada («ro,»). Ahora se compara por palabras
+(`palabras_de`, sin puntuación), en cualquier orden y sin «el», «del», «de»;
+si así no hay nadie, por comienzos de palabra («Gis» → «Gisela») o con un
+error de tipeo («Peres» → «Pérez»), y si hay varios pregunta. «Ro» encuentra
+a «Ro» y no a «Rochi» (la palabra entera gana). Con los contactos reales,
+«Ro», «Gise», «Gise del club de lectura» y «la Gise del club»: uno solo, el
+correcto.
+
+### 28/09: listar y contar los contactos
+
+Pedido del usuario: «hazme un listado de todos los mails que tengo
+registrados, y ponme a su lado el nombre del contacto si también tienen un
+número»; Cece decía que no podía. `listar_contactos` lista o cuenta todos
+(Google y la agenda de Cece), con filtros (`tienen`: mail, telefono,
+los_dos, mail_sin_telefono, telefono_sin_mail; `nombre`). Hasta 25, en la
+charla; más, o si pide una planilla, un .csv nuevo en Documentos (nunca pisa
+uno) que se abre, y al modelo le llega sólo la cantidad y la ruta (el local
+tardaría minutos en escribirlos, y no pasan por el modelo). «¿Cuántos…?» es
+contar (`ajustar`). Con Google, reemplaza a `ver_contactos` (sólo la agenda
+de Cece: con las dos, el modelo miraba ésa y decía «no lo tenés»). Con los
+contactos reales: 134 con mail, 371 con teléfono, 6 con los dos; la lista de
+mails, planilla de 134 filas. Evaluación: el local elegía bien pero decía
+sólo los teléfonos de una lista de mails (0/3): cada fila con «mail:» y
+«teléfono:», y «sin omitir ninguno», 3/3. «Contactos que se llamen…»
+disparaba también buscar_contacto y el agente insistía con él: ahora es sólo
+de listar. Al final, 9/9 (`evaluaciones/2026-09-28-listar*`). Ojo: el
+corrector de vocabulario convierte «mails» en «gmail»; los disparadores
+aceptan las dos.
+
+### 28/09: leer planillas
+
+Cece pidió la terminal (con contraseña) para leer «Contactos con mails.ods»:
+`unzip -p … content.xml | sed … | grep '@'`. `leer_archivo` ahora lee
+planillas (`core/herramientas/planillas.py`: .ods, .xlsx y .csv, sin
+dependencias: un .ods y un .xlsx son un .zip con XML), fila por fila con
+« | ». Se recortan las filas y columnas vacías del final (un .ods anota un
+millón de filas vacías «repetidas»), un XML de más de 50 MB no se lee (un
+.zip puede ser una bomba), y las fechas de un .xlsx (Excel guarda 46293 por
+el 28/09/2026) se leen con el estilo de la celda. `leer_archivo` suma
+«contiene» (como el grep: sólo las líneas con ese texto) y, si corta en 8.000
+caracteres, lo dice con cuántas líneas faltan (antes cortaba callado: el
+.ods del usuario tiene 14.572). Con el .ods real: con «@», 43 de 433 líneas.
+Con una planilla inventada: Claude usó leer_archivo con «@» y contestó bien;
+el local la leyó entera (sin la terminal) y contestó a medias.
+
+### 28/09: agendar, cambiar y borrar contactos de Google
+
+Pedido del usuario: el ABM de los contactos de Google. El permiso pasa de
+`contacts.readonly` a `contacts` (hay que tocar **Reconectar**; mientras
+tanto se siguen leyendo, y `guardar_contacto` guarda en la agenda de Cece y
+lo avisa). Con Google:
+
+- `guardar_contacto` agenda allá, **sin contraseña** (crea, no pisa: si ya
+  hay uno con ese nombre, le arma al modelo la llamada a `modificar_contacto`).
+- `modificar_contacto` (nuevo): nombre, teléfono, mail; `sumar` otro o
+  `quitar` uno (o todos los de un tipo). **Con contraseña**, con el antes y
+  el después a la vista.
+- `borrar_contacto`: de Google o de la agenda de Cece; si está en las dos,
+  pregunta de dónde (`de`). **Con contraseña**.
+
+Un teléfono o un mail nuevo tiene que estar en el pedido (como en
+`mandar_mail`). Los «otros contactos» no se tocan (la API no deja), y con dos
+del mismo nombre pregunta cuál. Lo que queda en Google conserva su tipo
+(celular, casa…). No se probó contra la cuenta real (falta reconectar).
+
+Evaluación (qwen3:4b-instruct, 11 casos × 3): lo que salió mal y se arregló:
+«sacale el teléfono al plomero» no llegaba al tema de mensajes (el
+enrutador pedía «teléfono de»); «agregale otro mail» pasaba `quitar="mail"`
+y sin la dirección (le sacaba el que tenía: ahora sólo se quita si el pedido
+dice sacar/borrar/quitar, y la dirección dicha se completa sola); un número
+ya agendado escrito de otra forma se duplicaba; y **«eliminá el contacto de
+Ana» terminaba en `mover_a_papelera` de un archivo inventado** (3 de 3): el
+agente insistía con la papelera por «eliminá». Igual que con la nube, un
+pedido del tema mensajes ya no insiste con los archivos. Al final, 30/33 y
+después 9/9 en los de borrar (`evaluaciones/2026-09-28-abm-contactos*`).
+
+### 29/09: autorizar varias acciones juntas
+
+Pedido del usuario: con muchas tareas parecidas que piden contraseña, poder
+autorizarlas una por una, de a 10 o todas juntas. Se comprobó primero que
+qwen3:4b-instruct pide todas las llamadas en un mismo mensaje («borrá
+notas1…notas5» → 5 llamadas juntas; «eliminá a Juan, Pedro, Lucía y Marta» →
+4), así que el lote se conoce antes de ejecutar nada.
+
+Con dos o más acciones con contraseña en un mensaje, una tarjeta nueva dice
+«Las siguientes N tareas necesitan autorización escrita», las lista y ofrece
+«Autorizar una por una», «Autorizar de a 10» (sólo si son más de 10),
+«Autorizar todas juntas» y Cancelar. Una por una es lo de siempre; de a 10 y
+todas piden una contraseña por grupo, con todas sus acciones en la tarjeta,
+y el grupo siguiente se pide cuando le toca. En la charla, cada acción queda
+en su renglón. Cancelar la elección no hace ninguna; cancelar un grupo, ese
+grupo. La voz avisa «Estas N tareas necesitan confirmación…» y no puede
+elegir: es un botón (en la consola, el número de la opción).
+
+Seguridad: lo autorizado vale sólo para esas llamadas exactas (nombre y
+argumentos ya ajustados, con la frase armada por el código) y sólo en ese
+turno; una opción que no se ofreció es «no». Con Claude, las llamadas de un
+mensaje se arman con los `stream_event` antes de que Claude Code las pida por
+MCP (probado con el `claude` de mentira; con el de verdad, falta). La
+evaluación sigue eligiendo «una por una». Pruebas: `tests/test_lote.py`, una
+en `test_claude.py`, y `prueba_ventana.py` (107 comprobaciones, con 12
+acciones de a 10).
+
+Retoque del usuario: con más de 4 tareas la lista se leía mal (tope fijo de
+260 px, y cada tarea ocupa dos o tres renglones). Ahora la lista mide lo que
+ocupan las primeras 10 y ése es su alto; más de 10, con barra. Con rutas
+largas (dos renglones cada una), 398 px. En el camino: GTK le daba a la lista
+menos de lo pedido (337 de 398) si sólo tenía máximo; los botones en un
+`FlowBox` se medían en una fila y ocupaban dos (la charla no bajaba hasta
+ellos: ahora una grilla de 2×2); y la vista no seguía a la tarjeta al crecer
+porque el desplazamiento se hacía mientras GTK acomodaba (ver CLAUDE.md,
+trampas). Si la ventana es tan baja que no entran 10, la lista se achica
+para que se vea la tarjeta entera con los botones. `prueba_ventana.py`: 110
+comprobaciones; en 9 corridas, una vez falló «lo que siguió llegando no la
+arrastró hacia abajo» (Page Up), que no se repitió.
+
+### 29/09: «los contactos que tengo sólo en la agenda de Cece»
+
+El usuario lo pidió y Cece propuso la terminal: `sqlite3 …/memoria.sqlite3
+".tables"` (con contraseña; además `sqlite3` no está instalado). Con Google,
+`listar_contactos` reemplaza a `ver_contactos` y juntaba las dos fuentes sin
+poder separarlas: el modelo no tenía herramienta. Ahora `listar_contactos`
+tiene `de` (cece, google o vacío), que también sale del pedido («agenda de
+Cece», «tu agenda», «sólo de Google»). Evaluación con la frase del usuario:
+6/6, sin la terminal (`evaluaciones/2026-09-29-agenda-de-cece*`).
+
+En la misma corrida, «hazme un listado de todos los mails…» cayó a 0/3: el
+modelo pasaba `planilla=true` y contestaba «los tengo en una planilla» sin
+decir ninguno. La planilla ahora sale sólo del pedido (o de que sean más de
+25). Después, 2/3: la falla restante resumió «Ana García tiene mail y
+teléfono» sin las direcciones.

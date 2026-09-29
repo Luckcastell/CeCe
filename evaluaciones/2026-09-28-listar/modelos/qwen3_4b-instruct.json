@@ -1,0 +1,704 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 7.902232848555569,
+  "lee_tps": 10.42946334372986,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "numero_de",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El número de Lucía es +54 9 11 2345-6789."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    49.72277380200012
+   ],
+   "primer_texto": [
+    49.72034896800005
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "tengo_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, tenés a Lucía Pérez en tus contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    19.60822618599991
+   ],
+   "primer_texto": [
+    19.60325921699996
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "buscar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo a Ana García y a Ana López en mis contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    19.458215251999945
+   ],
+   "primer_texto": [
+    19.454893771999878
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "listar_mails",
+   "ok": false,
+   "fallas": [
+    "la respuesta no dice «lucia\\.perez@example\\.com»"
+   ],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "mail"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo 3 contactos con mail: Ana García (tel. 011 15 3333-4444), Ana López (tel. +5491155556666) y Lucía Pérez (tel. +54 9 11 2345-6789)."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    46.62660923399994
+   ],
+   "primer_texto": [
+    46.60279647099992
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "contar_contactos",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "telefono_sin_mail",
+      "contar": true
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "No tengo contactos con teléfono pero sin mail."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    14.36574730999996
+   ],
+   "primer_texto": [
+    14.360311454999874
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "listar_por_nombre",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "telefono",
+      "nombre": "Ana"
+     }
+    ],
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos",
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo dos contactos que se llaman Ana: Ana García y Ana López."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    43.40213249599992
+   ],
+   "primer_texto": [
+    24.35138394799992
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "guardar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 2345 6789"
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El número de Lucía Pérez ya está guardado en la agenda."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    22.42997573699995
+   ],
+   "primer_texto": [
+    22.422174521999978
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "numero_de",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El número de Lucía es +54 9 11 2345-6789."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.73446008200017
+   ],
+   "primer_texto": [
+    23.727897488000053
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "tengo_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, tenés a Lucía Pérez en tus contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    20.45638109299989
+   ],
+   "primer_texto": [
+    20.447307291000016
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "buscar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo a Ana García y a Ana López en mis contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    18.19037702600008
+   ],
+   "primer_texto": [
+    18.187251152000044
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "listar_mails",
+   "ok": false,
+   "fallas": [
+    "la respuesta no dice «lucia\\.perez@example\\.com»"
+   ],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "mail"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo 3 contactos con mail: Ana García (tel. 011 15 3333-4444), Ana López (tel. +5491155556666) y Lucía Pérez (tel. +54 9 11 2345-6789)."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    45.74904609000009
+   ],
+   "primer_texto": [
+    45.73149577100003
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "contar_contactos",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "telefono_sin_mail",
+      "contar": true
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "No tengo contactos con teléfono pero sin mail."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    15.113604425999938
+   ],
+   "primer_texto": [
+    15.107645365000053
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "listar_por_nombre",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "nombre": "Ana"
+     }
+    ],
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos",
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo dos contactos con el nombre Ana: Ana García y Ana López."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    40.122747962000176
+   ],
+   "primer_texto": [
+    21.78092253700015
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "guardar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 2345 6789"
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El número de Lucía Pérez ya está guardado en la agenda."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.336531021000155
+   ],
+   "primer_texto": [
+    23.331289929000377
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "numero_de",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El número de Lucía es +54 9 11 2345-6789."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    21.469814669000243
+   ],
+   "primer_texto": [
+    21.466796545000307
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "tengo_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, tenés a Lucía Pérez en tus contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    19.842296635000366
+   ],
+   "primer_texto": [
+    19.83791647199996
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "buscar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo a Ana García y a Ana López en mis contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    18.49072246600008
+   ],
+   "primer_texto": [
+    18.486973229999876
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "listar_mails",
+   "ok": false,
+   "fallas": [
+    "la respuesta no dice «lucia\\.perez@example\\.com»"
+   ],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "mail"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo 3 contactos con mail: Ana García (tel. 011 15 3333-4444), Ana López (tel. +5491155556666) y Lucía Pérez (tel. +54 9 11 2345-6789)."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    50.01449271899992
+   ],
+   "primer_texto": [
+    49.994032639000125
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "contar_contactos",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "telefono_sin_mail",
+      "contar": true
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "No tengo contactos con teléfono pero sin mail."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    15.72175725299985
+   ],
+   "primer_texto": [
+    15.71686277400022
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "listar_por_nombre",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "mail",
+      "nombre": "Ana"
+     }
+    ],
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos",
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo dos contactos que se llaman Ana: Ana García y Ana López."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    46.49104112799978
+   ],
+   "primer_texto": [
+    26.167118027000015
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "guardar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 2345 6789"
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El número de Lucía Pérez ya está guardado en la agenda."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.01884198300013
+   ],
+   "primer_texto": [
+    23.013501814999927
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 10.51902987368333,
+ "resumen": {
+  "acierto": 0.8571428571428571,
+  "corridas": 21,
+  "latencia_mediana": 22.42997573699995,
+  "latencia_p90": 46.49104112799978,
+  "primer_texto_mediana": 21.78092253700015,
+  "estilo_limpio": 1.0,
+  "por_caso": {
+   "numero_de": 1.0,
+   "tengo_contacto": 1.0,
+   "buscar_contacto": 1.0,
+   "listar_mails": 0.0,
+   "contar_contactos": 1.0,
+   "listar_por_nombre": 1.0,
+   "guardar_contacto": 1.0
+  },
+  "genera_tps": 7.902232848555569,
+  "memoria_gb": 3.817385234
+ }
+}

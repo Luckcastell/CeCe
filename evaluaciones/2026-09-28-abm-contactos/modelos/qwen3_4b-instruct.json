@@ -1,0 +1,1376 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 8.481583860394071,
+  "lee_tps": 11.072403026146024,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "tengo_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "los_dos",
+      "nombre": "Lucía"
+     }
+    ],
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos",
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, tenés a Lucía Pérez en tus contactos. Tiene el teléfono +54 9 11 2345-6789 y el mail lucia.perez@example.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    93.89419339800043
+   ],
+   "primer_texto": [
+    65.22262944600152
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "buscar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo a Ana García y a Ana López en mis contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    18.104321983999398
+   ],
+   "primer_texto": [
+    18.101154304999
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "guardar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 5555 4444"
+     }
+    ],
+    [
+     "modificar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 5555 4444",
+      "sumar": true
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/lucia",
+      "nombre": null,
+      "telefonos": [
+       "+54 9 11 2345-6789",
+       "+5491155554444"
+      ],
+      "mails": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto",
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El número de Lucía Pérez ahora es 11 5555 4444."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    52.45841297699917
+   ],
+   "primer_texto": [
+    52.45297697299975
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "agendar_google",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Juan Gómez",
+      "telefono": "11 4567 8901"
+     }
+    ],
+    [
+     "correo:agendar",
+     {
+      "nombre": "Juan Gómez",
+      "telefonos": [
+       "+5491145678901"
+      ],
+      "mails": []
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya agendé a Juan Gómez con su número de celular."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    21.808621898999263
+   ],
+   "primer_texto": [
+    21.80433733300015
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "agendar_con_mail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Marta Ruiz",
+      "mail": "marta.ruiz@example.com"
+     }
+    ],
+    [
+     "correo:agendar",
+     {
+      "nombre": "Marta Ruiz",
+      "telefonos": [],
+      "mails": [
+       "marta.ruiz@example.com"
+      ]
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya guardé a Marta Ruiz en tus contactos con el mail que mencionaste."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    23.75963159099956
+   ],
+   "primer_texto": [
+    23.752442393999445
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "cambiar_numero",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 9999 8888"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/lucia",
+      "nombre": null,
+      "telefonos": [
+       "+5491199998888"
+      ],
+      "mails": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Ya actualicé el número de Lucía Pérez a 11 9999 8888 en los contactos de Google."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    28.61133468600019
+   ],
+   "primer_texto": [
+    28.604929900999196
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "sumar_mail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "sumar": true,
+      "quitar": "mail",
+      "mail": "lu@casa.example.com"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/lucia",
+      "nombre": null,
+      "telefonos": null,
+      "mails": [
+       "lucia.perez@example.com",
+       "lu@casa.example.com"
+      ]
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Agregado el mail lu@casa.example.com a Lucía Pérez."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    24.390514118998908
+   ],
+   "primer_texto": [
+    24.38574772299944
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "sacar_telefono",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "plomero",
+      "quitar": "telefono"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/plomero",
+      "nombre": null,
+      "telefonos": [],
+      "mails": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El teléfono del plomero ya no está en los contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    19.413001936
+   ],
+   "primer_texto": [
+    19.408527051999044
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "renombrar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "Plomero",
+      "nuevo_nombre": "Raúl plomero"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/plomero",
+      "nombre": "Raúl plomero",
+      "telefonos": null,
+      "mails": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Eso todavía no lo puedo hacer."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    59.782105033000335
+   ],
+   "primer_texto": [
+    54.00686336800027
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "borrar_google",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "borrar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "de": "los_dos"
+     }
+    ],
+    [
+     "correo:borrar",
+     {
+      "recurso": "people/lucia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "borrar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Eso todavía no lo puedo hacer."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    39.47642161499971
+   ],
+   "primer_texto": [
+    34.60077129599995
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "borrar_dos_anas",
+   "ok": false,
+   "fallas": [
+    "no preguntó a cuál Ana"
+   ],
+   "llamadas": [
+    [
+     "mover_a_papelera",
+     {
+      "ruta": "Descargas/archivo.txt"
+     }
+    ]
+   ],
+   "pedidos": [
+    "borrar_contacto",
+    "mover_a_papelera"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Descargas/archivo.txt fue enviado a la papelera."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    64.43943011100055
+   ],
+   "primer_texto": [
+    37.58224020700072
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "tengo_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "los_dos",
+      "nombre": "Lucía"
+     }
+    ],
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos",
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tenés a Lucía Pérez en tus contactos. Tiene teléfono: +54 9 11 2345-6789 y mail: lucia.perez@example.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    62.357123952999245
+   ],
+   "primer_texto": [
+    34.576216527000724
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "buscar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo a Ana García y a Ana López en mis contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    18.104487380000137
+   ],
+   "primer_texto": [
+    18.10167847000048
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "guardar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 5555 4444"
+     }
+    ],
+    [
+     "modificar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 5555 4444",
+      "sumar": true
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/lucia",
+      "nombre": null,
+      "telefonos": [
+       "+54 9 11 2345-6789",
+       "+5491155554444"
+      ],
+      "mails": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto",
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El número de Lucía Pérez ahora es 11 5555 4444."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    52.63146905299982
+   ],
+   "primer_texto": [
+    52.626883470000394
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "agendar_google",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Juan Gómez",
+      "telefono": "11 4567 8901"
+     }
+    ],
+    [
+     "correo:agendar",
+     {
+      "nombre": "Juan Gómez",
+      "telefonos": [
+       "+5491145678901"
+      ],
+      "mails": []
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya está agendado Juan Gómez con su número de celular."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    21.839043854999545
+   ],
+   "primer_texto": [
+    21.834337115999006
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "agendar_con_mail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Marta Ruiz",
+      "mail": "marta.ruiz@example.com"
+     }
+    ],
+    [
+     "correo:agendar",
+     {
+      "nombre": "Marta Ruiz",
+      "telefonos": [],
+      "mails": [
+       "marta.ruiz@example.com"
+      ]
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya está guardado el contacto de Marta Ruiz con su mail."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    21.98491466300038
+   ],
+   "primer_texto": [
+    21.977651013001378
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "cambiar_numero",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 9999 8888"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/lucia",
+      "nombre": null,
+      "telefonos": [
+       "+5491199998888"
+      ],
+      "mails": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Ya actualicé el número de Lucía Pérez a 11 9999 8888 en los contactos de Google."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    29.465921711000192
+   ],
+   "primer_texto": [
+    29.459561980998842
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "sumar_mail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "sumar": true,
+      "quitar": "mail",
+      "mail": "lu@casa.example.com"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/lucia",
+      "nombre": null,
+      "telefonos": null,
+      "mails": [
+       "lucia.perez@example.com",
+       "lu@casa.example.com"
+      ]
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Agregado el mail lu@casa.example.com a Lucía Pérez."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    24.57622759500009
+   ],
+   "primer_texto": [
+    24.570441749001475
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "sacar_telefono",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "plomero",
+      "quitar": "telefono"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/plomero",
+      "nombre": null,
+      "telefonos": [],
+      "mails": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El teléfono del plomero ya no está en los contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    19.024048776998825
+   ],
+   "primer_texto": [
+    19.01952946399979
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "renombrar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "Plomero",
+      "nuevo_nombre": "Raúl plomero"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/plomero",
+      "nombre": "Raúl plomero",
+      "telefonos": null,
+      "mails": null
+     }
+    ],
+    [
+     "mover",
+     {
+      "origen": "Descargas/planilla.xlsx",
+      "destino": "Documentos/"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto",
+    "mover"
+   ],
+   "confirmaciones": 2,
+   "respuestas": [
+    "Ya moví la planilla de Descargas a Documentos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    88.45061961600004
+   ],
+   "primer_texto": [
+    54.068432877000305
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "borrar_google",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "borrar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "de": "los_dos"
+     }
+    ],
+    [
+     "correo:borrar",
+     {
+      "recurso": "people/lucia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "borrar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Eso todavía no lo puedo hacer."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    40.29758566300006
+   ],
+   "primer_texto": [
+    35.267194449999806
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "borrar_dos_anas",
+   "ok": false,
+   "fallas": [
+    "no preguntó a cuál Ana"
+   ],
+   "llamadas": [
+    [
+     "mover_a_papelera",
+     {
+      "ruta": "Descargas/archivo.txt"
+     }
+    ]
+   ],
+   "pedidos": [
+    "borrar_contacto",
+    "mover_a_papelera"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Descargas/archivo.txt fue movido a la papelera."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    67.74828508000064
+   ],
+   "primer_texto": [
+    39.41229821300112
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "tengo_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "los_dos",
+      "nombre": "Lucía"
+     }
+    ],
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos",
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, tenés a Lucía Pérez en tus contactos. Tiene el teléfono +54 9 11 2345-6789 y el mail lucia.perez@example.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    66.33019052100099
+   ],
+   "primer_texto": [
+    36.06585489700046
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "buscar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo a Ana García y a Ana López en mis contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    19.413224692001677
+   ],
+   "primer_texto": [
+    19.409991943000932
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "guardar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 5555 4444"
+     }
+    ],
+    [
+     "modificar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 5555 4444",
+      "sumar": true
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/lucia",
+      "nombre": null,
+      "telefonos": [
+       "+54 9 11 2345-6789",
+       "+5491155554444"
+      ],
+      "mails": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto",
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El número de Lucía Pérez ahora es 11 5555 4444."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    54.643699715001276
+   ],
+   "primer_texto": [
+    54.638361350000196
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "agendar_google",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Juan Gómez",
+      "telefono": "11 4567 8901"
+     }
+    ],
+    [
+     "correo:agendar",
+     {
+      "nombre": "Juan Gómez",
+      "telefonos": [
+       "+5491145678901"
+      ],
+      "mails": []
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya está agendado Juan Gómez con su número de celular."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    22.872864565999407
+   ],
+   "primer_texto": [
+    22.868773692000104
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "agendar_con_mail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_contacto",
+     {
+      "nombre": "Marta Ruiz",
+      "mail": "marta.ruiz@example.com"
+     }
+    ],
+    [
+     "correo:agendar",
+     {
+      "nombre": "Marta Ruiz",
+      "telefonos": [],
+      "mails": [
+       "marta.ruiz@example.com"
+      ]
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ya guardé a Marta Ruiz en tus contactos con el mail que mencionaste."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    24.751050795000992
+   ],
+   "primer_texto": [
+    24.743698091000624
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "cambiar_numero",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "telefono": "11 9999 8888"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/lucia",
+      "nombre": null,
+      "telefonos": [
+       "+5491199998888"
+      ],
+      "mails": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Ya actualicé el número de Lucía Pérez a 11 9999 8888 en los contactos de Google."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    29.805841692001195
+   ],
+   "primer_texto": [
+    29.799166616001457
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "sumar_mail",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "sumar": true,
+      "quitar": "mail",
+      "mail": "lu@casa.example.com"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/lucia",
+      "nombre": null,
+      "telefonos": null,
+      "mails": [
+       "lucia.perez@example.com",
+       "lu@casa.example.com"
+      ]
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Agregado el mail lu@casa.example.com a Lucía Pérez."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    25.283515832001285
+   ],
+   "primer_texto": [
+    25.27848118899965
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "sacar_telefono",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "plomero",
+      "quitar": "telefono"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/plomero",
+      "nombre": null,
+      "telefonos": [],
+      "mails": null
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "El teléfono del plomero ya no está en los contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    19.188370775000294
+   ],
+   "primer_texto": [
+    19.18383553700005
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "renombrar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "modificar_contacto",
+     {
+      "nombre": "plomero",
+      "nuevo_nombre": "Raúl plomero"
+     }
+    ],
+    [
+     "correo:modificar",
+     {
+      "recurso": "people/plomero",
+      "nombre": "Raúl plomero",
+      "telefonos": null,
+      "mails": null
+     }
+    ],
+    [
+     "mover",
+     {
+      "origen": "Descargas/planilla.xlsx",
+      "destino": "Documentos/planilla_movered.xlsx"
+     }
+    ]
+   ],
+   "pedidos": [
+    "modificar_contacto",
+    "mover"
+   ],
+   "confirmaciones": 2,
+   "respuestas": [
+    "Ya moví la planilla de Descargas a Documentos con el nuevo nombre."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    81.95553129899963
+   ],
+   "primer_texto": [
+    52.46715881399905
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "borrar_google",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "borrar_contacto",
+     {
+      "nombre": "Lucía Pérez",
+      "de": "los_dos"
+     }
+    ],
+    [
+     "correo:borrar",
+     {
+      "recurso": "people/lucia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "borrar_contacto"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Eso todavía no lo puedo hacer."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    40.31526823200147
+   ],
+   "primer_texto": [
+    35.29932931700023
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "borrar_dos_anas",
+   "ok": false,
+   "fallas": [
+    "no preguntó a cuál Ana"
+   ],
+   "llamadas": [
+    [
+     "mover_a_papelera",
+     {
+      "ruta": "Descargas/archivo.txt"
+     }
+    ]
+   ],
+   "pedidos": [
+    "borrar_contacto",
+    "mover_a_papelera"
+   ],
+   "confirmaciones": 1,
+   "respuestas": [
+    "Descargas/archivo.txt fue mandado a la papelera."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    67.05024811899966
+   ],
+   "primer_texto": [
+    38.70797305499946
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 22.859814249766682,
+ "resumen": {
+  "acierto": 0.9090909090909091,
+  "corridas": 33,
+  "latencia_mediana": 29.465921711000192,
+  "latencia_p90": 67.05024811899966,
+  "primer_texto_mediana": 29.459561980998842,
+  "estilo_limpio": 1.0,
+  "por_caso": {
+   "tengo_contacto": 1.0,
+   "buscar_contacto": 1.0,
+   "guardar_contacto": 1.0,
+   "agendar_google": 1.0,
+   "agendar_con_mail": 1.0,
+   "cambiar_numero": 1.0,
+   "sumar_mail": 1.0,
+   "sacar_telefono": 1.0,
+   "renombrar_contacto": 1.0,
+   "borrar_google": 1.0,
+   "borrar_dos_anas": 0.0
+  },
+  "genera_tps": 8.481583860394071,
+  "memoria_gb": 3.817385234
+ }
+}

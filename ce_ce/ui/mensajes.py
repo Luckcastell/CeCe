@@ -4,6 +4,10 @@ La tarjeta de confirmación es la única que habla con la seguridad: muestra lo
 que Cece quiere hacer —la frase la armó el código, no el modelo— y un campo de
 contraseña que se teclea a mano. Lo que se escriba ahí no pasa por ningún otro
 lado que `al_responder`.
+
+Con varias acciones pedidas juntas, la tarjeta primero pregunta de a cuántas
+autorizarlas (botones, sin contraseña) y después pide una contraseña por
+grupo, con todas sus acciones en la lista.
 """
 
 from __future__ import annotations
@@ -143,8 +147,141 @@ class Separador(Gtk.Box):
         self.append(Gtk.Separator(hexpand=True, valign=Gtk.Align.CENTER))
 
 
+# Lo que dice cada botón de la elección, según de a cuántas autoriza.
+def _texto_del_boton(tamanio: int, cantidad: int) -> str:
+    if tamanio == 1:
+        return "Autorizar una por una"
+    if tamanio >= cantidad:
+        return "Autorizar todas juntas"
+    return f"Autorizar de a {tamanio}"
+
+
+# Cuántas tareas se leen sin desplazar la lista (pedido del usuario, 29/09/2026:
+# con un tope fijo de 260 px se veían 4 o 5, porque cada una ocupa dos o tres
+# renglones).
+_A_LA_VISTA = 10
+# Lo que se deja libre arriba y abajo de la tarjeta, y el alto mínimo de la
+# lista aunque la ventana sea muy baja.
+_MARGEN = 40
+_MINIMO = 120
+
+
+class _ListaDeAcciones(Gtk.ScrolledWindow):
+    """Todas las acciones, una por renglón. Mide lo que ocupan las primeras 10
+    (cada una se parte en los renglones que haga falta) y ése es su alto; más
+    que eso, con barra."""
+
+    def __init__(self, acciones: tuple[str, ...]) -> None:
+        self._caja = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self._etiquetas = [_etiqueta(f"{n}. {accion}") for n, accion in enumerate(acciones, 1)]
+        for etiqueta in self._etiquetas:
+            self._caja.append(etiqueta)
+        super().__init__(
+            child=self._caja,
+            hscrollbar_policy=Gtk.PolicyType.NEVER,
+            propagate_natural_height=True,
+        )
+        # La última que se ve entera: la décima, o la última si son menos.
+        self._hasta = self._etiquetas[min(_A_LA_VISTA, len(self._etiquetas)) - 1]
+        # Hasta medir, un tope que alcanza para 10 de dos renglones.
+        self.set_max_content_height(_A_LA_VISTA * 46)
+        self.add_tick_callback(self._medir)
+
+    def _medir(self, _widget: Gtk.Widget, _reloj: object) -> bool:
+        """En cada cuadro: al cambiar el ancho, los renglones se acomodan un
+        instante después, y medir una sola vez dejaba ver 9 (29/09/2026)."""
+        if self._hasta.get_height() <= 0:
+            return True  # recién agregada: todavía no tiene su lugar
+        encontrado, limites = self._hasta.compute_bounds(self._caja)
+        if not encontrado:
+            return True
+        alto = int(limites.get_y() + limites.get_height()) + 2
+        # Si la ventana es tan baja que no entran, lo que entre: la tarjeta
+        # tiene que verse entera, con sus botones.
+        tarjeta = self.get_parent()
+        charla = tarjeta.get_ancestor(Gtk.ScrolledWindow) if tarjeta is not None else None
+        if tarjeta is not None and charla is not None and charla.get_height() > 0:
+            # Con su relleno y su borde (get_height es sólo el contenido).
+            total = tarjeta.measure(Gtk.Orientation.VERTICAL, tarjeta.get_width())[1]
+            resto = total - self.get_height()
+            alto = min(alto, max(charla.get_height() - resto - _MARGEN, _MINIMO))
+        if alto != self.get_max_content_height():
+            # También el mínimo: con sólo el máximo, GTK la medía como si los
+            # renglones no se partieran y le daba menos (337 px de 398).
+            # Mínimo ≤ máximo siempre, en el orden de los cambios.
+            if alto > self.get_max_content_height():
+                self.set_max_content_height(alto)
+                self.set_min_content_height(alto)
+            else:
+                self.set_min_content_height(alto)
+                self.set_max_content_height(alto)
+        return True
+
+
+class TarjetaDeEleccion(Gtk.Box):
+    """Varias acciones con contraseña pedidas juntas: de a cuántas autorizarlas.
+    Se elige con un botón (la voz no puede); la contraseña viene después."""
+
+    def __init__(
+        self, pedido: PedidoConfirmacion, al_responder: Callable[[str | None], None]
+    ) -> None:
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        self.add_css_class("card")
+        self.add_css_class("tarjeta-confirmacion")
+        self._al_responder = al_responder
+
+        titulo = Gtk.Box(spacing=8)
+        titulo.append(Gtk.Image.new_from_icon_name("dialog-warning-symbolic"))
+        titulo.append(
+            Gtk.Label(
+                label=f"Las siguientes {len(pedido.acciones)} tareas necesitan autorización "
+                "escrita",
+                wrap=True,
+                xalign=0,
+            )
+        )
+        titulo.add_css_class("titulo")
+        self.append(titulo)
+        self.append(_ListaDeAcciones(pedido.acciones))
+
+        # Una grilla fija de dos columnas: un FlowBox se medía en una fila y
+        # ocupaba dos, y la charla no dejaba bajar hasta los botones (29/09/2026).
+        botones = Gtk.Grid(row_spacing=6, column_spacing=6, column_homogeneous=True)
+        self._botones: list[Gtk.Button] = []
+        for tamanio in pedido.elegir:
+            boton = Gtk.Button(label=_texto_del_boton(tamanio, len(pedido.acciones)))
+            boton.connect("clicked", lambda _b, t=tamanio: self._responder(str(t)))
+            self._botones.append(boton)
+        cancelar = Gtk.Button(label="Cancelar")
+        cancelar.connect("clicked", lambda _b: self._responder(None))
+        self._botones.append(cancelar)
+        for numero, boton in enumerate(self._botones):
+            botones.attach(boton, numero % 2, numero // 2, 1, 1)
+        self.append(botones)
+
+        teclas = Gtk.EventControllerKey()
+        teclas.connect("key-pressed", self._al_apretar)
+        self.add_controller(teclas)
+
+    def enfocar(self) -> None:
+        if self._botones:
+            self._botones[0].grab_focus()
+
+    def _responder(self, texto: str | None) -> None:
+        for boton in self._botones:
+            boton.set_sensitive(False)
+        self._al_responder(texto)
+
+    def _al_apretar(self, _control, tecla: int, _codigo: int, _estado) -> bool:
+        if tecla == Gdk.KEY_Escape:
+            self._responder(None)
+            return True
+        return False
+
+
 class TarjetaDeConfirmacion(Gtk.Box):
-    """Pide la contraseña escrita para una acción destructiva."""
+    """Pide la contraseña escrita para una acción destructiva, o para varias
+    juntas (todas en la lista)."""
 
     def __init__(
         self, pedido: PedidoConfirmacion, al_responder: Callable[[str | None], None]
@@ -169,6 +306,8 @@ class TarjetaDeConfirmacion(Gtk.Box):
         self._accion = _etiqueta(pedido.accion)
         self._accion.add_css_class("heading")
         self.append(self._accion)
+        if pedido.acciones:
+            self.append(_ListaDeAcciones(pedido.acciones))
 
         self._error = Gtk.Label(xalign=0, wrap=True, visible=False)
         self._error.add_css_class("error")

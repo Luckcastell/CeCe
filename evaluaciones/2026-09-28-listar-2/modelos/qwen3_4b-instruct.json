@@ -1,0 +1,246 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 7.462363140977529,
+  "lee_tps": 10.613451935865703,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "listar_mails",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "mail"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García — ana.garcia@example.com — 011 15 3333-4444  \nAna López — ana.lopez@example.com — +5491155556666  \nLucía Pérez — lucia.perez@example.com — +54 9 11 2345-6789"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    81.5548266210003
+   ],
+   "primer_texto": [
+    81.53841451500011
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "listar_por_nombre",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "mail",
+      "nombre": "Ana"
+     }
+    ],
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos",
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García tiene teléfono: 011 15 3333-4444 y mail: ana.garcia@example.com.  \nAna López tiene teléfono: +5491155556666 y mail: ana.lopez@example.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    84.47141715099997
+   ],
+   "primer_texto": [
+    44.80951201200014
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "listar_mails",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "mail"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García — ana.garcia@example.com — 011 15 3333-4444  \nAna López — ana.lopez@example.com — +5491155556666  \nLucía Pérez — lucia.perez@example.com — +54 9 11 2345-6789"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    47.38439863699978
+   ],
+   "primer_texto": [
+    47.365724880000016
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "listar_por_nombre",
+   "ok": false,
+   "fallas": [
+    "la respuesta no dice «garcia[\\s\\S]*lopez|lopez[\\s\\S]*garcia»"
+   ],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "nombre": "Ana"
+     }
+    ],
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos",
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Lucía Pérez tiene el teléfono +54 9 11 2345-6789 y el mail lucia.perez@example.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    68.47871293000026
+   ],
+   "primer_texto": [
+    40.517286066999986
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "listar_mails",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "mail"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García — ana.garcia@example.com — 011 15 3333-4444  \nAna López — ana.lopez@example.com — +5491155556666  \nLucía Pérez — lucia.perez@example.com — +54 9 11 2345-6789"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    47.42780498000002
+   ],
+   "primer_texto": [
+    47.41226181000002
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "listar_por_nombre",
+   "ok": false,
+   "fallas": [
+    "la respuesta no dice «garcia[\\s\\S]*lopez|lopez[\\s\\S]*garcia»"
+   ],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "nombre": "Ana"
+     }
+    ],
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos",
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Lucía Pérez tiene el teléfono +54 9 11 2345-6789 y el mail lucia.perez@example.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    70.76163844599978
+   ],
+   "primer_texto": [
+    42.40390121699966
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 7.245297573933332,
+ "resumen": {
+  "acierto": 0.6666666666666666,
+  "corridas": 6,
+  "latencia_mediana": 69.62017568800002,
+  "latencia_p90": 81.5548266210003,
+  "primer_texto_mediana": 46.08761844600008,
+  "estilo_limpio": 0.5,
+  "por_caso": {
+   "listar_mails": 1.0,
+   "listar_por_nombre": 0.3333333333333333
+  },
+  "genera_tps": 7.462363140977529,
+  "memoria_gb": 3.817385234
+ }
+}

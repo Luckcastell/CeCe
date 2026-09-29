@@ -1,0 +1,311 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 7.671633509837074,
+  "lee_tps": 10.37637855650375,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "tengo_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, tenés a Lucía Pérez en tus contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    50.046655868000016
+   ],
+   "primer_texto": [
+    50.04101505299968
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "listar_mails",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "mail"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García — mail: ana.garcia@example.com; teléfono: 011 15 3333-4444  \nAna López — mail: ana.lopez@example.com; teléfono: +5491155556666  \nLucía Pérez — mail: lucia.perez@example.com; teléfono: +54 9 11 2345-6789"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    65.16629402600029
+   ],
+   "primer_texto": [
+    65.1496294540002
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "listar_por_nombre",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García tiene el mail ana.garcia@example.com y el teléfono 011 15 3333-4444.  \nAna López tiene el mail ana.lopez@example.com y el teléfono +5491155556666."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    50.79047383700026
+   ],
+   "primer_texto": [
+    50.78520068600028
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "tengo_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, tenés a Lucía Pérez en tus contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    19.429379939000228
+   ],
+   "primer_texto": [
+    19.42302788799998
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "listar_mails",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "mail"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García — mail: ana.garcia@example.com; teléfono: 011 15 3333-4444  \nAna López — mail: ana.lopez@example.com; teléfono: +5491155556666  \nLucía Pérez — mail: lucia.perez@example.com; teléfono: +54 9 11 2345-6789"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    68.68065981299969
+   ],
+   "primer_texto": [
+    68.66095733699967
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "listar_por_nombre",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García tiene mail: ana.garcia@example.com y teléfono: 011 15 3333-4444.  \nAna López tiene mail: ana.lopez@example.com y teléfono: +5491155556666."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    49.246209961000204
+   ],
+   "primer_texto": [
+    49.24161130099992
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "tengo_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía Pérez"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, tenés a Lucía Pérez en los contactos. Tiene el teléfono +54 9 11 2345-6789 y el mail lucia.perez@example.com."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    34.739404564000324
+   ],
+   "primer_texto": [
+    34.73367340200002
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "listar_mails",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "tienen": "mail"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García — mail: ana.garcia@example.com; teléfono: 011 15 3333-4444  \nAna López — mail: ana.lopez@example.com; teléfono: +5491155556666  \nLucía Pérez — mail: lucia.perez@example.com; teléfono: +54 9 11 2345-6789"
+   ],
+   "estilo": [
+    [
+     "no parece español"
+    ]
+   ],
+   "tiempos": [
+    67.88093304100039
+   ],
+   "primer_texto": [
+    67.8632537870003
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "listar_por_nombre",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "listar_contactos",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "listar_contactos"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Ana García tiene el mail ana.garcia@example.com y el teléfono 011 15 3333-4444.  \nAna López tiene el mail ana.lopez@example.com y el teléfono +5491155556666."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    46.82465465699988
+   ],
+   "primer_texto": [
+    46.82039456599978
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 8.094752459516666,
+ "resumen": {
+  "acierto": 1.0,
+  "corridas": 9,
+  "latencia_mediana": 50.046655868000016,
+  "latencia_p90": 67.88093304100039,
+  "primer_texto_mediana": 50.04101505299968,
+  "estilo_limpio": 0.6666666666666666,
+  "por_caso": {
+   "tengo_contacto": 1.0,
+   "listar_mails": 1.0,
+   "listar_por_nombre": 1.0
+  },
+  "genera_tps": 7.671633509837074,
+  "memoria_gb": 3.817385234
+ }
+}

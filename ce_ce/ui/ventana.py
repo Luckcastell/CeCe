@@ -65,6 +65,7 @@ from ce_ce.ui.mensajes import (  # noqa: E402
     MensajeDeCece,
     MensajeDelUsuario,
     TarjetaDeConfirmacion,
+    TarjetaDeEleccion,
 )
 from ce_ce.ui.preferencias import PreferenciasDeVoz  # noqa: E402
 from ce_ce.ui.voz import ControlDeVoz  # noqa: E402
@@ -100,7 +101,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self._config = config
         self._historial = historial if historial is not None else Historial()
         self._mensaje_actual: MensajeDeCece | None = None
-        self._tarjeta: TarjetaDeConfirmacion | None = None
+        self._tarjeta: TarjetaDeConfirmacion | TarjetaDeEleccion | None = None
         self._bienvenida: Gtk.Widget | None = None
         # Si la vista sigue lo último que llega. Lo apaga sólo un desplazamiento
         # de la persona (rueda, barra, Page Up), nunca uno hecho por la ventana.
@@ -1055,10 +1056,16 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         # minimizada (le hablaron sin mirarla), aparece.
         self.traer_al_frente()
         self._mostrar_pensando(False)
-        if self._tarjeta is not None:
+        if isinstance(self._tarjeta, TarjetaDeConfirmacion) and pedido.hubo_error:
             self._tarjeta.actualizar(pedido)
             return
-        self._tarjeta = TarjetaDeConfirmacion(pedido, self.charla.responder_confirmacion)
+        # Después de elegir de a cuántas autorizar, la contraseña va en otra.
+        self._quitar_tarjeta()
+        self._tarjeta = (
+            TarjetaDeEleccion(pedido, self.charla.responder_confirmacion)
+            if pedido.elegir
+            else TarjetaDeConfirmacion(pedido, self.charla.responder_confirmacion)
+        )
         self._agregar_al_final(self._tarjeta)
         # La tarjeta hay que verla sí o sí: se baja hasta ella aunque se hubiera
         # subido, una vez que GTK la ubicó (antes su lugar todavía es 0, arriba).
@@ -1167,6 +1174,18 @@ class VentanaDeCharla(Adw.ApplicationWindow):
     def _al_crecer(self, _ajuste: Gtk.Adjustment) -> None:
         if self._siguiendo:
             self._ir_al_final()
+            # «changed» llega mientras GTK acomoda la charla, y ahí el cambio
+            # de posición no mueve la vista hasta el próximo acomodo: con una
+            # tarjeta que crece y queda quieta, los botones quedaban tapados
+            # (29/09/2026). Otra vez, ya acomodada.
+            GLib.idle_add(_una_vez(self._seguir_si_corresponde))
+
+    def _seguir_si_corresponde(self) -> None:
+        if self._siguiendo:
+            self._ir_al_final()
+            # El valor ya quedó puesto (en el aviso), así que no se vuelve a
+            # avisar: sin esto, la vista no se movía.
+            self._desplazable.get_child().queue_allocate()
 
     def _ir_al_final(self) -> None:
         ajuste = self._desplazable.get_vadjustment()

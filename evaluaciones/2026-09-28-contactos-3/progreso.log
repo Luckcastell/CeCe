@@ -1,0 +1,31 @@
+13:27:28 Empieza: 1 modelos; libres 25.7 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+13:27:28 qwen3:4b-instruct: cargando
+13:28:43 qwen3:4b-instruct p1 whatsapp_google: ✓
+13:29:03 qwen3:4b-instruct p1 numero_de: ✓
+13:29:31 qwen3:4b-instruct p1 tengo_contacto: ✓
+13:30:02 qwen3:4b-instruct p1 buscar_contacto: ✗ la respuesta no dice «garcia.*lopez|lopez.*garcia»
+13:30:28 qwen3:4b-instruct p1 guardar_contacto: ✓
+13:30:55 qwen3:4b-instruct p1 whatsapp_contacto: ✓
+13:31:18 qwen3:4b-instruct p2 whatsapp_google: ✓
+13:31:39 qwen3:4b-instruct p2 numero_de: ✓
+13:32:08 qwen3:4b-instruct p2 tengo_contacto: ✓
+13:32:38 qwen3:4b-instruct p2 buscar_contacto: ✗ la respuesta no dice «garcia.*lopez|lopez.*garcia»
+13:33:04 qwen3:4b-instruct p2 guardar_contacto: ✓
+13:33:30 qwen3:4b-instruct p2 whatsapp_contacto: ✓
+13:33:52 qwen3:4b-instruct p3 whatsapp_google: ✓
+13:34:12 qwen3:4b-instruct p3 numero_de: ✓
+13:34:40 qwen3:4b-instruct p3 tengo_contacto: ✓
+13:35:11 qwen3:4b-instruct p3 buscar_contacto: ✗ la respuesta no dice «garcia.*lopez|lopez.*garcia»
+13:35:36 qwen3:4b-instruct p3 guardar_contacto: ✓
+13:36:03 qwen3:4b-instruct p3 whatsapp_contacto: ✓
+13:36:03 qwen3:4b-instruct: {"acierto": 0.8333333333333334, "corridas": 18, "latencia_mediana": 26.548217782001302, "latencia_p90": 30.624825866005267, "primer_texto_mediana": 26.544371696007147, "estilo_limpio": 1.0, "por_caso": {"whatsapp_google": 1.0, "numero_de": 1.0, "tengo_contacto": 1.0, "buscar_contacto": 0.0, "guardar_contacto": 1.0, "whatsapp_contacto": 1.0}, "genera_tps": 8.223081848516477, "memoria_gb": 3.817385234}
+13:36:03 Nuevo mejor: qwen3:4b-instruct (False, 0.8333333333333334, -26.548217782001302)
+13:36:03 Terminó. Mejor: ('qwen3:4b-instruct', (False, 0.8333333333333334, -26.548217782001302)). Libres 25.7 GB
+13:36:16 Empieza: 1 modelos; libres 25.7 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+13:36:16 qwen3:4b-instruct: cargando
+13:37:33 qwen3:4b-instruct p1 buscar_contacto: ✓
+13:38:00 qwen3:4b-instruct p2 buscar_contacto: ✓
+13:38:27 qwen3:4b-instruct p3 buscar_contacto: ✓
+13:38:27 qwen3:4b-instruct: {"acierto": 1.0, "corridas": 3, "latencia_mediana": 27.06375498000125, "latencia_p90": 27.06375498000125, "primer_texto_mediana": 27.06045645600534, "estilo_limpio": 1.0, "por_caso": {"buscar_contacto": 1.0}, "genera_tps": 8.186973912947412, "memoria_gb": 3.817385234}
+13:38:27 Nuevo mejor: qwen3:4b-instruct (False, 1.0, -27.06375498000125)
+13:38:27 Terminó. Mejor: ('qwen3:4b-instruct', (False, 1.0, -27.06375498000125)). Libres 25.7 GB

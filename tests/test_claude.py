@@ -74,7 +74,23 @@ for linea in sys.stdin:
         emitir({"type": "result", "is_error": False, "result": ""})
         continue
     uso()
-    if "herramienta" in ultimo:
+    if "varias" in ultimo:
+        # Como Claude Code: el mensaje con las llamadas llega entero antes de
+        # que las pida por MCP, de a una.
+        datos = ["rojo", "verde", "azul"]
+        emitir({"type": "stream_event", "event": {"type": "message_start"}})
+        for i, dato in enumerate(datos):
+            emitir({"type": "stream_event", "event": {"type": "content_block_start", "index": i,
+                    "content_block": {"type": "tool_use", "name": "mcp__cece__anotar"}}})
+            argumentos = json.dumps({"dato": dato})
+            for pedazo in (argumentos[:5], argumentos[5:]):
+                emitir({"type": "stream_event", "event": {"type": "content_block_delta",
+                        "index": i, "delta": {"type": "input_json_delta",
+                                              "partial_json": pedazo}}})
+        emitir({"type": "stream_event", "event": {"type": "message_stop"}})
+        resultados = [herramienta("anotar", {"dato": d}) for d in datos]
+        texto(" ".join(resultados))
+    elif "herramienta" in ultimo:
         texto("Anoto. ")
         resultado = herramienta("anotar", {"dato": "verde"})
         texto(f"Hecho: {resultado}")
@@ -363,3 +379,27 @@ def test_el_contexto_resume_lo_hablado() -> None:
     assert 'Cece usó volumen {"nivel": 70}' in texto
     assert "Aviso del programa" not in texto
     assert len(texto) < 600  # el resultado largo, recortado
+
+
+def test_varias_acciones_de_claude_se_autorizan_juntas(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cerebro, _, anotados, confirmador = armar(tmp_path, monkeypatch, destructiva=True)
+    respuestas = ["3", "2020"]
+    pedidos: list[PedidoConfirmacion] = []
+
+    def pedir_pin(pedido: PedidoConfirmacion) -> str | None:
+        pedidos.append(pedido)
+        return respuestas.pop(0)
+
+    confirmador.pedir_pin = pedir_pin  # type: ignore[method-assign]
+    oyente = Oyente()
+    try:
+        cerebro.enviar("anotá varias", oyente)
+    finally:
+        cerebro.cerrar()
+    eleccion, clave = pedidos
+    assert eleccion.elegir == (1, 3)
+    assert clave.acciones == ("Anotar rojo", "Anotar verde", "Anotar azul")
+    assert anotados == ["rojo", "verde", "azul"]
+    assert [a for _n, a, _r in oyente.acciones] == [Autorizacion.CONCEDIDA] * 3

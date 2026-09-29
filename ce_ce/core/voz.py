@@ -38,6 +38,14 @@ log = logging.getLogger(__name__)
 # Pedido del usuario, textual.
 AVISO_DE_CONTRASENA = "Para realizar esta tarea necesito confirmación por clave escrita."
 
+
+def aviso_de_varias(cantidad: int) -> str:
+    return (
+        f"Estas {cantidad} tareas necesitan confirmación por clave escrita. Elegí en la "
+        "pantalla cómo autorizarlas."
+    )
+
+
 # Lo que el prompt ya le pide al modelo que no escriba, por si igual aparece:
 # leído en voz alta sería «asterisco asterisco».
 _MARCAS = re.compile(r"(\*\*|__|`+|^#+\s*|^\s*[-*•]\s+)", re.M)
@@ -148,8 +156,11 @@ class VozDeCece:
             self._lector.callar()
 
     def al_pedir_confirmacion(self, pedido: PedidoConfirmacion) -> None:
-        # Sólo la primera vez: en un reintento la persona ya está mirando la tarjeta.
-        if not pedido.hubo_error:
+        if pedido.elegir:
+            self._decir(aviso_de_varias(len(pedido.acciones)))
+        # Sólo la primera vez: en un reintento la persona ya está mirando la
+        # tarjeta, y después de elegir de a cuántas, también.
+        elif not pedido.hubo_error and not pedido.acciones:
             self._decir(AVISO_DE_CONTRASENA)
 
     # --- Lo que dice por su cuenta (Fase 6) --------------------------------------

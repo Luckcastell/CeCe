@@ -1,0 +1,123 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 8.186973912947412,
+  "lee_tps": 10.455979774833226,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "buscar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo a Ana García y a Ana López en mis contactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    46.087794154998846
+   ],
+   "primer_texto": [
+    46.08468208399427
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "buscar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo a Ana García con el teléfono 011 15 3333-4444 y el mail ana.garcia@example.com.  \nTengo a Ana López con el teléfono +5491155556666."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    27.004587478993926
+   ],
+   "primer_texto": [
+    27.001168115995824
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "buscar_contacto",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Ana"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Tengo a Ana García con el teléfono 011 15 3333-4444 y el mail ana.garcia@example.com.  \nTengo a Ana López con el teléfono +5491155556666."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    27.06375498000125
+   ],
+   "primer_texto": [
+    27.06045645600534
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 2.183366745833337,
+ "resumen": {
+  "acierto": 1.0,
+  "corridas": 3,
+  "latencia_mediana": 27.06375498000125,
+  "latencia_p90": 27.06375498000125,
+  "primer_texto_mediana": 27.06045645600534,
+  "estilo_limpio": 1.0,
+  "por_caso": {
+   "buscar_contacto": 1.0
+  },
+  "genera_tps": 8.186973912947412,
+  "memoria_gb": 3.817385234
+ }
+}

@@ -45,7 +45,7 @@ Prueba que abre la ventana de verdad y por eso no entra en `pytest`. No usa
 Ollama ni toca el historial real, y corre aunque haya un Ce.Ce abierto:
 
 ```bash
-uv run python scripts/prueba_ventana.py --tema claro   # 101 comprobaciones y capturas en /tmp/ce-ce-capturas
+uv run python scripts/prueba_ventana.py --tema claro   # 110 comprobaciones y capturas en /tmp/ce-ce-capturas
 ```
 
 El doble clic en las barras no se puede probar sin un clic de verdad: esta
@@ -124,10 +124,23 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   conversión de mensajes y de llamadas son funciones sueltas, probadas sin Ollama.
 - `core/herramientas/`: `base.py` define qué es una herramienta, `sistema.py`
   trae las de fábrica (fecha y hora, listar carpeta, abrir aplicación, crear y
-  leer archivos, mandar a la papelera). Crear y leer se limitan a la carpeta
+  leer archivos, mandar a la papelera). `leer_archivo` lee también planillas
+  (`planillas.py`: .ods, .xlsx, .csv, sin dependencias) y filtra líneas con
+  `contiene` (sin eso, Cece pedía la terminal: `unzip | sed | grep`). Crear y leer se limitan a la carpeta
   personal y a lo que no está oculto; crear nunca sobrescribe. Lo que toca el
   sistema va en `sysint/escritorio.py`.
 - `core/seguridad/`: `pin.py` (hash scrypt) y `guardian.py` (la confirmación).
+  **Varias acciones con contraseña pedidas juntas** (29/09/2026): si el
+  modelo pide dos o más en un mismo mensaje, antes de ejecutar se elige
+  «una por una», «de a 10» (si son más de 10) o «todas juntas»
+  (`PedidoConfirmacion.elegir`, `TarjetaDeEleccion`), y cada grupo lleva una
+  contraseña con todas sus acciones en la lista (`acciones`). El lote lo arma
+  `Agente._preparar_lote` (lo que no pasa `comprobar` no entra); lo
+  autorizado vale sólo para esas llamadas exactas (nombre y argumentos ya
+  ajustados) y sólo en ese turno. Con Claude, las llamadas de un mensaje se
+  arman de los `stream_event` (`_LlamadasDelMensaje`) antes de que lleguen
+  por MCP. La elección también es un botón (o un número en la consola),
+  nunca la voz.
 - `core/conversacion.py`: la transcripción que muestra la ventana, con el
   origen (escrito o voz) de cada mensaje y cómo terminó cada acción.
 - `core/charla.py`: lo único que usa la ventana. Junta agente, transcripción e
@@ -257,7 +270,35 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   está en sus contactos no se usa. Con dos contactos del mismo nombre,
   pregunta. Con Gmail, «mandale/escribile un mail» es `mandar_mail`;
   `redactar_mail` queda para «dejame escrito», un borrador o el programa de
-  correo. Sin internet o sin Gmail, todo como antes.
+  correo. Sin internet o sin Gmail, todo como antes. **Los teléfonos de los
+  contactos de Google** (misma People API, sin permiso nuevo): WhatsApp abre
+  el chat de un contacto de Google si no está en la agenda de Cece, y
+  `buscar_contacto` contesta «¿cuál es el número de…?» y «¿tengo a X en mis
+  contactos?» (`ver_contactos` es sólo la agenda de Cece, y lo dice: con
+  eso solo, el modelo local contestaba «no lo tenés»). Los nombres se
+  comparan **por palabras, sin puntuación** (`palabras_de`): con `split()`,
+  «Ro, Club de lectura» tenía «ro,» y «Ro» no lo encontraba. Si no hay
+  palabra entera, comienzos («Gis») y errores de tipeo. `listar_contactos`
+  lista o cuenta todos, con filtros (mail, teléfono, los dos…, nombre): hasta
+  25 en la charla; más, **un .csv nuevo en Documentos** que se abre (al
+  modelo le llega sólo la cantidad). Con Google reemplaza a `ver_contactos`.
+  Ojo: `normalizar` convierte «mails» en «gmail»; los disparadores de mail
+  usan `g?mails?`. `normalizar_telefono`
+  entiende cómo se agenda en Argentina («011 15 …», «+54 9 …»). Con varios
+  del mismo nombre, **la pregunta va armada** (`cual_de`): con «Preguntale a
+  cuál», el modelo le hablaba a la persona («Preguntale a Ana si…»).
+  **Agendar, cambiar y borrar contactos de Google** (28/09/2026): permiso
+  `contacts` (antes `contacts.readonly`, que sigue leyendo hasta que se
+  reconecte; sin él, `guardar_contacto` guarda en la agenda de Cece y avisa).
+  Con Google, `guardar_contacto` agenda allá, **sin contraseña** (no pisa:
+  si ya hay uno con ese nombre, manda a `modificar_contacto`);
+  `modificar_contacto` (nombre, teléfono, mail; `sumar`, `quitar`) y
+  `borrar_contacto` **piden la contraseña** con el antes y el después a la
+  vista. Un teléfono o mail nuevo **tiene que estar en el pedido**
+  (`telefono_dicho`, `dicha_en`). Los «otros contactos» no se editan (la
+  API no deja): `Persona.recurso` vacío. Si está en la agenda de Cece y en
+  Google, `borrar_contacto` pregunta de dónde (`de`). Lo que queda de un
+  teléfono o mail conserva su tipo en Google (`_conservando`).
 - `core/cerebro/voseo.py`: **de vos, aunque el modelo tutee**. Las formas de
   tuteo que no pueden ser otra cosa («tienes», «dime», «por ti») pasan a
   voseo antes de mostrar, leer y guardar, en los dos cerebros. `Voseador`
@@ -540,6 +581,17 @@ Invariantes que se rompen con facilidad:
   por un instante al alto completo antes de volver al tope. Y en GTK4 no existe
   `set_vscrollbar_policy`: es `set_policy(h, v)`; llamarlo falla dentro de un
   manejador de señal y no se nota.
+- **La lista de tareas de la tarjeta mide lo que ocupan las primeras 10**
+  (`_ListaDeAcciones`, en cada cuadro): un tope fijo de 260 px dejaba ver 4
+  o 5, porque cada tarea se parte en dos o tres renglones. Tres cosas que
+  aparecieron: un `ScrolledWindow` con sólo `max_content_height` recibía
+  menos (GTK la medía como si los renglones no se partieran), así que también
+  lleva `min_content_height`; **un `Gtk.FlowBox` se mide en una fila y ocupa
+  dos**, y la charla no dejaba bajar hasta los botones (ahora es una grilla
+  fija); y **mover la charla dentro de «changed» del ajuste no la mueve**
+  (llega mientras GTK acomoda): `_al_crecer` lo repite un instante después,
+  con `queue_allocate`. Si la ventana es tan baja que no entran 10, la lista
+  se achica para que la tarjeta entre entera.
 - **El alto de un `Gtk.TextView` recién cambiado es el de antes**: acomoda las
   líneas en segundo plano. Se mide a los 30 ms y otra vez a los 300 ms (con la
   máquina ocupada tarda más), y la caja vacía no se mide: un control que llegue

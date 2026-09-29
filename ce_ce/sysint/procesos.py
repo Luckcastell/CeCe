@@ -58,18 +58,26 @@ def existe(pid: int, proc: Path = Path("/proc")) -> bool:
 
 def carpeta_de_descargas() -> Path:
     """La de `xdg-user-dirs` («Descargas» en castellano), o la de siempre."""
+    return _carpeta_xdg("DOWNLOAD", ("Descargas", "Downloads"))
+
+
+def carpeta_de_documentos() -> Path:
+    return _carpeta_xdg("DOCUMENTS", ("Documentos", "Documents"))
+
+
+def _carpeta_xdg(clave: str, nombres: tuple[str, ...]) -> Path:
     archivo = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "user-dirs.dirs"
     try:
         texto = archivo.read_text(encoding="utf-8")
     except OSError:
         texto = ""
-    encontrada = re.search(r'^XDG_DOWNLOAD_DIR="(.+)"', texto, re.MULTILINE)
+    encontrada = re.search(rf'^XDG_{clave}_DIR="(.+)"', texto, re.MULTILINE)
     if encontrada:
         return Path(encontrada[1].replace("$HOME", str(Path.home())))
-    for nombre in ("Descargas", "Downloads"):
+    for nombre in nombres:
         if (Path.home() / nombre).is_dir():
             return Path.home() / nombre
-    return Path.home() / "Descargas"
+    return Path.home() / nombres[0]
 
 
 def descargas_a_medias(carpeta: Path | None = None) -> list[str]:
