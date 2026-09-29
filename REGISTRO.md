@@ -1289,3 +1289,70 @@ modelo pasaba `planilla=true` y contestaba «los tengo en una planilla» sin
 decir ninguno. La planilla ahora sale sólo del pedido (o de que sean más de
 25). Después, 2/3: la falla restante resumió «Ana García tiene mail y
 teléfono» sin las direcciones.
+
+### 29/09: cuánta batería gasta cada función
+
+`scripts/medir_bateria.py` (nuevo): a batería, los watts salen de la
+corriente y la tensión de BAT0, una lectura por segundo; cada función corre
+~50 s y se compara con el reposo. Batería: 38 Wh (61 % de la de fábrica).
+Reposo, con Ce.Ce abierta: ~8 W (unas 4,7 h). Ruido entre corridas: ±0,8 W.
+
+- Modelo local escribiendo: 24 W (+16), 6,5 tokens/s a batería; ~12 s y
+  ~0,14 % de batería por respuesta. Lo más caro, de lejos.
+- Cargar el modelo: ~9 s, ~0,1 %. Cargado sin hacer nada: nada medible (la
+  primera medición dio +3,7 W, justo después de 80 s de carga: era el calor).
+- Whisper small: +5,7 W, 3,8 s por frase de 7 s (~0,016 %). base: 1,5 s por
+  frase (~0,006 %), pero transcribe peor («mandalo un mail, alucía»).
+- Piper: +4,3 W, 8,7 veces más rápido que el habla (~0,02 % por minuto dicho,
+  sin contar los parlantes).
+- Escucha continua, ya cargada y en silencio: +0,1 núcleos, dentro del ruido
+  (≲0,5 W, ~1 % por hora), más una transcripción cada vez que alguien habla.
+- Un núcleo al 100 %: +2,6 W (para convertir CPU en watts).
+
+No se midió: Claude como cerebro (gastaría del plan; el modelo corre en los
+servidores de Anthropic), la cancelación de eco y los parlantes.
+
+Repetido (29/09, 14:58-15:17) con `medir_bateria.py` y el nuevo
+`medir_bateria_resto.py`, **con la pantalla prendida** (las dos primeras
+tandas se hicieron con la pantalla apagada y bloqueada: GNOME la apaga a los
+5 min, y ahí el reposo baja 1-2 W y la ventana ni se dibuja; ahora los
+scripts la mantienen prendida con `gnome-session-inhibit`, anotan el perfil
+de energía y no arrancan con la pantalla bloqueada). Perfil «ahorro de
+energía» en todas. Reposo ~8,2 W (38 Wh: ~4,6 h). Por encima del reposo:
+
+- Modelo local escribiendo: +15 W, 6,4 tokens/s, ~10 s y ~0,11 % por
+  respuesta. Cargarlo: ~8 s, ~0,1 %. Justo después de trabajar, +3 W un rato
+  (la máquina caliente); cargado y frío, nada.
+- Whisper por frase (7 s de audio): tiny 1 s (~0,004 %, transcribe mal),
+  base 1,5 s (~0,007 %), small 3,7 s (~0,017 %), medium 9,7 s (~0,045 %,
+  apenas mejor que small). Todos, +5 a +6,5 W mientras trabajan.
+- Piper: +5,3 W, 8,6 veces más rápido que el habla: ~0,03 % por minuto dicho.
+  Los parlantes suman ~0,5 W mientras suena.
+- Escucha continua: +1 W (0,4 núcleos). Con cancelación de eco, dos tandas
+  no coinciden (0,3 y 2,5 núcleos; hablando, 0,46): sin aclarar.
+- Ventana: abierta, +0,6 W; mostrando una respuesta que llega, +1,5 W
+  (0,44 núcleos), además del modelo.
+- Claude como cerebro, internet y Google: dentro del ruido (±0,5 W). Claude
+  contestó 33 preguntas cortas en dos tandas, ~2,8 s cada una; el plan quedó
+  en 6 % de las 5 horas y 9 % de la semana.
+
+### 29/09: la batería en los tres perfiles de energía
+
+`scripts/medir_bateria_perfiles.py` (nuevo): junta `medir_bateria.py` y
+`medir_bateria_resto.py` y los corre en ahorro, equilibrado y rendimiento
+(`powerprofilesctl`, sin contraseña; vuelve al perfil de antes). Corrida
+16:57-18:10 con `--sin-claude`, de 79 % a 51 % de batería, las 66 mediciones
+con la pantalla prendida. Tabla en `evaluaciones/bateria-2026-09-29-1657/`.
+
+**El perfil casi no cambia nada para Ce.Ce a batería.** Reposo 8,2-8,4 W en
+los tres. Lo único que cambia: un núcleo solo al 100 % (ahorro lo limita:
++2,4 W contra +4,4) y cargar el modelo (8,4 s en ahorro, 5,5 en los otros).
+El modelo escribiendo: +17 W en los tres, y en ahorro hasta más rápido (7,6
+tokens/s contra 6,5): corrió primero, con la máquina fría; los otros, después
+de 25 y 50 minutos de trabajo. Todo lo pesado parece topado por la batería o
+por la temperatura, no por el perfil.
+
+Se aclaró la cancelación de eco: +1,5-1,8 W con la escucha, contra +0,6-0,8
+sin ella (las dos tandas de antes, con la pantalla apagada, no coincidían).
+«Cargado, sin hacer nada» volvió a dar +3,7 W justo después de trabajar; en
+frío, nada (ver arriba): es la máquina caliente.

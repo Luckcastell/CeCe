@@ -1,0 +1,175 @@
+[
+ {
+  "nombre": "reposo",
+  "segundos": 50.4,
+  "watts": 8.35,
+  "nucleos": 0.07,
+  "perfil": "power-saver"
+ },
+ {
+  "nombre": "un núcleo al 100 %",
+  "segundos": 30.5,
+  "watts": 10.74,
+  "nucleos": 1.04,
+  "perfil": "power-saver"
+ },
+ {
+  "nombre": "ollama: cargar el modelo",
+  "segundos": 25.5,
+  "watts": 15.78,
+  "nucleos": 0.78,
+  "perfil": "power-saver",
+  "carga_s": 8.4
+ },
+ {
+  "nombre": "ollama: escribiendo respuestas",
+  "segundos": 80.8,
+  "watts": 25.94,
+  "nucleos": 4.0,
+  "perfil": "power-saver",
+  "respuestas": 9,
+  "tokens": 470,
+  "tokens_por_s": 7.6
+ },
+ {
+  "nombre": "ollama: cargado, sin hacer nada",
+  "segundos": 30.0,
+  "watts": 12.07,
+  "nucleos": 0.07,
+  "perfil": "power-saver"
+ },
+ {
+  "nombre": "whisper small: transcribir",
+  "segundos": 51.1,
+  "watts": 15.59,
+  "nucleos": 4.15,
+  "perfil": "power-saver",
+  "frases": 15,
+  "texto": "Mandale un mail a Lucía diciendo que mañana llegó a las 10 y"
+ },
+ {
+  "nombre": "whisper base: transcribir",
+  "segundos": 51.3,
+  "watts": 14.32,
+  "nucleos": 4.27,
+  "perfil": "power-saver",
+  "frases": 36,
+  "texto": "Cece, mandale un mail, alucía diciendo que mañana llevo a la"
+ },
+ {
+  "nombre": "piper: generar la voz",
+  "segundos": 40.5,
+  "watts": 14.24,
+  "nucleos": 4.08,
+  "perfil": "power-saver",
+  "frases": 63,
+  "segundos_de_audio": 354.3
+ },
+ {
+  "nombre": "escucha continua, en silencio",
+  "segundos": 60.1,
+  "watts": 8.97,
+  "nucleos": 0.12,
+  "perfil": "power-saver"
+ },
+ {
+  "nombre": "reposo, al final",
+  "segundos": 30.0,
+  "watts": 8.4,
+  "nucleos": 0.06,
+  "perfil": "power-saver"
+ },
+ {
+  "nombre": "reposo",
+  "segundos": 40.2,
+  "watts": 8.3,
+  "nucleos": 0.06,
+  "perfil": "power-saver"
+ },
+ {
+  "nombre": "whisper tiny: transcribir",
+  "segundos": 45.7,
+  "watts": 13.46,
+  "nucleos": 4.32,
+  "perfil": "power-saver",
+  "frases": 46,
+  "texto": "Cece, mandala un mail, alucía diciendo que mañana llegó a la"
+ },
+ {
+  "nombre": "whisper medium: transcribir",
+  "segundos": 47.7,
+  "watts": 15.28,
+  "nucleos": 4.11,
+  "perfil": "power-saver",
+  "frases": 5,
+  "texto": "Cece, mandale un mail a Lucía diciendo que mañana llego a la"
+ },
+ {
+  "nombre": "voz a una salida muda",
+  "segundos": 40.3,
+  "watts": 8.45,
+  "nucleos": 0.08,
+  "perfil": "power-saver",
+  "frases": 7
+ },
+ {
+  "nombre": "voz por los parlantes",
+  "segundos": 40.2,
+  "watts": 8.69,
+  "nucleos": 0.08,
+  "perfil": "power-saver",
+  "frases": 7
+ },
+ {
+  "nombre": "escucha continua con cancelación de eco",
+  "segundos": 60.1,
+  "watts": 9.82,
+  "nucleos": 0.3,
+  "perfil": "power-saver"
+ },
+ {
+  "nombre": "escucha con eco, y Cece hablando",
+  "segundos": 45.3,
+  "watts": 10.14,
+  "nucleos": 0.36,
+  "perfil": "power-saver",
+  "frases": 8
+ },
+ {
+  "nombre": "internet: un pedido por segundo",
+  "segundos": 40.7,
+  "watts": 8.79,
+  "nucleos": 0.07,
+  "perfil": "power-saver",
+  "pedidos": 27
+ },
+ {
+  "nombre": "google: «¿qué tengo esta semana?» cada 2 s",
+  "segundos": 41.0,
+  "watts": 8.48,
+  "nucleos": 0.12,
+  "perfil": "power-saver",
+  "pedidos": 15
+ },
+ {
+  "nombre": "ventana abierta, sin hacer nada",
+  "segundos": 25.4,
+  "watts": 8.76,
+  "nucleos": 0.15,
+  "perfil": "power-saver"
+ },
+ {
+  "nombre": "ventana mostrando una respuesta que llega",
+  "segundos": 45.3,
+  "watts": 9.88,
+  "nucleos": 0.45,
+  "perfil": "power-saver"
+ },
+ {
+  "nombre": "reposo, al final",
+  "segundos": 30.0,
+  "watts": 8.37,
+  "nucleos": 0.06,
+  "perfil": "power-saver"
+ }
+]

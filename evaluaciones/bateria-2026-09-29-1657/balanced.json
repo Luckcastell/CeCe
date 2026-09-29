@@ -1,0 +1,175 @@
+[
+ {
+  "nombre": "reposo",
+  "segundos": 50.4,
+  "watts": 8.19,
+  "nucleos": 0.05,
+  "perfil": "balanced"
+ },
+ {
+  "nombre": "un núcleo al 100 %",
+  "segundos": 30.2,
+  "watts": 12.59,
+  "nucleos": 1.05,
+  "perfil": "balanced"
+ },
+ {
+  "nombre": "ollama: cargar el modelo",
+  "segundos": 25.5,
+  "watts": 15.75,
+  "nucleos": 0.45,
+  "perfil": "balanced",
+  "carga_s": 5.5
+ },
+ {
+  "nombre": "ollama: escribiendo respuestas",
+  "segundos": 77.4,
+  "watts": 24.99,
+  "nucleos": 4.01,
+  "perfil": "balanced",
+  "respuestas": 7,
+  "tokens": 394,
+  "tokens_por_s": 6.5
+ },
+ {
+  "nombre": "ollama: cargado, sin hacer nada",
+  "segundos": 30.0,
+  "watts": 11.85,
+  "nucleos": 0.06,
+  "perfil": "balanced"
+ },
+ {
+  "nombre": "whisper small: transcribir",
+  "segundos": 51.7,
+  "watts": 15.04,
+  "nucleos": 4.18,
+  "perfil": "balanced",
+  "frases": 15,
+  "texto": "Mandale un mail a Lucía diciendo que mañana llegó a las 10 y"
+ },
+ {
+  "nombre": "whisper base: transcribir",
+  "segundos": 50.2,
+  "watts": 14.89,
+  "nucleos": 4.38,
+  "perfil": "balanced",
+  "frases": 38,
+  "texto": "Cece, mandale un mail, alucía diciendo que mañana llevo a la"
+ },
+ {
+  "nombre": "piper: generar la voz",
+  "segundos": 40.5,
+  "watts": 14.32,
+  "nucleos": 4.08,
+  "perfil": "balanced",
+  "frases": 70,
+  "segundos_de_audio": 393.8
+ },
+ {
+  "nombre": "escucha continua, en silencio",
+  "segundos": 60.5,
+  "watts": 8.91,
+  "nucleos": 0.12,
+  "perfil": "balanced"
+ },
+ {
+  "nombre": "reposo, al final",
+  "segundos": 30.0,
+  "watts": 8.12,
+  "nucleos": 0.05,
+  "perfil": "balanced"
+ },
+ {
+  "nombre": "reposo",
+  "segundos": 40.2,
+  "watts": 8.33,
+  "nucleos": 0.07,
+  "perfil": "balanced"
+ },
+ {
+  "nombre": "whisper tiny: transcribir",
+  "segundos": 45.7,
+  "watts": 14.09,
+  "nucleos": 4.55,
+  "perfil": "balanced",
+  "frases": 56,
+  "texto": "Cece, mandala un mail, alucía diciendo que mañana llegó a la"
+ },
+ {
+  "nombre": "whisper medium: transcribir",
+  "segundos": 47.1,
+  "watts": 15.09,
+  "nucleos": 4.11,
+  "perfil": "balanced",
+  "frases": 5,
+  "texto": "Cece, mandale un mail a Lucía diciendo que mañana llego a la"
+ },
+ {
+  "nombre": "voz a una salida muda",
+  "segundos": 40.2,
+  "watts": 8.5,
+  "nucleos": 0.08,
+  "perfil": "balanced",
+  "frases": 7
+ },
+ {
+  "nombre": "voz por los parlantes",
+  "segundos": 40.2,
+  "watts": 8.74,
+  "nucleos": 0.08,
+  "perfil": "balanced",
+  "frases": 7
+ },
+ {
+  "nombre": "escucha continua con cancelación de eco",
+  "segundos": 60.0,
+  "watts": 9.88,
+  "nucleos": 0.3,
+  "perfil": "balanced"
+ },
+ {
+  "nombre": "escucha con eco, y Cece hablando",
+  "segundos": 45.3,
+  "watts": 10.18,
+  "nucleos": 0.34,
+  "perfil": "balanced",
+  "frases": 8
+ },
+ {
+  "nombre": "internet: un pedido por segundo",
+  "segundos": 40.8,
+  "watts": 8.26,
+  "nucleos": 0.06,
+  "perfil": "balanced",
+  "pedidos": 25
+ },
+ {
+  "nombre": "google: «¿qué tengo esta semana?» cada 2 s",
+  "segundos": 40.7,
+  "watts": 8.19,
+  "nucleos": 0.1,
+  "perfil": "balanced",
+  "pedidos": 15
+ },
+ {
+  "nombre": "ventana abierta, sin hacer nada",
+  "segundos": 25.5,
+  "watts": 8.1,
+  "nucleos": 0.09,
+  "perfil": "balanced"
+ },
+ {
+  "nombre": "ventana mostrando una respuesta que llega",
+  "segundos": 45.3,
+  "watts": 9.75,
+  "nucleos": 0.44,
+  "perfil": "balanced"
+ },
+ {
+  "nombre": "reposo, al final",
+  "segundos": 30.0,
+  "watts": 8.28,
+  "nucleos": 0.06,
+  "perfil": "balanced"
+ }
+]
