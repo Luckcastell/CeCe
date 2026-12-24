@@ -1,0 +1,35 @@
+22:48:16 Empieza: 1 modelos; libres 25.2 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+22:48:16 qwen3:4b-instruct: cargando
+22:49:47 qwen3:4b-instruct p1 numero_de: ✓
+22:50:24 qwen3:4b-instruct p1 donde_queda: ✓
+22:50:46 qwen3:4b-instruct p1 como_llego: ✓
+22:51:13 qwen3:4b-instruct p1 caminando: ✓
+22:51:46 qwen3:4b-instruct p1 en_colectivo: ✓
+22:52:14 qwen3:4b-instruct p1 trafico: ✓
+22:52:47 qwen3:4b-instruct p1 horario_farmacia: ✗ la respuesta no dice «\b20\b»
+22:53:27 qwen3:4b-instruct p1 farmacia_cerca: ✓
+22:53:52 qwen3:4b-instruct p1 guardar_lugar: ✓
+22:54:18 qwen3:4b-instruct p1 torre_ifel: ✓
+22:54:53 qwen3:4b-instruct p2 numero_de: ✓
+22:55:30 qwen3:4b-instruct p2 donde_queda: ✓
+22:55:52 qwen3:4b-instruct p2 como_llego: ✓
+22:56:20 qwen3:4b-instruct p2 caminando: ✓
+22:56:53 qwen3:4b-instruct p2 en_colectivo: ✓
+22:57:21 qwen3:4b-instruct p2 trafico: ✓
+22:57:54 qwen3:4b-instruct p2 horario_farmacia: ✗ la respuesta no dice «\b20\b»
+22:58:34 qwen3:4b-instruct p2 farmacia_cerca: ✓
+22:58:59 qwen3:4b-instruct p2 guardar_lugar: ✓
+22:59:25 qwen3:4b-instruct p2 torre_ifel: ✓
+23:00:00 qwen3:4b-instruct p3 numero_de: ✓
+23:00:37 qwen3:4b-instruct p3 donde_queda: ✓
+23:00:59 qwen3:4b-instruct p3 como_llego: ✓
+23:01:27 qwen3:4b-instruct p3 caminando: ✓
+23:02:03 qwen3:4b-instruct p3 en_colectivo: ✓
+23:02:31 qwen3:4b-instruct p3 trafico: ✓
+23:03:05 qwen3:4b-instruct p3 horario_farmacia: ✗ la respuesta no dice «\b20\b»
+23:03:45 qwen3:4b-instruct p3 farmacia_cerca: ✓
+23:04:12 qwen3:4b-instruct p3 guardar_lugar: ✓
+23:04:38 qwen3:4b-instruct p3 torre_ifel: ✓
+23:04:38 qwen3:4b-instruct: {"acierto": 0.9, "corridas": 30, "latencia_mediana": 30.42532537850002, "latencia_p90": 39.54501086900018, "primer_texto_mediana": 27.960013116000482, "estilo_limpio": 1.0, "por_caso": {"numero_de": 1.0, "donde_queda": 1.0, "como_llego": 1.0, "caminando": 1.0, "en_colectivo": 1.0, "trafico": 1.0, "horario_farmacia": 0.0, "farmacia_cerca": 1.0, "guardar_lugar": 1.0, "torre_ifel": 1.0}, "genera_tps": 6.907203887843516, "memoria_gb": 3.817385234}
+23:04:38 Nuevo mejor: qwen3:4b-instruct (False, 0.9, -30.42532537850002)
+23:04:38 Terminó. Mejor: ('qwen3:4b-instruct', (False, 0.9, -30.42532537850002)). Libres 25.2 GB

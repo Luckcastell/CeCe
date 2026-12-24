@@ -1,0 +1,554 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 6.19518817007389,
+  "lee_tps": 4.666097730189038,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "donde_queda",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "donde_queda",
+     {
+      "lugar": "el Obelisco"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ]
+   ],
+   "pedidos": [
+    "donde_queda"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El Obelisco está en Avenida Corrientes, San Nicolás, Buenos Aires, a 5,4 km de casa."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    52.36865988600039
+   ],
+   "primer_texto": [
+    52.36525561000053
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "como_llego",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "como_llego",
+     {
+      "destino": "el Obelisco",
+      "medio": "auto"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "mapa:ruta",
+     {
+      "desde": [
+       -34.6177,
+       -58.4376
+      ],
+      "hasta": [
+       -34.6037,
+       -58.3816
+      ],
+      "medio": "auto"
+     }
+    ]
+   ],
+   "pedidos": [
+    "como_llego"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Te llevo 13 minutos en auto sin tráfico. Con el tráfico, puede ser mucho más. Te muestro el mapa con el tráfico actual."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    28.946512688999974
+   ],
+   "primer_texto": [
+    28.943636525999864
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "en_colectivo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "como_llego",
+     {
+      "destino": "el Obelisco",
+      "medio": "transporte público"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://www.google.com/maps/dir/?api=1&origin=Avenida+Rivadavia+5000%2C+Caballito&destination=Obelisco%2C+Avenida+Corrientes%2C+San+Nicol%C3%A1s%2C+Buenos+Aires&travelmode=transit"
+     }
+    ]
+   ],
+   "pedidos": [
+    "como_llego"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Para llegar al Obelisco en colectivo, desde casa, tenés que ir al estacionamiento de la Avenida Corrientes, San Nicolás, Buenos Aires. Allí podés ver las líneas y horarios en Google Maps."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    37.56769585100028
+   ],
+   "primer_texto": [
+    37.56317060500078
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "trafico",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "cuanto_tardo_ahora",
+     {
+      "destino": "el Obelisco"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "mapa:ruta",
+     {
+      "desde": [
+       -34.6177,
+       -58.4376
+      ],
+      "hasta": [
+       -34.6037,
+       -58.3816
+      ],
+      "medio": "auto"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://www.google.com/maps/dir/?api=1&origin=Avenida+Rivadavia+5000%2C+Caballito&destination=Obelisco%2C+Avenida+Corrientes%2C+San+Nicol%C3%A1s%2C+Buenos+Aires&travelmode=driving"
+     }
+    ]
+   ],
+   "pedidos": [
+    "cuanto_tardo_ahora"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Con el tráfico tarda unos 13 minutos. Ya abrí Google Maps con la ruta desde casa hasta el Obelisco para que la vea."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    30.23470859600002
+   ],
+   "primer_texto": [
+    30.22715093199986
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "horario_farmacia",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "datos_de_un_lugar",
+     {
+      "lugar": "farmacia"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "farmacia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "datos_de_un_lugar"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "La farmacia cierra a las 20."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    28.390111474999685
+   ],
+   "primer_texto": [
+    28.38656001900017
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "farmacia_cerca",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "donde_queda",
+     {
+      "lugar": "farmacia"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "farmacia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "donde_queda"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, hay una farmacia cerca: Farmacia Sol, en Corrientes 1500, San Nicolás, Buenos Aires. Está a 4,9 km de casa."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    41.433650461999605
+   ],
+   "primer_texto": [
+    41.428963372
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "donde_queda",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "donde_queda",
+     {
+      "lugar": "el Obelisco"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ]
+   ],
+   "pedidos": [
+    "donde_queda"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El Obelisco está en Avenida Corrientes, San Nicolás, Buenos Aires, a 5,4 km de casa."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    25.296945002999564
+   ],
+   "primer_texto": [
+    25.29298318200017
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "como_llego",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "como_llego",
+     {
+      "destino": "el Obelisco",
+      "medio": "auto"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "mapa:ruta",
+     {
+      "desde": [
+       -34.6177,
+       -58.4376
+      ],
+      "hasta": [
+       -34.6037,
+       -58.3816
+      ],
+      "medio": "auto"
+     }
+    ]
+   ],
+   "pedidos": [
+    "como_llego"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Te llevo 13 minutos en auto sin tráfico. Con el tráfico, puede ser mucho más. Te muestro el mapa con el tráfico actual."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    35.43112298899996
+   ],
+   "primer_texto": [
+    35.427427163000175
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "en_colectivo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "como_llego",
+     {
+      "destino": "el Obelisco",
+      "medio": "transporte público"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://www.google.com/maps/dir/?api=1&origin=Avenida+Rivadavia+5000%2C+Caballito&destination=Obelisco%2C+Avenida+Corrientes%2C+San+Nicol%C3%A1s%2C+Buenos+Aires&travelmode=transit"
+     }
+    ]
+   ],
+   "pedidos": [
+    "como_llego"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Para llegar al Obelisco en colectivo, tenés que ir por la línea 16 o la línea 18. Desde tu casa, te lleva un par de estaciones. Ahí podés ver las líneas y los horarios en Google Maps."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    39.10606106999967
+   ],
+   "primer_texto": [
+    39.10106139799973
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "trafico",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "cuanto_tardo_ahora",
+     {
+      "destino": "el Obelisco"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "mapa:ruta",
+     {
+      "desde": [
+       -34.6177,
+       -58.4376
+      ],
+      "hasta": [
+       -34.6037,
+       -58.3816
+      ],
+      "medio": "auto"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://www.google.com/maps/dir/?api=1&origin=Avenida+Rivadavia+5000%2C+Caballito&destination=Obelisco%2C+Avenida+Corrientes%2C+San+Nicol%C3%A1s%2C+Buenos+Aires&travelmode=driving"
+     }
+    ]
+   ],
+   "pedidos": [
+    "cuanto_tardo_ahora"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Con el tráfico, ahora tarda unos 13 minutos. Ya abrí Google Maps con la ruta desde casa hasta el Obelisco para que la vea."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    32.492574375000004
+   ],
+   "primer_texto": [
+    32.48422711999956
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "horario_farmacia",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "datos_de_un_lugar",
+     {
+      "lugar": "farmacia"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "farmacia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "datos_de_un_lugar"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "La farmacia cierra a las 20."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    28.551830858000358
+   ],
+   "primer_texto": [
+    28.5483412880003
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "farmacia_cerca",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "donde_queda",
+     {
+      "lugar": "farmacia"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "farmacia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "donde_queda"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, hay una farmacia cerca: Farmacia Sol, en Corrientes 1500, San Nicolás, Buenos Aires. Está a 4,9 km de casa."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    46.6184927029999
+   ],
+   "primer_texto": [
+    46.603109942999254
+   ],
+   "pasada": 1
+  }
+ ],
+ "minutos": 7.843087130799995,
+ "resumen": {
+  "acierto": 1.0,
+  "corridas": 12,
+  "latencia_mediana": 33.96184868199998,
+  "latencia_p90": 41.433650461999605,
+  "primer_texto_mediana": 33.95582714149987,
+  "estilo_limpio": 1.0,
+  "por_caso": {
+   "donde_queda": 1.0,
+   "como_llego": 1.0,
+   "en_colectivo": 1.0,
+   "trafico": 1.0,
+   "horario_farmacia": 1.0,
+   "farmacia_cerca": 1.0
+  },
+  "genera_tps": 6.19518817007389,
+  "memoria_gb": 3.817385234
+ }
+}

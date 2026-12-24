@@ -16,6 +16,7 @@ from ce_ce.core.herramientas.calculos import herramientas_de_calculo
 from ce_ce.core.herramientas.equipo import herramientas_del_equipo
 from ce_ce.core.herramientas.internet import herramientas_de_internet, herramientas_del_navegador
 from ce_ce.core.herramientas.listas import herramientas_de_listas
+from ce_ce.core.herramientas.mapas import ServicioDeMapas, herramientas_de_mapas
 from ce_ce.core.herramientas.memoria import herramientas_de_memoria
 from ce_ce.core.herramientas.mensajes import Correo, herramientas_de_mensajes
 from ce_ce.core.herramientas.nube import Nube, herramientas_de_la_nube
@@ -60,6 +61,7 @@ def por_tema(
     calendario: Calendario | None = None,
     tareas: Tareas | None = None,
     correo: Correo | None = None,
+    mapas: ServicioDeMapas | None = None,
 ) -> dict[str, list[Herramienta]]:
     temas: dict[str, list[Herramienta]] = {
         "base": [FECHA_Y_HORA, LISTAR_CARPETA, ABRIR_APLICACION, CREAR_ARCHIVO, LEER_ARCHIVO,
@@ -91,6 +93,9 @@ def por_tema(
         pendientes = herramientas_de_agenda(None, tareas)
         if pendientes:
             temas["tareas"] = pendientes
+        # Mapas (29/09/2026): OpenStreetMap, y Google Maps en el navegador.
+        if mapas is not None:
+            temas["mapas"] = herramientas_de_mapas(mapas, memoria, abrir)
     if terminal:
         temas["terminal"] = herramientas_de_terminal(
             lectura_sin_contrasena, modificacion_sin_contrasena

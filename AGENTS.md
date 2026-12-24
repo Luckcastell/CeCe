@@ -45,7 +45,7 @@ Prueba que abre la ventana de verdad y por eso no entra en `pytest`. No usa
 Ollama ni toca el historial real, y corre aunque haya un Ce.Ce abierto:
 
 ```bash
-uv run python scripts/prueba_ventana.py --tema claro   # 110 comprobaciones y capturas en /tmp/ce-ce-capturas
+uv run python scripts/prueba_ventana.py --tema claro   # 114 comprobaciones y capturas en /tmp/ce-ce-capturas
 ```
 
 El doble clic en las barras no se puede probar sin un clic de verdad: esta
@@ -299,6 +299,38 @@ Regla central: **el core no importa GTK**. Lo verifica `tests/test_core_sin_gtk.
   API no deja): `Persona.recurso` vacío. Si está en la agenda de Cece y en
   Google, `borrar_contacto` pregunta de dónde (`de`). Lo que queda de un
   teléfono o mail conserva su tipo en Google (`_conservando`).
+- **Mapas** (29/09/2026, fase 1 del plan de `PLAN.md`, modo A):
+  `core/herramientas/mapas.py` (tema «mapas»: `donde_queda`, `como_llego`,
+  `cuanto_tardo_ahora`, `datos_de_un_lugar`, `abrir_en_el_mapa`,
+  `ver_lugares`, `guardar_lugar`, `borrar_lugar` con contraseña) sobre
+  `sysint/osm.py`: Nominatim (buscar, con horario y teléfono en
+  `extratags`) y las rutas de FOSSGIS (auto, a pie, bici; **sin tráfico**, y
+  se dice). Sus reglas de uso: `User-Agent` con el enlace al proyecto, un
+  pedido por segundo a Nominatim, lo consultado se guarda un día. El
+  transporte público y el tráfico se abren en Google Maps en el navegador
+  (sin clave). **Desde dónde**: el lugar que nombre el pedido, si no el
+  predeterminado (Preferencias → Memoria → Lugares, tabla `lugares` de
+  `memoria.sqlite3`; la estrella lo elige), y si no hay, se pregunta. Los
+  horarios de OSM («Mo-Fr 09:00-20:00; PH off») los traduce
+  `core/herramientas/horarios.py`; lo raro (meses, amanecer) no se adivina:
+  se muestra tal cual. **Lo genérico y lo propio se buscan distinto**
+  (`buscar_lugares`): «una farmacia», «el súper de a la vuelta»
+  (`tipo_generico`) en radios de 700 m, 2 km y 10 km con hasta 50 resultados,
+  y gana el más cercano (Nominatim no devuelve los más cercanos: con 5 en
+  5 km daba una a 1,5 km habiendo una a 230 m); un nombre propio, primero en
+  30 km y por relevancia, con lo que se llama igual adelante, después lo que
+  tiene sus palabras, y lo que está a más de 100 km al final (`ordenar`); sin
+  el artículo (`sin_articulo`). Sólo por cercanía, «el Obelisco» era la
+  Terminal de Combis Obelisco; en todo el mundo, «museo de bellas artes» era
+  el de Salta. **A Google Maps se le pasa la dirección escrita**
+  (`Sitio.en_maps`), no el punto: con coordenadas elegía el comercio de ese
+  punto o el número de al lado. `normalizar` lleva «cierra» a «cerrá»: los
+  disparadores aceptan las dos (y `cerrar_aplicacion` excluye «¿a qué hora
+  cierra…?»). **Fase 2**: cada pedido anota en `uso_de_mapas` qué faltó
+  (horario, teléfono, tráfico, transporte), sin nombres ni direcciones; el
+  resumen, en Preferencias → Memoria → Lugares. En la Ciudad, OSM tiene el
+  horario del 15 % de los comercios y el teléfono del 11 %
+  (`scripts/cobertura_osm.py`).
 - `core/cerebro/voseo.py`: **de vos, aunque el modelo tutee**. Las formas de
   tuteo que no pueden ser otra cosa («tienes», «dime», «por ti») pasan a
   voseo antes de mostrar, leer y guardar, en los dos cerebros. `Voseador`

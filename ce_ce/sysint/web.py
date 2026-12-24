@@ -21,7 +21,9 @@ log = logging.getLogger(__name__)
 ESPERA_S = 12
 # Tope de lo que se baja: una página enorme no entra en el contexto del modelo.
 MAXIMO_BYTES = 2_000_000
-AGENTE = f"Ce.Ce/{VERSION} (asistente personal local)"
+# Con el enlace al proyecto: las reglas de uso de Nominatim (OpenStreetMap)
+# piden que la aplicación se pueda identificar.
+AGENTE = f"Ce.Ce/{VERSION} (asistente personal local; https://github.com/Luckcastell/CeCe)"
 # Muchas páginas (ArtStation, detrás de Cloudflare) rechazan con 403 a lo que no
 # parece un navegador (24/09/2026). Para leer páginas se presenta como uno; los
 # servicios con API (clima, dólar, Wikipedia) siguen con el nombre de Ce.Ce.

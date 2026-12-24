@@ -248,7 +248,8 @@ class Charla:
             self.nombre = nombre
 
     def borrar(self, charla_id: int) -> None:
-        """Borra una guardada. Si es la abierta, sigue en pantalla pero sin guardar."""
+        """Borra una guardada. Si es la abierta, queda sin guardar (la ventana,
+        además, pasa a una charla nueva)."""
         if self._historial is None:
             return
         self._historial.borrar(charla_id)

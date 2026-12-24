@@ -288,7 +288,8 @@ def herramientas_de_internet(
                 # Datos concretos, que el modelo contestaba de memoria o negaba
                 # («no existe la torre ifel», 24/09/2026): se le insiste en buscar.
                 r"\b(que tan (grande|alto|lejos|largo|viejo|profundo)|cuanto mide|cuanto pesa"
-                r"|donde queda|capital de|cuando (fue|nacio|murio|se (construyo|fundo|creo)))\b",
+                # «Dónde queda» es de mapas (29/09/2026).
+                r"|capital de|cuando (fue|nacio|murio|se (construyo|fundo|creo)))\b",
             ),
             describir=lambda consulta: f"Buscar en la web «{consulta}»",
         ),

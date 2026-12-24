@@ -58,6 +58,12 @@ PALABRAS: dict[str, str] = {
     r" cancion|musica)",
     "listas": r"\blista|compras|pendientes|super(mercado)?\b",
     "nube": r"\bone ?drive\b|\bdrive\b|\bnube\b",
+    # Mapas (29/09/2026): OpenStreetMap, y Google Maps en el navegador.
+    "mapas": r"\bdonde queda|\bcomo (llego|voy|ir|se llega)\b|cuanto (tardo|tarda|demoro|se tarda)"
+    r"|distancia|\bruta\b|\bmapa|google maps|trafico"
+    r"|(a|hasta) que hora (abre|abri|cierra|cerra|atiende)|esta abiert[oa]|horarios? de"
+    r"|\bcerca\b|\blejos\b|kilometros|\bkm\b|mis lugares"
+    r"|lugares guardados|\bdireccion\b|caminando|en bici|en colectivo|en subte",
     # «Agenda» sola es la de contactos (mensajes): acá, «agendame» y lo demás.
     "calendario": r"\bagenda(me|lo|la)\b|calendario|\bevento|reunion|\bturno\b"
     r"|que tengo (hoy|manana|pasado|el|esta|este|para)|mi agenda de",
@@ -71,7 +77,7 @@ PALABRAS: dict[str, str] = {
     # es la torre Eiffel?»): el modelo las contestaba de memoria, o decía que
     # no existían (24/09/2026).
     r"|hora (es )?en\b|horario de|cuanto mide|que tan (grande|alto|lejos|largo|viejo)"
-    r"|donde (queda|esta ubicad)|capital de|definicion|significado|quien (invento|escribio"
+    r"|donde esta ubicad|capital de|definicion|significado|quien (invento|escribio"
     r"|gano|descubrio)|cuando (fue|nacio|murio|se (creo|construyo|fundo))|historia de",
     "terminal": r"comando|terminal|consola|instalad|version de|paquete|proceso|servicio"
     r"|kernel|ejecuta|\bgit\b|\bapt\b|\bsnap\b|sistema operativo|ubuntu",

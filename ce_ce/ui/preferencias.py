@@ -21,7 +21,7 @@ from __future__ import annotations
 import threading
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import gi
 
@@ -36,6 +36,7 @@ from ce_ce.core.config import MODELOS_DE_CLAUDE, Config  # noqa: E402
 from ce_ce.core.despertar import PALABRA  # noqa: E402
 from ce_ce.core.dictation.capture import MicrophoneStream  # noqa: E402
 from ce_ce.core.dictation.modelos import MODELOS  # noqa: E402
+from ce_ce.core.herramientas.mapas import Sitio  # noqa: E402
 from ce_ce.core.herramientas.memoria import decir_cuando  # noqa: E402
 from ce_ce.core.lectura.velocidad import (  # noqa: E402
     PASO_DE_VELOCIDAD,
@@ -1095,6 +1096,23 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
         agregar.connect("clicked", lambda _b: self._agregar_contacto())
         self.grupo_contactos.set_header_suffix(agregar)
         pagina.add(self.grupo_contactos)
+        # Mapas (29/09/2026): desde dónde calcular «¿cómo llego…?».
+        self.grupo_lugares = Adw.PreferencesGroup(
+            title="Lugares",
+            description=(
+                "Para «¿cómo llego…?» y «desde el trabajo». La estrella marca el "
+                "predeterminado: desde donde se calcula si no decís otro."
+            ),
+        )
+        agregar_lugar = Gtk.Button(
+            icon_name="list-add-symbolic",
+            valign=Gtk.Align.CENTER,
+            tooltip_text="Agregar un lugar",
+            css_classes=["flat"],
+        )
+        agregar_lugar.connect("clicked", lambda _b: self._agregar_lugar())
+        self.grupo_lugares.set_header_suffix(agregar_lugar)
+        pagina.add(self.grupo_lugares)
         self.mostrar_memoria()
 
     def mostrar_memoria(self) -> None:
@@ -1142,6 +1160,162 @@ class PreferenciasDeVoz(Adw.PreferencesDialog):
             )
         if not memoria.contactos():
             self._fila(self.grupo_contactos, "La agenda está vacía.", "Agregá uno con el +")
+        self._mostrar_lugares(memoria)
+
+    def _mostrar_lugares(self, memoria: Memoria) -> None:
+        for lugar in memoria.lugares():
+            fila = Adw.ActionRow(
+                title=GLib.markup_escape_text(lugar.nombre),
+                subtitle=GLib.markup_escape_text(lugar.direccion),
+            )
+            estrella = Gtk.Button(
+                icon_name="starred-symbolic" if lugar.predeterminado else "non-starred-symbolic",
+                valign=Gtk.Align.CENTER,
+                tooltip_text=(
+                    "Es el predeterminado" if lugar.predeterminado else "Usar como predeterminado"
+                ),
+                css_classes=["flat"],
+            )
+            estrella.connect("clicked", lambda _b, n=lugar.numero: self._predeterminar(memoria, n))
+            fila.add_suffix(estrella)
+            borrar = Gtk.Button(
+                icon_name="user-trash-symbolic",
+                valign=Gtk.Align.CENTER,
+                tooltip_text="Borrar",
+                css_classes=["flat"],
+            )
+            borrar.connect(
+                "clicked",
+                lambda _b, g=lugar: self._confirmar(
+                    f"¿Borrar el lugar «{g.nombre}»?", "Borrar",
+                    lambda: memoria.borrar_lugar(g.numero),
+                ),
+            )  # fmt: skip
+            fila.add_suffix(borrar)
+            self.grupo_lugares.add(fila)
+            self._filas.append((self.grupo_lugares, fila))
+        if not memoria.lugares():
+            self._fila(self.grupo_lugares, "No hay lugares guardados.", "Agregá tu casa con el +")
+        # Fase 2 del plan de mapas: cuánto habría ayudado Google (sólo en esta
+        # máquina, sin nombres ni direcciones).
+        from ce_ce.core.herramientas.mapas import resumen_de_uso
+
+        uso = resumen_de_uso(memoria.uso_de_mapas(datetime.now() - timedelta(days=30)))
+        self._fila(
+            self.grupo_lugares,
+            "Lo que les faltó a los mapas (30 días)",
+            uso or "Todavía no hubo pedidos de mapas.",
+        )
+
+    def _predeterminar(self, memoria: Memoria, numero: int) -> None:
+        memoria.predeterminar_lugar(numero)
+        self.mostrar_memoria()
+
+    def _agregar_lugar(self) -> None:
+        """El nombre y la dirección; se busca la dirección (OpenStreetMap) y se
+        muestra lo encontrado para confirmar antes de guardar."""
+        if not self._config.internet.permitir:
+            self.add_toast(Adw.Toast(
+                title="Internet está apagado (Permisos): sin eso no se puede buscar la dirección."
+            ))  # fmt: skip
+            return
+        caja = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        nombre = Gtk.Entry(placeholder_text="Nombre: casa, trabajo, facultad…")
+        direccion = Gtk.Entry(placeholder_text="Dirección, con el número y la ciudad")
+        caja.append(nombre)
+        caja.append(direccion)
+        dialogo = Adw.AlertDialog(heading="Agregar un lugar", extra_child=caja)
+        dialogo.entradas = (nombre, direccion)
+        dialogo.add_response("no", "Cancelar")
+        dialogo.add_response("si", "Buscar")
+        dialogo.set_response_appearance("si", Adw.ResponseAppearance.SUGGESTED)
+        dialogo.set_default_response("si")
+        dialogo.set_close_response("no")
+
+        def al_responder(_d: Adw.AlertDialog, respuesta: str) -> None:
+            quien, donde = nombre.get_text().strip(), direccion.get_text().strip()
+            if respuesta != "si" or self._memoria is None:
+                return
+            if not quien or not donde:
+                self._avisar_luego("Hacen falta el nombre y la dirección: no se guardó.")
+                return
+            if self._memoria.lugar(quien) is not None:
+                self._avisar_luego(f"Ya hay un lugar «{quien}»: borralo antes.")
+                return
+            threading.Thread(
+                target=self._buscar_lugar, args=(quien, donde), name="buscar-lugar", daemon=True
+            ).start()
+
+        dialogo.connect("response", al_responder)
+        dialogo.present(self)
+
+    def _avisar_luego(self, texto: str) -> None:
+        """Un instante después de «response», como todo lo de los diálogos."""
+
+        def avisar() -> bool:
+            self.add_toast(Adw.Toast(title=texto))
+            return False
+
+        GLib.idle_add(avisar)
+
+    def _buscar_lugar(self, nombre: str, direccion: str) -> None:
+        """En un hilo aparte: la búsqueda sale a internet."""
+        from ce_ce.core.herramientas.mapas import SinMapa
+        from ce_ce.sysint.osm import OpenStreetMap
+
+        memoria = self._memoria
+        cerca = memoria.lugar_predeterminado() if memoria is not None else None
+        try:
+            encontrados = OpenStreetMap().buscar(
+                direccion, (cerca.latitud, cerca.longitud) if cerca else None, limite=1
+            )
+            error = ""
+        except SinMapa as falla:
+            encontrados, error = [], str(falla)
+
+        def mostrar() -> bool:
+            if not encontrados:
+                self.add_toast(Adw.Toast(
+                    title=error or "No encontré esa dirección: probá con el número y la ciudad."
+                ))  # fmt: skip
+                return False
+            self._confirmar_lugar(nombre, encontrados[0])
+            return False
+
+        GLib.idle_add(mostrar)
+
+    def _confirmar_lugar(self, nombre: str, sitio: Sitio) -> None:
+        dialogo = Adw.AlertDialog(
+            heading=f"¿Guardar «{nombre}» acá?",
+            body=f"{sitio.direccion}\n\nEs lo que encontré en OpenStreetMap.",
+        )
+        dialogo.add_response("no", "No es ésa")
+        dialogo.add_response("si", "Guardar")
+        dialogo.set_response_appearance("si", Adw.ResponseAppearance.SUGGESTED)
+        dialogo.set_default_response("si")
+        dialogo.set_close_response("no")
+
+        def al_responder(_d: Adw.AlertDialog, respuesta: str) -> None:
+            if respuesta != "si" or self._memoria is None:
+                return
+            memoria = self._memoria
+
+            def guardar() -> bool:
+                from ce_ce.core.memoria import SinMemoria
+
+                try:
+                    memoria.guardar_lugar(nombre, sitio.direccion, *sitio.punto)
+                    aviso = f"Guardé «{nombre}»."
+                except (SinMemoria, ValueError) as error:
+                    aviso = f"No se guardó: {error}"
+                self.add_toast(Adw.Toast(title=aviso))
+                self.mostrar_memoria()
+                return False
+
+            GLib.idle_add(guardar)
+
+        dialogo.connect("response", al_responder)
+        dialogo.present(self)
 
     def _mostrar_listas(self, memoria: Memoria) -> None:
         listas = memoria.listas()

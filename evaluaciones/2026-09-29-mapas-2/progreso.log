@@ -1,0 +1,11 @@
+23:06:52 Empieza: 1 modelos; libres 25.2 GB; ya estaban ['qwen3:4b', 'qwen3:4b-instruct']
+23:06:52 qwen3:4b-instruct: cargando
+23:08:14 qwen3:4b-instruct p1 horario_farmacia: ✓
+23:08:33 qwen3:4b-instruct p1 cierra_spotify: ✓
+23:09:08 qwen3:4b-instruct p2 horario_farmacia: ✓
+23:09:26 qwen3:4b-instruct p2 cierra_spotify: ✓
+23:09:59 qwen3:4b-instruct p3 horario_farmacia: ✓
+23:10:17 qwen3:4b-instruct p3 cierra_spotify: ✓
+23:10:17 qwen3:4b-instruct: {"acierto": 1.0, "corridas": 6, "latencia_mediana": 25.988816953499736, "latencia_p90": 34.821216958998775, "primer_texto_mediana": 25.98619007599973, "estilo_limpio": 1.0, "por_caso": {"horario_farmacia": 1.0, "cierra_spotify": 1.0}, "genera_tps": 6.876301350324414, "memoria_gb": 3.817385234}
+23:10:17 Nuevo mejor: qwen3:4b-instruct (False, 1.0, -25.988816953499736)
+23:10:17 Terminó. Mejor: ('qwen3:4b-instruct', (False, 1.0, -25.988816953499736)). Libres 25.2 GB

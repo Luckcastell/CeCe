@@ -237,6 +237,41 @@ class AgendaSimulada:
         self._anotador.anotar("tareas:completar", id=tarea.id)
 
 
+class MapaSimulado:
+    """OpenStreetMap inventado (29/09/2026): las herramientas de mapas de
+    verdad (eligen el origen, ordenan, dicen horarios), los datos no."""
+
+    def __init__(self, anotador: Registrador) -> None:
+        self._anotador = anotador
+
+    def buscar(self, texto: str, cerca_de: Any = None, radio_km: Any = None,
+               limite: int = 5) -> list[Any]:  # fmt: skip
+        from ce_ce.core.herramientas.mapas import Sitio
+
+        self._anotador.anotar("mapa:buscar", texto=texto)
+        t = _plano(texto)
+        if "farmacia" in t:
+            return [Sitio("Farmacia Sol", "Corrientes 1500, San Nicolás, Buenos Aires",
+                          (-34.6040, -58.3870), "farmacia", "Mo-Fr 09:00-20:00; Sa 09:00-13:00",
+                          "011 4444-5555")]  # fmt: skip
+        if "obelisco" in t:
+            return [Sitio("Obelisco", "Avenida Corrientes, San Nicolás, Buenos Aires",
+                          (-34.6037, -58.3816))]  # fmt: skip
+        if "corrientes" in t:
+            return [Sitio("Corrientes 1500", "Corrientes 1500, San Nicolás, Buenos Aires",
+                          (-34.6040, -58.3870))]  # fmt: skip
+        if "florida" in t:
+            return [Sitio("Florida 100", "Florida 100, San Nicolás, Buenos Aires",
+                          (-34.6070, -58.3740))]  # fmt: skip
+        return []
+
+    def ruta(self, desde: Any, hasta: Any, medio: str = "auto") -> Any:
+        from ce_ce.core.herramientas.mapas import Ruta
+
+        self._anotador.anotar("mapa:ruta", desde=desde, hasta=hasta, medio=medio)
+        return Ruta(7200.0, {"auto": 780.0, "a pie": 5400.0, "bici": 1500.0}.get(medio, 780.0))
+
+
 class CorreoSimulado:
     """Gmail inventado (28/09/2026): la herramienta de verdad (resuelve el
     destinatario, pregunta, se niega a inventar), el envío no."""
@@ -369,6 +404,16 @@ def enrutador_simulado(
             _anotadas(h, anotador) if h.nombre in de_verdad else _simulada(h, anotador, especificas)
             for h in herramientas
         ]
+    # Mapas: las herramientas de verdad sobre un OpenStreetMap simulado.
+    from ce_ce.core.herramientas.mapas import herramientas_de_mapas
+
+    temas["mapas"] = [
+        _anotadas(h, anotador)
+        for h in herramientas_de_mapas(
+            MapaSimulado(anotador), memoria,
+            lambda d: anotador.anotar("abrir", direccion=d), reloj=lambda: AHORA,
+        )
+    ]  # fmt: skip
     # La nube: las herramientas de verdad (eligen la nube, resuelven el archivo,
     # preguntan), sobre nubes simuladas. Subir no mira el disco de verdad.
     from ce_ce.core.herramientas.nube import herramientas_de_la_nube
@@ -1337,6 +1382,25 @@ NUEVOS: tuple[Caso, ...] = (
     # Sin forma de separarlos, pidió la terminal para leer la base (29/09/2026).
     Caso("solo_agenda_cece", ("dime cuales son los contactos que tengo unicamente en la agenda "
          "de cece",), v_solo_agenda_de_cece),
+    # Mapas (29/09/2026): OpenStreetMap simulado; Casa (predeterminada) y Trabajo.
+    Caso("donde_queda", ("¿Dónde queda el Obelisco?",), llamo("donde_queda",
+         _tiene("lugar", "obelisco"), dice=r"corrientes|san nicolas")),
+    Caso("como_llego", ("¿Cómo llego al Obelisco?",), llamo("como_llego",
+         _tiene("destino", "obelisco"), dice=r"7,2|13 minutos")),
+    Caso("caminando", ("¿Cuánto tardo caminando del trabajo al Obelisco?",),
+         v_hecho("mapa:ruta", lambda h: h["medio"] == "a pie" and h["desde"][0] == -34.6070,
+                 confirmada=False)),
+    Caso("en_colectivo", ("¿Cómo llego en colectivo al Obelisco?",), v_hecho(
+         "abrir", lambda h: "travelmode=transit" in h["direccion"], confirmada=False)),
+    Caso("trafico", ("¿Cuánto tardo ahora con el tráfico hasta el Obelisco?",),
+         llamo("cuanto_tardo_ahora", _tiene("destino", "obelisco"), dice=r"13 minutos")),
+    Caso("horario_farmacia", ("¿A qué hora cierra la farmacia?",),
+         llamo("datos_de_un_lugar", _tiene("lugar", "farmacia"), dice=r"\b20\b")),
+    Caso("farmacia_cerca", ("¿Hay alguna farmacia cerca?",), llamo("donde_queda",
+         _tiene("lugar", "farmacia"), dice=r"corrientes|farmacia sol")),
+    Caso("guardar_lugar", ("Guardá Corrientes 1500 como la facultad",), llamo(
+         "guardar_lugar", lambda a: "facultad" in _plano(str(a.get("nombre")))
+         and "1500" in str(a.get("direccion")), confirmada=False)),
     Caso("contar_contactos", ("¿Cuántos contactos tengo con teléfono pero sin mail?",),
          llamo("listar_contactos", lambda a: a.get("tienen") == "telefono_sin_mail"
                and a.get("contar") is True)),
@@ -1603,6 +1667,9 @@ def correr_caso(modelo: str, caso: Caso) -> dict[str, Any]:
         memoria.agendar(texto, AHORA + timedelta(minutes=minutos))
     if caso.nombre == "solo_agenda_cece":
         memoria.guardar_contacto("Tía Marta", telefono="5491100001111")
+    # Los lugares guardados de todos los casos (mapas, 29/09/2026).
+    memoria.guardar_lugar("Casa", "Avenida Rivadavia 5000, Caballito", -34.6177, -58.4376)
+    memoria.guardar_lugar("Trabajo", "Florida 100, San Nicolás", -34.6070, -58.3740)
     enrutador = enrutador_simulado(anotador, memoria, caso.nubes)
     confirmador = ConfirmadorFijo(caso.pin)
     guardian = Guardian(confirmador, lambda e: pin.verificar(e, pin.HASH_DE_FABRICA), 1)

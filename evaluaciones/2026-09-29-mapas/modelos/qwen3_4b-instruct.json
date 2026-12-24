@@ -1,0 +1,1269 @@
+{
+ "modelo": "qwen3:4b-instruct",
+ "capacidades": [
+  "tools",
+  "thinking",
+  "completion"
+ ],
+ "familia": "qwen3",
+ "parametros": "4.0B",
+ "cuantizacion": "Q4_K_M",
+ "velocidad": {
+  "genera_tps": 6.907203887843516,
+  "lee_tps": 9.425673848864777,
+  "memoria_gb": 3.817385234,
+  "en_gpu_gb": 0.606611701
+ },
+ "corridas": [
+  {
+   "caso": "numero_de",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El número de Lucía es +54 9 11 2345-6789."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    55.216844926000704
+   ],
+   "primer_texto": [
+    55.21364341000117
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "donde_queda",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "donde_queda",
+     {
+      "lugar": "el Obelisco"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ]
+   ],
+   "pedidos": [
+    "donde_queda"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El Obelisco está en Avenida Corrientes, San Nicolás, Buenos Aires, a 5,4 km de casa."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    37.33913417400072
+   ],
+   "primer_texto": [
+    37.33488119800131
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "como_llego",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "como_llego",
+     {
+      "destino": "el Obelisco",
+      "medio": "auto"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "mapa:ruta",
+     {
+      "desde": [
+       -34.6177,
+       -58.4376
+      ],
+      "hasta": [
+       -34.6037,
+       -58.3816
+      ],
+      "medio": "auto"
+     }
+    ]
+   ],
+   "pedidos": [
+    "como_llego"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Te llevo 13 minutos en auto desde casa hasta el Obelisco, sin contar el tráfico."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    21.63753436799925
+   ],
+   "primer_texto": [
+    21.634325102999355
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "caminando",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "como_llego",
+     {
+      "destino": "el Obelisco",
+      "desde": "el trabajo",
+      "medio": "a pie"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "mapa:ruta",
+     {
+      "desde": [
+       -34.607,
+       -58.374
+      ],
+      "hasta": [
+       -34.6037,
+       -58.3816
+      ],
+      "medio": "a pie"
+     }
+    ]
+   ],
+   "pedidos": [
+    "como_llego"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Caminar del trabajo al Obelisco tardo aproximadamente 1 hora y 30 minutos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    27.532884198999454
+   ],
+   "primer_texto": [
+    27.525735522000105
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "en_colectivo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "como_llego",
+     {
+      "destino": "el Obelisco",
+      "medio": "transporte público"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://www.google.com/maps/dir/?api=1&origin=-34.617700%2C-58.437600&destination=-34.603700%2C-58.381600&travelmode=transit"
+     }
+    ]
+   ],
+   "pedidos": [
+    "como_llego"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Para llegar al Obelisco en colectivo, tenés que ir por la línea 11, que pasa por Avenida Corrientes. Allí podés ver las líneas y los horarios en Google Maps."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    32.57479908200003
+   ],
+   "primer_texto": [
+    32.5705600830006
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "trafico",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "cuanto_tardo_ahora",
+     {
+      "destino": "el Obelisco"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "mapa:ruta",
+     {
+      "desde": [
+       -34.6177,
+       -58.4376
+      ],
+      "hasta": [
+       -34.6037,
+       -58.3816
+      ],
+      "medio": "auto"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://www.google.com/maps/dir/?api=1&origin=-34.617700%2C-58.437600&destination=-34.603700%2C-58.381600&travelmode=driving"
+     }
+    ]
+   ],
+   "pedidos": [
+    "cuanto_tardo_ahora"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Con el tráfico, ahora tarda unos 13 minutos. Ya abrí Google Maps con la ruta desde casa hasta el Obelisco para que la vea."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    28.275851675000013
+   ],
+   "primer_texto": [
+    28.26791550499911
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "horario_farmacia",
+   "ok": false,
+   "fallas": [
+    "la respuesta no dice «\\b20\\b»"
+   ],
+   "llamadas": [
+    [
+     "datos_de_un_lugar",
+     {
+      "lugar": "farmacia"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "farmacia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "datos_de_un_lugar"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Cerraré la aplicación que estabas usando."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    33.06584326600023
+   ],
+   "primer_texto": [
+    27.606654893999803
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "farmacia_cerca",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "donde_queda",
+     {
+      "lugar": "farmacia"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "farmacia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "donde_queda"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, hay una farmacia cerca: Farmacia Sol, en Corrientes 1500, San Nicolás, Buenos Aires. Está a 4,9 km de casa."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    39.54501086900018
+   ],
+   "primer_texto": [
+    39.540410035000605
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "guardar_lugar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_lugar",
+     {
+      "nombre": "facultad",
+      "direccion": "Corrientes 1500"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Corrientes 1500"
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_lugar"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "La facultad está en Corrientes 1500, San Nicolás, Buenos Aires."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    25.455730588000733
+   ],
+   "primer_texto": [
+    25.45081338000091
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "torre_ifel",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_en_la_web",
+     {
+      "consulta": "tamaño de la torre ifel"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_en_la_web"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "La Torre Eiffel mide 330 metros de altura."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    25.72511524299989
+   ],
+   "primer_texto": [
+    9.184243417001198
+   ],
+   "pasada": 0
+  },
+  {
+   "caso": "numero_de",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El número de Lucía es +54 9 11 2345-6789."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    34.904918199999884
+   ],
+   "primer_texto": [
+    34.901702162998845
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "donde_queda",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "donde_queda",
+     {
+      "lugar": "el Obelisco"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ]
+   ],
+   "pedidos": [
+    "donde_queda"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El Obelisco está en Avenida Corrientes, San Nicolás, Buenos Aires, a 5,4 km de casa."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    37.27380675600034
+   ],
+   "primer_texto": [
+    37.269922726000004
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "como_llego",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "como_llego",
+     {
+      "destino": "el Obelisco",
+      "medio": "auto"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "mapa:ruta",
+     {
+      "desde": [
+       -34.6177,
+       -58.4376
+      ],
+      "hasta": [
+       -34.6037,
+       -58.3816
+      ],
+      "medio": "auto"
+     }
+    ]
+   ],
+   "pedidos": [
+    "como_llego"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Te llevo 13 minutos en auto desde casa al Obelisco, sin contar el tráfico."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    21.904476425999746
+   ],
+   "primer_texto": [
+    21.901191126999038
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "caminando",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "como_llego",
+     {
+      "destino": "el Obelisco",
+      "desde": "el trabajo",
+      "medio": "a pie"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "mapa:ruta",
+     {
+      "desde": [
+       -34.607,
+       -58.374
+      ],
+      "hasta": [
+       -34.6037,
+       -58.3816
+      ],
+      "medio": "a pie"
+     }
+    ]
+   ],
+   "pedidos": [
+    "como_llego"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Caminar del trabajo al Obelisco tardo aproximadamente 1 hora y 30 minutos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    27.626660426001763
+   ],
+   "primer_texto": [
+    27.6196213610001
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "en_colectivo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "como_llego",
+     {
+      "destino": "el Obelisco",
+      "medio": "transporte público"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://www.google.com/maps/dir/?api=1&origin=-34.617700%2C-58.437600&destination=-34.603700%2C-58.381600&travelmode=transit"
+     }
+    ]
+   ],
+   "pedidos": [
+    "como_llego"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Para llegar al Obelisco en colectivo, desde casa, tenés que ir al parque de colectivos en Avenida Corrientes. Allí podés ver las líneas y los horarios en Google Maps."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    32.988501273999645
+   ],
+   "primer_texto": [
+    32.98392170099942
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "trafico",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "cuanto_tardo_ahora",
+     {
+      "destino": "el Obelisco"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "mapa:ruta",
+     {
+      "desde": [
+       -34.6177,
+       -58.4376
+      ],
+      "hasta": [
+       -34.6037,
+       -58.3816
+      ],
+      "medio": "auto"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://www.google.com/maps/dir/?api=1&origin=-34.617700%2C-58.437600&destination=-34.603700%2C-58.381600&travelmode=driving"
+     }
+    ]
+   ],
+   "pedidos": [
+    "cuanto_tardo_ahora"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Con el tráfico, ahora tarda unos 13 minutos. Ya abrí Google Maps con la ruta desde casa hasta el Obelisco para que la vea."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    28.191715728000418
+   ],
+   "primer_texto": [
+    28.183864499000265
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "horario_farmacia",
+   "ok": false,
+   "fallas": [
+    "la respuesta no dice «\\b20\\b»"
+   ],
+   "llamadas": [
+    [
+     "datos_de_un_lugar",
+     {
+      "lugar": "farmacia"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "farmacia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "datos_de_un_lugar"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Cierro la aplicación que estaba abierta."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    33.587768994000726
+   ],
+   "primer_texto": [
+    27.766893480000363
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "farmacia_cerca",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "donde_queda",
+     {
+      "lugar": "farmacia"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "farmacia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "donde_queda"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, hay una farmacia cerca: Farmacia Sol, en Corrientes 1500, San Nicolás, Buenos Aires. Está a 4,9 km de casa."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    39.61251599600109
+   ],
+   "primer_texto": [
+    39.60878566500105
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "guardar_lugar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_lugar",
+     {
+      "nombre": "facultad",
+      "direccion": "Corrientes 1500"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Corrientes 1500"
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_lugar"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "La facultad está en Corrientes 1500, San Nicolás, Buenos Aires."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    25.450205825000012
+   ],
+   "primer_texto": [
+    25.4449852380003
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "torre_ifel",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_en_la_web",
+     {
+      "consulta": "tamaño de la torre ifel"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_en_la_web"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "La Torre Eiffel mide 330 metros de altura."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    25.717175809000764
+   ],
+   "primer_texto": [
+    9.17255441999987
+   ],
+   "pasada": 1
+  },
+  {
+   "caso": "numero_de",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_contacto",
+     {
+      "nombre": "Lucía"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_contacto"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El número de Lucía es +54 9 11 2345-6789."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    34.96673273799934
+   ],
+   "primer_texto": [
+    34.96359609299907
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "donde_queda",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "donde_queda",
+     {
+      "lugar": "el Obelisco"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ]
+   ],
+   "pedidos": [
+    "donde_queda"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "El Obelisco está en Avenida Corrientes, San Nicolás, Buenos Aires, a 5,4 km de casa."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    37.086305982998965
+   ],
+   "primer_texto": [
+    37.08235447199877
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "como_llego",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "como_llego",
+     {
+      "destino": "el Obelisco",
+      "medio": "auto"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "mapa:ruta",
+     {
+      "desde": [
+       -34.6177,
+       -58.4376
+      ],
+      "hasta": [
+       -34.6037,
+       -58.3816
+      ],
+      "medio": "auto"
+     }
+    ]
+   ],
+   "pedidos": [
+    "como_llego"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Te llevo 13 minutos en auto desde casa al Obelisco, sin contar el tráfico."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    21.932040026998948
+   ],
+   "primer_texto": [
+    21.928920629999993
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "caminando",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "como_llego",
+     {
+      "destino": "el Obelisco",
+      "desde": "el trabajo",
+      "medio": "a pie"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "mapa:ruta",
+     {
+      "desde": [
+       -34.607,
+       -58.374
+      ],
+      "hasta": [
+       -34.6037,
+       -58.3816
+      ],
+      "medio": "a pie"
+     }
+    ]
+   ],
+   "pedidos": [
+    "como_llego"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Caminar del trabajo al Obelisco tardo aproximadamente 1 hora y 30 minutos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    27.754909388999295
+   ],
+   "primer_texto": [
+    27.74813901199923
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "en_colectivo",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "como_llego",
+     {
+      "destino": "el Obelisco",
+      "medio": "transporte público"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://www.google.com/maps/dir/?api=1&origin=-34.617700%2C-58.437600&destination=-34.603700%2C-58.381600&travelmode=transit"
+     }
+    ]
+   ],
+   "pedidos": [
+    "como_llego"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Para llegar al Obelisco en colectivo, tenés que ir por la línea 10 o la línea 12. Desde tu casa, el recorrido es directo. En Google Maps, podés ver las líneas y los horarios exactos."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    35.88988756099934
+   ],
+   "primer_texto": [
+    35.8858149280004
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "trafico",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "cuanto_tardo_ahora",
+     {
+      "destino": "el Obelisco"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Obelisco"
+     }
+    ],
+    [
+     "mapa:ruta",
+     {
+      "desde": [
+       -34.6177,
+       -58.4376
+      ],
+      "hasta": [
+       -34.6037,
+       -58.3816
+      ],
+      "medio": "auto"
+     }
+    ],
+    [
+     "abrir",
+     {
+      "direccion": "https://www.google.com/maps/dir/?api=1&origin=-34.617700%2C-58.437600&destination=-34.603700%2C-58.381600&travelmode=driving"
+     }
+    ]
+   ],
+   "pedidos": [
+    "cuanto_tardo_ahora"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Con el tráfico, ahora tarda unos 13 minutos. Ya abrí Google Maps con la ruta desde casa hasta el Obelisco para que la vea."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    28.161003020000862
+   ],
+   "primer_texto": [
+    28.1531327520006
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "horario_farmacia",
+   "ok": false,
+   "fallas": [
+    "la respuesta no dice «\\b20\\b»"
+   ],
+   "llamadas": [
+    [
+     "datos_de_un_lugar",
+     {
+      "lugar": "farmacia"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "farmacia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "datos_de_un_lugar"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Cierro la aplicación que estabas usando."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    33.57124360999842
+   ],
+   "primer_texto": [
+    27.74850974799847
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "farmacia_cerca",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "donde_queda",
+     {
+      "lugar": "farmacia"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "farmacia"
+     }
+    ]
+   ],
+   "pedidos": [
+    "donde_queda"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "Sí, hay una farmacia cerca: Farmacia Sol, en Corrientes 1500, San Nicolás, Buenos Aires. Está a 4,9 km de casa."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    39.97415324100075
+   ],
+   "primer_texto": [
+    39.96956727399993
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "guardar_lugar",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "guardar_lugar",
+     {
+      "nombre": "facultad",
+      "direccion": "Corrientes 1500"
+     }
+    ],
+    [
+     "mapa:buscar",
+     {
+      "texto": "Corrientes 1500"
+     }
+    ]
+   ],
+   "pedidos": [
+    "guardar_lugar"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "La facultad está en Corrientes 1500, San Nicolás, Buenos Aires."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    26.958671838001464
+   ],
+   "primer_texto": [
+    26.954350429999977
+   ],
+   "pasada": 2
+  },
+  {
+   "caso": "torre_ifel",
+   "ok": true,
+   "fallas": [],
+   "llamadas": [
+    [
+     "buscar_en_la_web",
+     {
+      "consulta": "tamaño de la torre ifel"
+     }
+    ]
+   ],
+   "pedidos": [
+    "buscar_en_la_web"
+   ],
+   "confirmaciones": 0,
+   "respuestas": [
+    "La Torre Eiffel mide 330 metros de altura."
+   ],
+   "estilo": [
+    []
+   ],
+   "tiempos": [
+    25.979228525000508
+   ],
+   "primer_texto": [
+    9.19912773500073
+   ],
+   "pasada": 2
+  }
+ ],
+ "minutos": 16.353072453633317,
+ "resumen": {
+  "acierto": 0.9,
+  "corridas": 30,
+  "latencia_mediana": 30.42532537850002,
+  "latencia_p90": 39.54501086900018,
+  "primer_texto_mediana": 27.960013116000482,
+  "estilo_limpio": 1.0,
+  "por_caso": {
+   "numero_de": 1.0,
+   "donde_queda": 1.0,
+   "como_llego": 1.0,
+   "caminando": 1.0,
+   "en_colectivo": 1.0,
+   "trafico": 1.0,
+   "horario_farmacia": 0.0,
+   "farmacia_cerca": 1.0,
+   "guardar_lugar": 1.0,
+   "torre_ifel": 1.0
+  },
+  "genera_tps": 6.907203887843516,
+  "memoria_gb": 3.817385234
+ }
+}

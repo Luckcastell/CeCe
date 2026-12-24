@@ -48,6 +48,7 @@ from ce_ce.sysint.eco import CancelacionDeEco, EcoNoDisponible  # noqa: E402
 from ce_ce.sysint.gmail import GmailDeGoogle  # noqa: E402
 from ce_ce.sysint.google_agenda import CalendarioDeGoogle, TareasDeGoogle  # noqa: E402
 from ce_ce.sysint.notificaciones import notificar  # noqa: E402
+from ce_ce.sysint.osm import OpenStreetMap  # noqa: E402
 from ce_ce.ui import tema as temas  # noqa: E402
 from ce_ce.ui.actualizacion import ControlDeActualizacion  # noqa: E402
 from ce_ce.ui.avisos import ControlDeAvisos  # noqa: E402
@@ -127,6 +128,9 @@ class VentanaDeCharla(Adw.ApplicationWindow):
         self.memoria = memoria if memoria is not None else Memoria()
         # Lo que espera que termine, para avisar: sólo mientras Ce.Ce está viva.
         self.vigilancias = Vigilancias()
+        # Uno solo, así lo ya consultado en OpenStreetMap vale aunque se rearmen
+        # las herramientas (se prendió internet, por ejemplo).
+        self._mapas = OpenStreetMap()
 
         self.voz = voz or ControlDeVoz(
             config, al_cambiar=self._actualizar_voz, al_fallar=self._avisar
@@ -690,7 +694,14 @@ class VentanaDeCharla(Adw.ApplicationWindow):
             return
 
         def borrar() -> None:
+            era_la_abierta = charla_id == self.charla.id
             self.charla.borrar(charla_id)
+            if era_la_abierta and not self.charla.ocupada:
+                # Borrada la que estaba abierta, no queda en pantalla a medias
+                # y sin guardar: se pasa a una charla nueva (pedido del usuario,
+                # 30/09/2026). Se borró a propósito: no se pregunta si guardarla.
+                self.charla.sin_guardar = False
+                self.cambiar_de_charla(None)
             self._refrescar_panel()
             self._actualizar_titulo()
             self._avisar(f"Borrada: «{actual.nombre}»")
@@ -790,6 +801,7 @@ class VentanaDeCharla(Adw.ApplicationWindow):
                 calendario=CalendarioDeGoogle(),
                 tareas=TareasDeGoogle(),
                 correo=GmailDeGoogle(),
+                mapas=self._mapas,
             )
         )
 

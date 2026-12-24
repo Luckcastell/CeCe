@@ -457,7 +457,10 @@ def herramientas_del_equipo(
             parametros=(Parametro("nombre", "string", "El nombre de la aplicación."),),
             ejecutar=_intentar(cerrar_aplicacion),
             destructiva=True,
-            disparadores=(r"\bcerra(me|la|lo)?\b",),
+            # «¿A qué hora cierra la farmacia?» también dice «cerrá» (normalizar
+            # lo lleva a voseo): el agente insistía con cerrar una aplicación y
+            # el modelo prometía «Cerraré la aplicación» (3 de 3, 29/09/2026).
+            disparadores=(r"^(?!.*\b(a|hasta) que hora\b).*\bcerra(me|la|lo)?\b",),
             describir=describir_cierre,
             comprobar=comprobar_cierre,
         ),

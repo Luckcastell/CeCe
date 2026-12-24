@@ -510,6 +510,38 @@ class Prueba:
             "la página Memoria muestra la agenda y las listas",
         )
 
+        # Lugares (mapas, 29/09/2026): lo encontrado se confirma antes de guardar,
+        # y la estrella elige el predeterminado. Sin salir a internet: se le
+        # da lo que habría encontrado OpenStreetMap.
+        from ce_ce.core.herramientas.mapas import Sitio
+
+        preferencias._confirmar_lugar(  # noqa: SLF001
+            "Casa", Sitio("Casa", "Avenida Corrientes 1234, San Nicolás", (-34.60, -58.38))
+        )
+        yield lambda: isinstance(_dialogo(ventana), Adw.AlertDialog)
+        self.comprobar(
+            "Avenida Corrientes 1234" in (_dialogo(ventana).get_body() or ""),
+            "agregar un lugar muestra la dirección encontrada antes de guardarla",
+        )
+        responder(_dialogo(ventana), "Guardar")
+        yield 0.3
+        ventana.memoria.guardar_lugar("Trabajo", "Florida 100, San Nicolás", -34.60, -58.37)
+        preferencias.mostrar_memoria()
+        yield 0.2
+        estrellas = [b for b in _botones(preferencias.grupo_lugares)
+                     if b.get_tooltip_text() == "Usar como predeterminado"]  # fmt: skip
+        self.comprobar(
+            "Corrientes 1234" in _textos(preferencias.grupo_lugares) and len(estrellas) == 1,
+            "la página Memoria muestra los lugares; el primero quedó predeterminado",
+        )
+        estrellas[0].emit("clicked")
+        yield 0.2
+        predeterminado = ventana.memoria.lugar_predeterminado()
+        self.comprobar(
+            predeterminado is not None and predeterminado.nombre == "Trabajo",
+            "la estrella cambia el lugar predeterminado",
+        )
+
         # General: el autoguardado es el mismo que el del panel. Prenderlo guarda
         # lo hablado, y lo que sigue necesita la charla sin guardar: se aparta.
         sin_guardar, ventana.charla.sin_guardar = ventana.charla.sin_guardar, False
@@ -1138,6 +1170,19 @@ class Prueba:
             == ["anotá que mañana hay reunión", "Apuntes"],
             "borrada del panel",
         )
+        # Borrar la que está abierta: no queda en pantalla sin guardar, se pasa
+        # a una charla nueva (30/09/2026).
+        abierta = otra.charla.id
+        otra._borrar(abierta)  # noqa: SLF001
+        yield lambda: isinstance(otra.get_visible_dialog(), Adw.AlertDialog)
+        responder(otra.get_visible_dialog(), "Borrar")
+        yield 0.4
+        self.comprobar(
+            otra.charla.id is None and not otra.charla.entradas
+            and not otra.charla.sin_guardar and otra.get_visible_dialog() is None
+            and abierta not in [f.charla.id for f in otra.panel.filas()],
+            "borrar la charla abierta la cierra y deja una nueva, sin preguntar si guardar",
+        )  # fmt: skip
         todo = Path(self.historial_ruta).read_bytes()
         self.comprobar(
             # Como número suelto: «2020» aparecía en los microsegundos de una hora

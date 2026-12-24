@@ -142,6 +142,7 @@ def consola(cfg: configuracion.Config) -> int:
     from ce_ce.sysint.google_agenda import CalendarioDeGoogle, TareasDeGoogle
     from ce_ce.sysint.google_drive import GoogleDrive
     from ce_ce.sysint.onedrive import OneDrive
+    from ce_ce.sysint.osm import OpenStreetMap
 
     local = Agente(
         crear_motor(cfg.cerebro),
@@ -161,6 +162,7 @@ def consola(cfg: configuracion.Config) -> int:
                 calendario=CalendarioDeGoogle(),
                 tareas=TareasDeGoogle(),
                 correo=GmailDeGoogle(),
+                mapas=OpenStreetMap(),
             )
         ),
     )

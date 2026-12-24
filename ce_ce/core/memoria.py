@@ -65,6 +65,21 @@ CREATE TABLE IF NOT EXISTS contactos (
     telefono TEXT NOT NULL DEFAULT '',
     mail TEXT NOT NULL DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS uso_de_mapas (
+    id INTEGER PRIMARY KEY,
+    cuando TEXT NOT NULL,
+    que TEXT NOT NULL,
+    tipo TEXT NOT NULL DEFAULT '',
+    falto TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS lugares (
+    id INTEGER PRIMARY KEY,
+    nombre TEXT NOT NULL,
+    direccion TEXT NOT NULL,
+    latitud REAL NOT NULL,
+    longitud REAL NOT NULL,
+    predeterminado INTEGER NOT NULL DEFAULT 0
+);
 """
 
 
@@ -89,6 +104,19 @@ class Contacto:
     nombre: str
     telefono: str = ""
     mail: str = ""
+
+
+@dataclass(frozen=True)
+class Lugar:
+    """Un lugar guardado («casa», «trabajo»), con las coordenadas ya buscadas:
+    no hace falta volver a buscar la dirección cada vez."""
+
+    numero: int
+    nombre: str
+    direccion: str
+    latitud: float
+    longitud: float
+    predeterminado: bool = False
 
 
 @dataclass(frozen=True)
@@ -318,6 +346,92 @@ class Memoria:
     def borrar_contacto(self, numero: int) -> bool:
         return self._borrar("contactos", numero)
 
+    # --- Los lugares (mapas, 29/09/2026) --------------------------------------------
+    # El predeterminado es el origen cuando el pedido no dice desde dónde.
+
+    def lugares(self) -> list[Lugar]:
+        conexion = self._conexion
+        if conexion is None:
+            return []
+        with self._candado:
+            filas = conexion.execute(
+                "SELECT id, nombre, direccion, latitud, longitud, predeterminado FROM lugares "
+                "ORDER BY predeterminado DESC, nombre"
+            ).fetchall()
+        return [Lugar(n, nombre, d, la, lo, bool(p)) for n, nombre, d, la, lo, p in filas]
+
+    def lugar(self, nombre: str) -> Lugar | None:
+        """Por el nombre, sin tildes ni artículos: «mi casa», «la casa» y «Casa»
+        son el mismo."""
+        buscado = _sin_articulos(nombre)
+        if not buscado:
+            return None
+        return next((g for g in self.lugares() if _sin_articulos(g.nombre) == buscado), None)
+
+    def lugar_predeterminado(self) -> Lugar | None:
+        return next((g for g in self.lugares() if g.predeterminado), None)
+
+    def guardar_lugar(self, nombre: str, direccion: str, latitud: float, longitud: float) -> Lugar:
+        """Uno nuevo. Nunca pisa uno con el mismo nombre (ValueError). El
+        primero que se guarda queda como predeterminado."""
+        nombre = " ".join(nombre.split())[:LARGO_MAXIMO]
+        if not nombre:
+            raise ValueError("Falta el nombre del lugar.")
+        if self.lugar(nombre) is not None:
+            raise ValueError(f"Ya hay un lugar que se llama «{nombre}».")
+        primero = not self.lugares()
+        conexion = self._exigir()
+        with self._candado, conexion:
+            cursor = conexion.execute(
+                "INSERT INTO lugares (nombre, direccion, latitud, longitud, predeterminado) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (nombre, direccion[:LARGO_MAXIMO], latitud, longitud, int(primero)),
+            )
+        return Lugar(int(cursor.lastrowid or 0), nombre, direccion, latitud, longitud, primero)
+
+    def predeterminar_lugar(self, numero: int) -> bool:
+        conexion = self._conexion
+        if conexion is None:
+            return False
+        with self._candado, conexion:
+            if conexion.execute("SELECT 1 FROM lugares WHERE id = ?", (numero,)).fetchone() is None:
+                return False
+            conexion.execute("UPDATE lugares SET predeterminado = (id = ?)", (numero,))
+        return True
+
+    def borrar_lugar(self, numero: int) -> bool:
+        """Si era el predeterminado, pasa a serlo el que quede primero."""
+        borrado = self._borrar("lugares", numero)
+        restantes = self.lugares()
+        if borrado and restantes and not any(g.predeterminado for g in restantes):
+            self.predeterminar_lugar(restantes[0].numero)
+        return borrado
+
+    # --- Lo que les faltó a los mapas (fase 2, 30/09/2026) ------------------------
+    # Para decidir si vale la pena Google Maps: sólo qué se pidió y qué faltó,
+    # nunca el nombre ni la dirección. No sale de la máquina.
+
+    def anotar_uso_de_mapas(self, que: str, tipo: str = "", falto: str = "") -> None:
+        conexion = self._conexion
+        if conexion is None:
+            return
+        with self._candado, conexion:
+            conexion.execute(
+                "INSERT INTO uso_de_mapas (cuando, que, tipo, falto) VALUES (?, ?, ?, ?)",
+                (datetime.now().isoformat(timespec="seconds"), que, tipo, falto),
+            )
+
+    def uso_de_mapas(self, desde: datetime) -> list[tuple[str, str, str]]:
+        """(qué, tipo, qué faltó) de cada pedido desde esa fecha."""
+        conexion = self._conexion
+        if conexion is None:
+            return []
+        with self._candado:
+            return list(conexion.execute(
+                "SELECT que, tipo, falto FROM uso_de_mapas WHERE cuando >= ? ORDER BY id",
+                (desde.isoformat(timespec="seconds"),),
+            ))  # fmt: skip
+
     # --- Internos ---------------------------------------------------------------
 
     def _exigir(self) -> sqlite3.Connection:
@@ -363,3 +477,14 @@ def para_el_prompt(recuerdos: list[Recuerdo]) -> str:
         return "Todavía no te pidió que recuerdes nada."
     lineas = "\n".join(f"{r.numero}: {r.texto}" for r in recuerdos)
     return f"Lo que tu usuario te pidió que recuerdes (número: dato):\n{lineas}"
+
+
+_ARTICULOS = {"el", "la", "los", "las", "mi", "mis", "de", "del", "al", "a"}
+
+
+def _sin_articulos(texto: str) -> str:
+    """«Mi casa» → «casa»; «el trabajo» → «trabajo». Sin puntuación."""
+    import re
+
+    palabras = re.findall(r"\w+", _plano_de(texto))
+    return " ".join(p for p in palabras if p not in _ARTICULOS) or " ".join(palabras)

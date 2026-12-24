@@ -475,3 +475,51 @@ de consultas y alerta de gasto. Descartado: Weather, Time Zone y Air Quality
 de Google (ya lo cubre Open-Meteo), la voz y el dictado de Google (no hay
 voces argentinas; Whisper y Piper son locales) y Keep, Meet y Chat (no andan
 con Gmail personal).
+
+**Plan de mapas (29/09/2026)**, acordado con el usuario:
+
+- **Dos modos, con un interruptor** en Preferencias → Cuentas → Mapas,
+  «Usar Google Maps (tráfico, horarios y teléfonos)», **apagado de fábrica**:
+  - *Apagado (A)*: OpenStreetMap —Nominatim para dónde queda, las rutas de
+    FOSSGIS (auto, a pie, bici) para distancia y tiempo sin tráfico, Overpass
+    para horarios y teléfonos cargados en OSM— y abrir Google Maps en el
+    navegador para lo demás (tráfico, colectivo, lo que OSM no tenga). Gratis,
+    sin clave ni facturación.
+  - *Prendido (B)*: lo mismo, más Google Places (New) y Routes cuando OSM no
+    tiene el dato o piden el tráfico. Necesita clave y facturación activada
+    en Google Cloud (Google la exige aunque no se cobre). Prenderlo **pide la
+    contraseña** (puede costar plata); apagarlo, no. Sin clave, con la clave
+    rechazada o con el tope alcanzado, trabaja como A y lo dice.
+  - Las herramientas son las mismas en los dos modos (el interruptor se mira
+    en cada pedido): cambia de dónde sale el dato, no qué se ofrece.
+- **Topes de Google (modo B)**: cuotas diarias en la consola por debajo del
+  cupo gratis de cada consulta (tope duro: con eso no cobra), alerta de
+  presupuesto (sólo avisa) y un contador propio por día y por mes; subir el
+  tope propio pide la contraseña. La clave en un archivo 0600, no en
+  `config.toml`. Sólo los campos necesarios (el precio depende de los
+  campos); nunca reseñas.
+- **Lugares guardados**: en Preferencias, una lista de lugares con nombre
+  («casa», «trabajo», «facultad») y dirección, uno marcado como
+  **predeterminado** (el origen si el pedido no dice otro). Al agregar uno se
+  busca la dirección una vez y se muestra lo encontrado para confirmar; se
+  guardan las coordenadas (después no hace falta volver a buscarla). Van en
+  `memoria.sqlite3`, como los contactos. También por la charla: «guardá esta
+  dirección como trabajo» (sin contraseña) y borrar uno (con contraseña,
+  como un contacto). El pedido nombra el lugar («desde el trabajo»,
+  «¿cuánto tardo de la facultad a casa?»).
+- **Ubicación del dispositivo** (GeoClue): se usa como origen sólo si es
+  precisa (menos de ~1 km); si no, el lugar predeterminado; si no hay
+  ninguno, Cece pregunta. Siempre dice desde dónde calculó. Hoy da ±25 km
+  (sólo por la IP): la base de Wi‑Fi de Mozilla cerró en 2024; BeaconDB la
+  reemplaza pero hay que configurarla con `sudo` y probar su cobertura.
+- **Herramientas** (tema «mapas», todas `internet=True` y de sólo lectura):
+  `donde_queda`, `como_llego` (distancia y tiempo, con el medio),
+  `cuanto_tardo_ahora` (tráfico: Google en B; en A, el tiempo sin tráfico y
+  abrir Google Maps), `datos_de_un_lugar` (horario, teléfono, si está
+  abierto) y `abrir_en_el_mapa`. «Dónde queda» deja de ir a Wikipedia salvo
+  lo que no es un lugar puntual; «el teléfono de X» es un contacto si X lo
+  es, y si no un comercio.
+- **Fases**: 1) modo A y los lugares guardados; 2) usarlo y ver cuánto falta
+  de horarios y teléfonos en OSM; 3) modo B, con el interruptor, la clave,
+  los topes y el contador; 4) la ubicación del dispositivo, si se consigue
+  precisión.

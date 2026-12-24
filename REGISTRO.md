@@ -1356,3 +1356,96 @@ Se aclaró la cancelación de eco: +1,5-1,8 W con la escucha, contra +0,6-0,8
 sin ella (las dos tandas de antes, con la pantalla apagada, no coincidían).
 «Cargado, sin hacer nada» volvió a dar +3,7 W justo después de trabajar; en
 frío, nada (ver arriba): es la máquina caliente.
+
+### 29/09: mapas, fase 1 (OpenStreetMap y lugares guardados)
+
+Plan en `PLAN.md` (Fase 10): modo A (OSM, y Google Maps en el navegador) de
+fábrica; el modo B (Google Places y Routes con un interruptor) es la fase 3.
+Hecho:
+
+- `sysint/osm.py`: Nominatim (con `extratags`: horario, teléfono, web) y las
+  rutas de FOSSGIS (auto, a pie, bici). Un pedido por segundo a Nominatim,
+  lo consultado vale un día, `User-Agent` con el enlace al proyecto.
+- `core/herramientas/mapas.py`, tema «mapas»: dónde queda, cómo llego (sin
+  tráfico, y lo dice; en transporte público abre Google Maps), cuánto tardo
+  ahora (el tiempo sin tráfico y Google Maps para el tráfico), horario y
+  teléfono de un lugar (si OSM no los tiene, ofrece Google Maps), abrir en
+  el mapa, ver, guardar (sin contraseña, no pisa, la dirección tiene que
+  estar en el pedido) y borrar lugares (con contraseña).
+- `core/herramientas/horarios.py`: los horarios de OSM en castellano, si
+  está abierto ahora y cuándo cambia; `PH off` son los feriados; lo raro no
+  se adivina.
+- Lugares guardados en `memoria.sqlite3`, y en Preferencias → Memoria →
+  Lugares: agregar (busca la dirección y la muestra para confirmar), la
+  estrella para el predeterminado, borrar.
+- «Dónde queda» ya no dispara la búsqueda en la web.
+
+Prueba real contra OSM (una casa de ejemplo en Caballito): el Museo de
+Bellas Artes con su horario y teléfono bien traducidos; farmacias cerca; en
+bici al Planetario. Dos errores y sus arreglos: «¿cómo llego al Obelisco?»
+iba a la **Terminal de Combis Obelisco** (se ordenaba sólo por cercanía:
+ahora primero lo que se llama como lo pedido) y «el Obelisco» encontraba
+**El Obelisco de Salta**, a 1413 km (ahora se busca sin el artículo). En esa
+zona, OSM no tiene cargados los horarios de las farmacias: es lo que la
+fase 2 tiene que medir.
+
+Evaluación (qwen3:4b-instruct, 10 casos × 3, OSM simulado): 27/30; las 3
+fallas, «¿a qué hora cierra la farmacia?»: `normalizar` lleva «cierra» a
+«cerrá», el agente insistía con `cerrar_aplicacion` y el modelo prometía
+«Cerraré la aplicación». Con ese disparador excluyendo «a qué hora», 3/3
+(y «cierra Spotify» sigue 3/3) (`evaluaciones/2026-09-29-mapas*`).
+`prueba_ventana.py`: 113 comprobaciones (los lugares en Preferencias).
+
+### 30/09: mapas, fase 2 (cuánto le falta a OpenStreetMap)
+
+Dos partes:
+
+- **La cobertura de OSM**, medida (`scripts/cobertura_osm.py`, Overpass;
+  sólo cuenta, sin nombres): en la Ciudad de Buenos Aires, de ~15.000
+  comercios, **15 % tiene el horario y 11 % el teléfono** (6 % los dos). Lo
+  mejor, museos, cines y teatros (60 % y 83 %), bancos (35 % con horario) y
+  hospitales (47 % con teléfono); lo peor, almacenes y kioscos (8 % y 2 %),
+  verdulerías y carnicerías (4 % y 3 %), farmacias (10 % y 8 %). Tabla en
+  `evaluaciones/cobertura-osm-2026-09-30/resumen.md`. O sea: a «¿a qué hora
+  cierra…?» OSM le va a fallar casi siempre, salvo lugares públicos.
+  Overpass estaba muy cargado (504 y «Too Many Requests»): el script tiene su
+  propia espera (la de `web.bajar`, 12 s, no alcanzaba), reintenta y espera
+  entre consultas; se cortó la segunda corrida para no insistirle.
+- **Lo que les falta en el uso real**, anotado solo: cada pedido de mapas
+  deja en `memoria.sqlite3` (tabla `uso_de_mapas`) qué se pidió y qué faltó
+  —horario, teléfono, tráfico, transporte público, lugar no encontrado—,
+  **nunca el nombre ni la dirección**. Preferencias → Memoria → Lugares
+  muestra el resumen de los últimos 30 días («Google habría servido en N»).
+  Es lo que falta para decidir el modo B con números propios.
+
+`prueba_ventana.py`: 113 de 115 con la pantalla bloqueada (las dos esperas
+vencidas son eso: GNOME no dibuja; repetir desbloqueada).
+
+### 30/09: lo que encontró el usuario probando los mapas
+
+- **«¿Hay alguna farmacia cerca?» daba una a 1,5 km** (y el súper, a 1,3 km)
+  habiendo una a 230 m (y un súper a 100 m): Nominatim no devuelve los más
+  cercanos sino los primeros que encuentra, y se le pedían 5 en 5 km. Ahora
+  lo genérico («farmacia», «el súper de a la vuelta»: `tipo_generico`) se
+  busca en radios de 700 m, 2 km y 10 km, con hasta 50 resultados, y gana el
+  más cercano. Un nombre propio, primero en 30 km (sin eso, «museo de bellas
+  artes» traía nueve de otros países) y en el orden de relevancia de OSM.
+- **El Museo Nacional de Bellas Artes no aparecía**: «museo de bellas artes»
+  no coincidía con «Museo *Nacional* de Bellas Artes» y ganaba el de Salta,
+  que se llama así. Ahora cuenta tener todas las palabras, y lo que está a
+  más de 100 km va después de lo cercano. Con eso sale con su horario y su
+  teléfono de OSM, sin buscar en la web.
+- **Buscar el horario en la web** lo hacía Claude cuando OSM no lo tenía:
+  queda como alternativa explícita (el resultado lo ofrece, diciendo de qué
+  página salió), además de abrir Google Maps.
+- **En auto, 9 minutos contra 21 de Google Maps** (el tráfico): el resultado
+  pide aclarar que en la ciudad el tiempo real suele ser bastante más (a veces
+  el doble) y ofrecer Google Maps con el tráfico.
+- **Google Maps usaba otras direcciones** («Oi2 S.R.L., Doblas 262» y
+  «Pedernera 848» por 850): se le pasaban las coordenadas y Google elegía el
+  comercio de ese punto o el número de al lado. Ahora recibe la dirección
+  escrita (`Sitio.en_maps`).
+- **Borrar desde el panel la charla abierta** la dejaba en pantalla, sin
+  guardar. Ahora pasa a una charla nueva, sin preguntar si guardarla.
+
+Evaluación (6 casos de mapas × 2): 12/12. `prueba_ventana.py`: 114.
